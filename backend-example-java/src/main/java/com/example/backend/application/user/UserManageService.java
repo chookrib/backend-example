@@ -1,9 +1,9 @@
 package com.example.backend.application.user;
 
 import com.example.backend.utility.IdentifierUtility;
-import com.example.backend.application.lock.LockHandle;
-import com.example.backend.application.lock.LockKeyConstants;
-import com.example.backend.application.lock.LockService;
+import com.example.backend.application.sys.lock.LockHandle;
+import com.example.backend.application.sys.lock.LockKeyConstants;
+import com.example.backend.application.sys.lock.LockService;
 import com.example.backend.domain.user.User;
 import com.example.backend.domain.user.UserRepository;
 import com.example.backend.domain.user.UserUniquenessValidator;

@@ -1,4 +1,4 @@
-package com.example.backend.application.lock;
+package com.example.backend.application.sys.lock;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -14,13 +14,13 @@ public class ReentrantLockService implements LockService {
 
     private static final Logger logger = LoggerFactory.getLogger(ReentrantLockService.class);
 
-    private final boolean enableLog;
+    private final boolean logEnabled;
 
     // 存储锁对象的Map，Key为锁标识，Value为ReentrantLock实例
     private final ConcurrentHashMap<String, ReentrantLock> lockMap = new ConcurrentHashMap<>();
 
-    public ReentrantLockService(boolean enableLog){
-        this.enableLog = enableLog;
+    public ReentrantLockService(boolean logEnabled){
+        this.logEnabled = logEnabled;
     }
 
     @Override
@@ -28,10 +28,10 @@ public class ReentrantLockService implements LockService {
         ReentrantLock lock = lockMap.computeIfAbsent(key, k -> new ReentrantLock());
         try {
             if (lock.tryLock(10, TimeUnit.SECONDS)) {
-                if (enableLog) {
+                if (logEnabled) {
                     logger.info("线程 {} 获取 ReentrantLock 锁 {} 成功", Thread.currentThread().getName(), key);
                 }
-                return new ReentrantLockHandle(enableLog, lock, key);
+                return new ReentrantLockHandle(logEnabled, lock, key);
             } else {
                 throw new LockException(String.format("获取 Reentrant 锁 %s 失败", key));
             }
@@ -45,12 +45,12 @@ public class ReentrantLockService implements LockService {
      */
     private static class ReentrantLockHandle implements LockHandle {
 
-        private final boolean enableLog;
+        private final boolean logEnabled;
         private final ReentrantLock reentrantLock;
         private final String key;
 
-        public ReentrantLockHandle(boolean enableLog, ReentrantLock reentrantLock, String key) {
-            this.enableLog = enableLog;
+        public ReentrantLockHandle(boolean logEnabled, ReentrantLock reentrantLock, String key) {
+            this.logEnabled = logEnabled;
             this.reentrantLock = reentrantLock;
             this.key = key;
         }
@@ -59,7 +59,7 @@ public class ReentrantLockService implements LockService {
         public void close() {
             if(reentrantLock.isLocked() && reentrantLock.isHeldByCurrentThread()) {
                 reentrantLock.unlock();
-                if (enableLog) {
+                if (logEnabled) {
                     logger.info("线程 {} 释放 Reentrant 锁 {} 成功", Thread.currentThread().getName(), key);
                 }
             }

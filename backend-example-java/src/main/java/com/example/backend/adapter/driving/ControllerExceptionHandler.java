@@ -1,7 +1,7 @@
 package com.example.backend.adapter.driving;
 
 import com.example.backend.application.ApplicationConfig;
-import com.example.backend.application.lock.LockException;
+import com.example.backend.application.sys.lock.LockException;
 import com.example.backend.utility.AppException;
 import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;

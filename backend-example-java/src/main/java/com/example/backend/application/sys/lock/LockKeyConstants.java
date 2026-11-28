@@ -1,4 +1,4 @@
-package com.example.backend.application.lock;
+package com.example.backend.application.sys.lock;
 
 /**
  * 锁 Key 定义

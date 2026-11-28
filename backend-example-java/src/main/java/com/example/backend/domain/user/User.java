@@ -5,6 +5,7 @@ import com.example.backend.utility.CryptoUtility;
 import com.example.backend.utility.ValueUtility;
 
 import java.time.LocalDateTime;
+import java.util.Optional;
 
 /**
  * 用户 Entity
@@ -34,7 +35,7 @@ public class User {
 
     public LocalDateTime getCreatedAt() { return createdAt; }
 
-    public LocalDateTime getUpdatedAt() { return updatedAt; }
+    public Optional<LocalDateTime> getUpdatedAt() { return Optional.ofNullable(updatedAt); }
 
     private User() {
     }

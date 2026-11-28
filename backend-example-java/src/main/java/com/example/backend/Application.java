@@ -11,7 +11,10 @@ import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.core.env.ConfigurableEnvironment;
 
 import java.io.InputStream;
+import java.util.LinkedHashSet;
+import java.util.Map;
 import java.util.Properties;
+import java.util.Set;
 
 @SpringBootApplication
 public class Application {
@@ -32,16 +35,35 @@ public class Application {
 
         // 仅在开发环境打印配置，不记录日志
         if (applicationConfig.isAppEnvDev()) {
-            // 打印 environment
+            // 收集 key
             ConfigurableEnvironment environment = applicationContext.getEnvironment();
-            System.out.println("environment:");
+            Set<String> allKeys = new LinkedHashSet<>(); // 保持插入顺序
             environment.getPropertySources().forEach(propertySource -> {
-                if (propertySource.getSource() instanceof java.util.Map) {
-                    ((java.util.Map<?, ?>) propertySource.getSource()).forEach((k, v) -> {
-                        System.out.println("    " + k + " = " + v);
-                    });
+                if (propertySource.getSource() instanceof Map) {
+                    ((Map<?, ?>) propertySource.getSource()).keySet().stream()
+                            .map(Object::toString)
+                            .forEach(allKeys::add);
                 }
             });
+            // 打印
+            allKeys.forEach(key -> {
+                String value = environment.getProperty(key);
+                // 可选：过滤掉 null 或敏感信息
+                if (value != null) {
+                    System.out.println(key + " = " + value);
+                }
+            });
+
+            // 打印 environment，多个配置文件会重复打印
+            // ConfigurableEnvironment environment = applicationContext.getEnvironment();
+            // System.out.println("environment:");
+            // environment.getPropertySources().forEach(propertySource -> {
+            //     if (propertySource.getSource() instanceof java.util.Map) {
+            //         ((java.util.Map<?, ?>) propertySource.getSource()).forEach((k, v) -> {
+            //             System.out.println("    " + k + " = " + v);
+            //         });
+            //     }
+            // });
         }
 
         // ConfigurableEnvironment environment = applicationContext.getEnvironment();

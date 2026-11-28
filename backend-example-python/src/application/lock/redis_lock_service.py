@@ -38,7 +38,7 @@ class RedisLockService(LockService):
         # 注册 Lua 脚本以提高效率
         self.release_script = self.redis.register_script(RELEASE_LOCK_SCRIPT)
         self.app_name = application_config.APP_NAME
-        self.enable_log = application_config.is_app_env_dev()
+        self.log_enabled = application_config.is_app_env_dev()
 
     @asynccontextmanager
     async def lock_async(
@@ -76,11 +76,11 @@ class RedisLockService(LockService):
             raise LockException(f"获取 redis 锁 {lock_key} 超时")
 
         try:
-            if self.enable_log:
+            if self.log_enabled:
                 logger.info(f"获取 redis 锁 {lock_key} 成功")
             yield
         finally:
             # 使用 Lua 脚本原子地检查并释放锁
             await self.release_script(keys=[lock_key], args=[lock_value])
-            if self.enable_log:
+            if self.log_enabled:
                 logger.info(f"释放 redis 锁 {lock_key} 成功")

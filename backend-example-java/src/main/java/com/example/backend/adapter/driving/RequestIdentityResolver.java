@@ -9,6 +9,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
+import java.util.Optional;
+
 /**
  * 请求身份 Resolver
  */
@@ -57,8 +59,11 @@ public class RequestIdentityResolver {
      */
     public void checkAdminPermission() {
         String userId = requireLoginUserId();
-        UserDto user = userQueryHandler.queryById(userId);
-        if (user == null || !user.getIsAdmin())
+        Optional<UserDto> user = userQueryHandler.queryById(userId);
+        if (user.isPresent() && user.get().getIsAdmin()) {
+            return;
+        } else {
             throw new NotLoginException();
+        }
     }
 }

@@ -2,6 +2,7 @@ package com.example.backend.application.user;
 
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * 用户 Query Handler 接口
@@ -11,7 +12,7 @@ public interface UserQueryHandler {
     /**
      * 根据 id 查询，找不到返回 null
      */
-    UserDto queryById(String id);
+    Optional<UserDto> queryById(String id);
 
     /**
      * 根据 id 查询，找不到抛出异常

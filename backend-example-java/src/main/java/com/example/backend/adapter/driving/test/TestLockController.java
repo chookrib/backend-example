@@ -1,7 +1,7 @@
 package com.example.backend.adapter.driving.test;
 
 import com.example.backend.adapter.driving.Result;
-import com.example.backend.application.lock.LockException;
+import com.example.backend.application.sys.lock.LockException;
 import com.example.backend.application.test.TestLockService;
 import com.example.backend.utility.ValueUtility;
 import jakarta.servlet.http.HttpServletRequest;

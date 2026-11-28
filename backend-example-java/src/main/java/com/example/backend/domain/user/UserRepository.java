@@ -1,6 +1,7 @@
 package com.example.backend.domain.user;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * 用户 Repository 接口
@@ -25,7 +26,7 @@ public interface UserRepository {
     /**
      * 根据 id 查询，找不到返回 null
      */
-    User findById(String id);
+    Optional<User> findById(String id);
 
     /**
      * 根据 id 查询，找不到抛出异常

@@ -11,12 +11,12 @@ namespace src.application.@lock
     {
         private static readonly ILog logger = LogManager.GetLogger(typeof(SemaphoreLockService));
 
-        private readonly bool enableLog;
+        private readonly bool logEnabled;
         private readonly ConcurrentDictionary<string, SemaphoreSlim> locks = new();
 
         public SemaphoreLockService(ApplicationConfig applicationConfig)
         {
-            this.enableLog = applicationConfig.IsAppEnvDev();
+            this.logEnabled = applicationConfig.IsAppEnvDev();
         }
 
         public IDisposable Lock(string key, int timeout = 10)
@@ -29,11 +29,11 @@ namespace src.application.@lock
                         $"线程 {Environment.CurrentManagedThreadId} 获取 Semaphore 同步锁 {key} 失败"
                         );
             }
-            if (enableLog)
+            if (logEnabled)
             {
                 logger.Info($"线程 {Environment.CurrentManagedThreadId} 获取 Semaphore 同步锁 {key} 成功");
             }
-            return new SemaphoreLockHandler(enableLog, semaphore, key);
+            return new SemaphoreLockHandler(logEnabled, semaphore, key);
         }
 
         public async ValueTask<IAsyncDisposable> LockAsync(string key, int timeout = 30)
@@ -46,11 +46,11 @@ namespace src.application.@lock
                         $"线程 {Environment.CurrentManagedThreadId} 获取 Semaphore 同步锁 {key} 失败"
                         );
             }
-            if (enableLog)
+            if (logEnabled)
             {
                 logger.Info($"线程 {Environment.CurrentManagedThreadId} 获取 Semaphore 异步锁 {key} 成功");
             }
-            return new AsyncSemaphoreLockHandler(enableLog, semaphore, key);
+            return new AsyncSemaphoreLockHandler(logEnabled, semaphore, key);
         }
 
         /// <summary>
@@ -58,14 +58,14 @@ namespace src.application.@lock
         /// </summary>
         public sealed class SemaphoreLockHandler : IDisposable
         {
-            private readonly bool enableLog;
+            private readonly bool logEnabled;
             private readonly SemaphoreSlim semaphore;
             private readonly string key;
             bool isDisposed = false;
 
-            public SemaphoreLockHandler(bool enableLog, SemaphoreSlim semaphore, string key)
+            public SemaphoreLockHandler(bool logEnabled, SemaphoreSlim semaphore, string key)
             {
-                this.enableLog = enableLog;
+                this.logEnabled = logEnabled;
                 this.semaphore = semaphore;
                 this.key = key;
             }
@@ -76,7 +76,7 @@ namespace src.application.@lock
                 {
                     semaphore.Release();
                     isDisposed = true;
-                    if (enableLog)
+                    if (logEnabled)
                     {
                         logger.Info($"线程 {Environment.CurrentManagedThreadId} 释放 Semaphore 同步锁 {key} 成功");
                     }
@@ -89,14 +89,14 @@ namespace src.application.@lock
         /// </summary>
         public sealed class AsyncSemaphoreLockHandler : IAsyncDisposable
         {
-            private readonly bool enableLog;
+            private readonly bool logEnabled;
             private readonly SemaphoreSlim semaphore;
             private readonly string key;
             bool isDisposed = false;
 
-            public AsyncSemaphoreLockHandler(bool enableLog, SemaphoreSlim semaphore, string key)
+            public AsyncSemaphoreLockHandler(bool logEnabled, SemaphoreSlim semaphore, string key)
             {
-                this.enableLog = enableLog;
+                this.logEnabled = logEnabled;
                 this.semaphore = semaphore;
                 this.key = key;
             }
@@ -107,7 +107,7 @@ namespace src.application.@lock
                 {
                     semaphore.Release();
                     isDisposed = true;
-                    if (enableLog)
+                    if (logEnabled)
                     {
                         logger.Info($"线程 {Environment.CurrentManagedThreadId} 释放 Semaphore 异步锁 {key} 成功");
                     }

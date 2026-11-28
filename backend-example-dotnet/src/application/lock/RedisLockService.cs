@@ -17,7 +17,7 @@ namespace src.application.@lock
 
         private readonly IDatabase redisDatabase;
         private readonly string appName;
-        private readonly bool enableLog;
+        private readonly bool logEnabled;
 
         public RedisLockService(ApplicationConfig applicationConfig, IConfiguration configuration)
         {
@@ -29,7 +29,7 @@ namespace src.application.@lock
             this.redisDatabase = redis.GetDatabase();     // 根据 redisUrl 中指定的数据库取数据库
 
             this.appName = applicationConfig.GetAppName();
-            this.enableLog = applicationConfig.IsAppEnvDev();
+            this.logEnabled = applicationConfig.IsAppEnvDev();
         }
 
         public IDisposable Lock(string key, int timeout = 10)
@@ -44,11 +44,11 @@ namespace src.application.@lock
             {
                 if (redisDatabase.StringSet(lockKey, token, expiry, When.NotExists))
                 {
-                    if (enableLog)
+                    if (logEnabled)
                     {
                         logger.Info($"线程 {Environment.CurrentManagedThreadId} 获取 Redis 同步锁 {key} 成功");
                     }
-                    return new RedisLockHandle(enableLog, redisDatabase, lockKey, token);
+                    return new RedisLockHandle(logEnabled, redisDatabase, lockKey, token);
                 }
                 Thread.Sleep(200);
             }
@@ -68,11 +68,11 @@ namespace src.application.@lock
             {
                 if (await redisDatabase.StringSetAsync(lockKey, token, expiry, When.NotExists))
                 {
-                    if (enableLog)
+                    if (logEnabled)
                     {
                         logger.Info($"线程 {Environment.CurrentManagedThreadId} 获取 Redis 异步锁 {key} 成功");
                     }
-                    return new AsyncRedisLockHandle(enableLog, redisDatabase, lockKey, token);
+                    return new AsyncRedisLockHandle(logEnabled, redisDatabase, lockKey, token);
                 }
                 await Task.Delay(200);
             }
@@ -87,15 +87,15 @@ namespace src.application.@lock
         /// </summary>
         private sealed class RedisLockHandle : IDisposable
         {
-            private readonly bool enableLog;
+            private readonly bool logEnabled;
             private readonly IDatabase redisDatabase;
             private readonly string lockKey;
             private readonly string token;
             private bool isDisposed;
 
-            public RedisLockHandle(bool enableLog, IDatabase redisDatabase, string lockKey, string token)
+            public RedisLockHandle(bool logEnabled, IDatabase redisDatabase, string lockKey, string token)
             {
-                this.enableLog = enableLog;
+                this.logEnabled = logEnabled;
                 this.redisDatabase = redisDatabase;
                 this.lockKey = lockKey;
                 this.token = token;
@@ -112,7 +112,7 @@ else
     return 0
 end", new RedisKey[] { lockKey }, new RedisValue[] { token });
                     isDisposed = true;
-                    if (enableLog)
+                    if (logEnabled)
                     {
                         logger.Info($"线程 {Environment.CurrentManagedThreadId} 释放 Redis 同步锁 {lockKey} 成功");
                     }
@@ -125,15 +125,15 @@ end", new RedisKey[] { lockKey }, new RedisValue[] { token });
         /// </summary>
         private sealed class AsyncRedisLockHandle : IAsyncDisposable
         {
-            private readonly bool enableLog;
+            private readonly bool logEnabled;
             private readonly IDatabase redisDatabase;
             private readonly string lockKey;
             private readonly string token;
             private bool isDisposed;
 
-            public AsyncRedisLockHandle(bool enableLog, IDatabase redisDatabase, string lockKey, string token)
+            public AsyncRedisLockHandle(bool logEnabled, IDatabase redisDatabase, string lockKey, string token)
             {
-                this.enableLog = enableLog;
+                this.logEnabled = logEnabled;
                 this.redisDatabase = redisDatabase;
                 this.lockKey = lockKey;
                 this.token = token;
@@ -150,7 +150,7 @@ else
     return 0
 end", new RedisKey[] { lockKey }, new RedisValue[] { token });
                     isDisposed = true;
-                    if (enableLog)
+                    if (logEnabled)
                     {
                         logger.Info($"线程 {Environment.CurrentManagedThreadId} 释放 Redis 异步锁 {lockKey} 成功");
                     }

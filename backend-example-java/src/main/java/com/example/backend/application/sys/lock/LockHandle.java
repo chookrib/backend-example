@@ -1,4 +1,4 @@
-package com.example.backend.application.lock;
+package com.example.backend.application.sys.lock;
 
 /**
  * 锁句柄，使用 try-with-resources 语法自动释放锁

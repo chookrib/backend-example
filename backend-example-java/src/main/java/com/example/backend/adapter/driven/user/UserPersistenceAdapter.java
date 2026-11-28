@@ -123,7 +123,7 @@ public class UserPersistenceAdapter implements UserRepository, UserUniquenessVal
                 entity.getMobile(),
                 entity.getIsAdmin(),
                 ValueUtility.formatDateTime(entity.getCreatedAt()),
-                ValueUtility.formatDateTime(entity.getUpdatedAt())
+                ValueUtility.formatDateTime(entity.getUpdatedAt().orElse(null))
         );
     }
 
@@ -148,7 +148,7 @@ public class UserPersistenceAdapter implements UserRepository, UserUniquenessVal
                 entity.getMobile(),
                 entity.getIsAdmin(),
                 ValueUtility.formatDateTime(entity.getCreatedAt()),
-                ValueUtility.formatDateTime(entity.getUpdatedAt()),
+                ValueUtility.formatDateTime(entity.getUpdatedAt().orElse(null)),
                 entity.getId()
         );
     }
@@ -163,9 +163,9 @@ public class UserPersistenceAdapter implements UserRepository, UserUniquenessVal
     }
 
     @Override
-    public User findById(String id) {
+    public Optional<User> findById(String id) {
         if (ValueUtility.isBlank(id))
-            return null;
+            return Optional.empty();
         // SqlRowSet sqlRowSet = databaseAdapter.getJdbcTemplate().queryForRowSet(
         //         "SELECT * FROM %s WHERE u_id = ?".formatted(tableName), id
         // );
@@ -180,15 +180,12 @@ public class UserPersistenceAdapter implements UserRepository, UserUniquenessVal
                 },
                 id
         );
-        return DataAccessUtils.singleResult(list);
+        return Optional.ofNullable(DataAccessUtils.singleResult(list));
     }
 
     @Override
     public User findByIdOrThrow(String id) {
-        User entity = findById(id);
-        if (entity == null)
-            throw new PersistenceException(String.format("用户 %s 不存在", id));
-        return entity;
+        return findById(id).orElseThrow(() -> new PersistenceException(String.format("用户 %s 不存在", id)));
     }
 
     @Override
@@ -357,9 +354,9 @@ public class UserPersistenceAdapter implements UserRepository, UserUniquenessVal
     }
 
     @Override
-    public UserDto queryById(String id) {
+    public Optional<UserDto> queryById(String id) {
         if (ValueUtility.isBlank(id))
-            return null;
+            return Optional.empty();
         // SqlRowSet sqlRowSet = databaseAdapter.getJdbcTemplate().queryForRowSet(
         //         "SELECT * FROM %s WHERE u_id = ?".formatted(tableName), id
         // );
@@ -374,15 +371,12 @@ public class UserPersistenceAdapter implements UserRepository, UserUniquenessVal
                 },
                 id
         );
-        return DataAccessUtils.singleResult(list);
+        return Optional.ofNullable(DataAccessUtils.singleResult(list));
     }
 
     @Override
     public UserDto queryByIdOrThrow(String id) {
-        UserDto dto = queryById(id);
-        if (dto == null)
-            throw new PersistenceException(String.format("用户 %s 不存在", id));
-        return dto;
+        return queryById(id).orElseThrow(() -> new PersistenceException(String.format("用户 %s 不存在", id)));
     }
 
     @Override

@@ -1,4 +1,4 @@
-package com.example.backend.application.lock;
+package com.example.backend.application.sys.lock;
 
 import com.example.backend.application.ApplicationException;
 import org.redisson.api.RLock;
@@ -17,16 +17,16 @@ public class RedissonLockService implements LockService {
     private static final Logger logger = LoggerFactory.getLogger(RedissonLockService.class);
 
     private final String appName;
-    private final boolean enableLog;
+    private final boolean logEnabled;
     private final RedissonClient redissonClient;
 
     // public RedissonLockService(RedissonClient redissonClient) {
     public RedissonLockService(
-            String appName, boolean enableLog, String address, String password, int database
+            String appName, boolean logEnabled, String address, String password, int database
     ) {
         // this.redissonClient = redissonClient;
         this.appName = appName;
-        this.enableLog = enableLog;
+        this.logEnabled = logEnabled;
         try {
             Config config = new Config();
             config.setPassword(password)
@@ -45,10 +45,10 @@ public class RedissonLockService implements LockService {
         RLock lock = redissonClient.getLock(lockKey);
         try {
             if (lock.tryLock(10, TimeUnit.SECONDS)) {
-                if (enableLog) {
+                if (logEnabled) {
                     logger.info("线程 {} 获取 Redisson 锁 {} 成功", Thread.currentThread().getName(), key);
                 }
-                return new RedissonLockHandle(enableLog, lock, key);
+                return new RedissonLockHandle(logEnabled, lock, key);
             } else {
                 throw new LockException(String.format("获取 Redisson 锁 %s 失败", key));
             }
@@ -62,12 +62,12 @@ public class RedissonLockService implements LockService {
      */
     private static class RedissonLockHandle implements LockHandle {
 
-        private final boolean enableLog;
+        private final boolean logEnabled;
         private final RLock lock;
         private final String lockKey;
 
-        public RedissonLockHandle(boolean enableLog, RLock lock, String lockKey) {
-            this.enableLog = enableLog;
+        public RedissonLockHandle(boolean logEnabled, RLock lock, String lockKey) {
+            this.logEnabled = logEnabled;
             this.lock = lock;
             this.lockKey = lockKey;
         }
@@ -76,7 +76,7 @@ public class RedissonLockService implements LockService {
         public void close() {
             if (lock.isLocked() && lock.isHeldByCurrentThread()) {
                 lock.unlock();
-                if (enableLog) {
+                if (logEnabled) {
                     logger.info("线程 {} 释放 Redisson 锁 {} 成功", Thread.currentThread().getName(), lockKey);
                 }
             }

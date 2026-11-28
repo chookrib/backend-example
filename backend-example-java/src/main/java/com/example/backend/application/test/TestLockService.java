@@ -1,9 +1,9 @@
 package com.example.backend.application.test;
 
 import com.example.backend.application.ApplicationException;
-import com.example.backend.application.lock.LockHandle;
-import com.example.backend.application.lock.LockKeyConstants;
-import com.example.backend.application.lock.LockService;
+import com.example.backend.application.sys.lock.LockHandle;
+import com.example.backend.application.sys.lock.LockKeyConstants;
+import com.example.backend.application.sys.lock.LockService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;

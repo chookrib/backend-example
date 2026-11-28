@@ -1,4 +1,4 @@
-package com.example.backend.application.lock;
+package com.example.backend.application.sys.lock;
 
 import com.example.backend.application.ApplicationConfig;
 import com.example.backend.application.ApplicationException;
