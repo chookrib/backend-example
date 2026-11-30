@@ -20,27 +20,20 @@ import java.util.Objects;
 public class UserAuthService {
 
     private final UserRepository userRepository;
-    private final String jwtSecret;
-    private final int jwtTtlMinute;
+    private final String accessTokenJwtSecret;
+    private final int accessTokenTtlMinute;
 
     public UserAuthService(
             UserRepository userRepository,
-            @Value("${app.jwt-secret}") String jwtSecret,
-            @Value("${app.jwt-ttl}") String jwtTtl) {
+            @Value("${app.access-token-jwt-secret}") String accessTokenJwtSecret,
+            @Value("${app.access-token-ttl}") String accessTokenTtl) {
         this.userRepository = userRepository;
-
-        if (!ValueUtility.isBlank(jwtSecret)) {
-            this.jwtSecret = jwtSecret;
-        } else {
-            throw new ApplicationException("app.jwt-secret 配置错误");
-        }
-
+        this.accessTokenJwtSecret = accessTokenJwtSecret;
         try {
-            this.jwtTtlMinute = CryptoUtility.jwtTtlToMinute(jwtTtl);
+            this.accessTokenTtlMinute = ValueUtility.ttlToMinute(accessTokenTtl);
         } catch (Exception ex) {
-            throw new ApplicationException("app.jwt-ttl 配置错误");
+            throw new ApplicationException("app.access-token-ttl 配置错误");
         }
-
     }
 
     /**
@@ -55,8 +48,8 @@ public class UserAuthService {
         payload.put("id", user.getId());
         return CryptoUtility.jwtEncode(
                 payload,
-                jwtSecret,
-                LocalDateTime.now().plusMinutes(jwtTtlMinute)
+                accessTokenJwtSecret,
+                LocalDateTime.now().plusMinutes(accessTokenTtlMinute)
         );
     }
 
@@ -69,7 +62,7 @@ public class UserAuthService {
         }
 
         try {
-            Map<String, ?> payload = CryptoUtility.jwtDecode(accessToken, jwtSecret);
+            Map<String, ?> payload = CryptoUtility.jwtDecode(accessToken, accessTokenJwtSecret);
             // return String.valueOf(payload.get("id"));    // 不存在时返回字符串 "null"
             return Objects.toString(payload.get("id"), "");
         } catch (Exception ex) {

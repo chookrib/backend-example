@@ -4,7 +4,7 @@ import time
 from fastapi import APIRouter, Request
 
 from src.adapter.driving.result import Result
-from src.application.lock.lock_exception import LockException
+from src.application.sys.lock.lock_exception import LockException
 from src.utility import value_utility
 
 logger = logging.getLogger(__name__)

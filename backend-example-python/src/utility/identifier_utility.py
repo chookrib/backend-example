@@ -18,37 +18,37 @@ def generate_uuid_v7() -> str:
     return str(uuid_utils.uuid7())
 
 
-# Id 界定符，指定一个 Id 中不存在的字符作为多个 Id 拼接界定符
-DELIMITER = ","
-
-
-def wrap_join(ids: list[str] | None) -> str:
-    """拼接 Id 字符串"""
-    if ids is None or len(ids) == 0:
-        return ""
-
-    s = ""
-    for id in ids:
-        if not value_utility.is_blank(id):
-            s += id + DELIMITER
-
-    if not value_utility.is_blank(s):
-        return DELIMITER + s
-    else:
-        return ""
-
-
-def wrap(id: str) -> str:
-    """包裹 Id 字符串"""
-    if value_utility.is_blank(id):
-        raise UtilityException("不能包裹一个空的 Id")
-
-    return DELIMITER + id + DELIMITER
-
-
-def split(ids: str | None) -> list[str]:
-    """拆分 Id 字符串"""
-    if value_utility.is_blank(ids):
-        return []
-
-    return [id for id in str(ids).split(DELIMITER) if not value_utility.is_blank(id)]
+# # Id 界定符，指定一个 Id 中不存在的字符作为多个 Id 拼接界定符
+# DELIMITER = ","
+#
+#
+# def wrap_join(ids: list[str] | None) -> str:
+#     """拼接 Id 字符串"""
+#     if ids is None or len(ids) == 0:
+#         return ""
+#
+#     s = ""
+#     for id in ids:
+#         if not value_utility.is_blank(id):
+#             s += id + DELIMITER
+#
+#     if not value_utility.is_blank(s):
+#         return DELIMITER + s
+#     else:
+#         return ""
+#
+#
+# def wrap(id: str) -> str:
+#     """包裹 Id 字符串"""
+#     if value_utility.is_blank(id):
+#         raise UtilityException("不能包裹一个空的 Id")
+#
+#     return DELIMITER + id + DELIMITER
+#
+#
+# def split(ids: str | None) -> list[str]:
+#     """拆分 Id 字符串"""
+#     if value_utility.is_blank(ids):
+#         return []
+#
+#     return [id for id in str(ids).split(DELIMITER) if not value_utility.is_blank(id)]

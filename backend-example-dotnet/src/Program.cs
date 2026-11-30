@@ -7,7 +7,7 @@ using src.adapter.driven.ext;
 using src.adapter.driven.user;
 using src.adapter.driving;
 using src.application;
-using src.application.@lock;
+using src.application.sys.@lock;
 using src.application.test;
 using src.application.user;
 using src.domain;
@@ -194,9 +194,6 @@ namespace src
                 Console.WriteLine($"Configuration:");
                 PrintConfiguration(builder.Configuration);
             }
-
-            if (ValueUtility.IsBlank(applicationConfig.GetAppName()))
-                logger.Warn("App:Name 配置缺失");
 
             logger.Info($"应用启动完成: {applicationConfig.GetAppName()}");
 

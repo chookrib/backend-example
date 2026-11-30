@@ -1,4 +1,6 @@
-﻿namespace src.application
+﻿using src.utility;
+
+namespace src.application
 {
     /// <summary>
     /// Application Config
@@ -14,8 +16,8 @@
             // , IServiceProvider serviceProvider
             )
         {
-            this.appName = configuration.GetValue<string>("App:Name", string.Empty);
-            this.appEnv = configuration.GetValue<string>("App:Env", string.Empty);
+            this.appName = ValueUtility.RequireNotBlank(configuration.GetValue<string>("App:Name"), "未配置 App:Name");
+            this.appEnv = ValueUtility.RequireNotBlank(configuration.GetValue<string>("App:Env"), "未配置 App:Env");
             //this.serviceProvider = serviceProvider;
         }
 

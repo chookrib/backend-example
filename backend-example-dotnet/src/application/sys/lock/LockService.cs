@@ -1,4 +1,4 @@
-﻿namespace src.application.@lock
+﻿namespace src.application.sys.@lock
 {
     /// <summary>
     /// 锁 Service 接口

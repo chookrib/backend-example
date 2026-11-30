@@ -4,8 +4,8 @@ import os
 import threading
 import time
 
-from src.application.lock import lock_key_constants
-from src.application.lock.lock_service import LockService
+from src.application.sys.lock import lock_key_constants
+from src.application.sys.lock.lock_service import LockService
 
 logger = logging.getLogger(__name__)
 

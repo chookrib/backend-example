@@ -1,5 +1,6 @@
 package com.example.backend.application;
 
+import com.example.backend.utility.ValueUtility;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
@@ -19,8 +20,8 @@ public class ApplicationConfig {
             @Value("${app.name:}") String appName,
             @Value("${app.env:}") String appEnv) {
         this.applicationContext = applicationContext;
-        this.appName = appName;
-        this.appEnv = appEnv;
+        this.appName = ValueUtility.requireNotBlank(appName, "未配置 app.name");
+        this.appEnv = ValueUtility.requireNotBlank(appEnv, "未配置 app.env");
     }
 
     /**

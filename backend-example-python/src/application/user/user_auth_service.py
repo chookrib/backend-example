@@ -10,14 +10,13 @@ class UserAuthService:
     """用户认证Service"""
 
     def __init__(self, user_repository: UserRepository):
-        if not value_utility.is_blank(application_config.APP_JWT_SECRET):
-            self.jwt_secret = application_config.APP_JWT_SECRET
-        else:
-            raise ApplicationException(f"APP_JWT_SECRET 配置错误")
+        self.jwt_secret = value_utility.require_not_blank(
+            application_config.APP_ACCESS_TOKEN_JWT_SECRET, "APP_ACCESS_TOKEN_JWT_SECRET 配置错误"
+        )
         try:
-            self.jwt_ttl_minute = crypto_utility.jwt_ttl_to_minute(application_config.APP_JWT_TTL)
+            self.jwt_ttl_minute = value_utility.ttl_to_minute(application_config.APP_ACCESS_TOKEN_TTL)
         except Exception as ex:
-            raise ApplicationException(f"APP_JWT_TTL 配置错误") from ex
+            raise ApplicationException(f"APP_ACCESS_TOKEN_TTL 配置错误") from ex
         self.user_repository = user_repository
 
     async def login(self, username, password) -> str:

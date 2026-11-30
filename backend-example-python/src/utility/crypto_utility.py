@@ -1,6 +1,5 @@
 import base64
 import hashlib
-import re
 from datetime import datetime
 from typing import Any
 
@@ -27,25 +26,6 @@ def jwt_decode(token: str, secret: str) -> dict[str, Any]:
     # if "exp" not in payload or datetime.fromtimestamp(payload["exp"]) < datetime.now():
     #     raise UtilityException("JWT 已过期")
     return payload
-
-
-def jwt_ttl_to_minute(ttl: str) -> int:
-    """JWT TTL 换算成分钟"""
-    match = re.match(r'^(\d+)([dhm])$', ttl.lower())
-    if not match:
-        raise UtilityException("JWT TTL 配置错误，值应为 时长（正整数）加时长单位（d/h/m）")
-
-    try:
-        num = int(match.group(1))
-    except Exception as ex:
-        raise UtilityException("JWT TTL 配置错误，时长应为正整数") from ex
-
-    unit = match.group(2)
-    if unit == "d":
-        return num * 24 * 60
-    if unit == "h":
-        return num * 60
-    return num
 
 
 def base64_encode(text: str) -> str:

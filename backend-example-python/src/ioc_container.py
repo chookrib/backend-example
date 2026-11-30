@@ -139,14 +139,14 @@ ioc_container = IocContainer()
 
 # ======================================================================================================================
 # 注册锁 Service
-from src.application.lock.lock_service import LockService
+from src.application.sys.lock.lock_service import LockService
 
 if application_config.APP_LOCK_SERVICE == "asyncio":
-    from src.application.lock.asyncio_lock_service import AsyncioLockService
+    from src.application.sys.lock.asyncio_lock_service import AsyncioLockService
 
     ioc_container.register(cls=LockService, provider_cls=AsyncioLockService)
 elif application_config.APP_LOCK_SERVICE == "redis":
-    from src.application.lock.redis_lock_service import RedisLockService
+    from src.application.sys.lock.redis_lock_service import RedisLockService
 
     ioc_container.register(cls=LockService, provider_cls=RedisLockService)
 else:

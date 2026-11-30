@@ -668,6 +668,34 @@ public final class ValueUtility {
     // =================================================================================================================
 
     /**
+     * TTL 字符换算成分钟
+     */
+    public static int ttlToMinute(String ttl) {
+        ttl = emptyIfNull(ttl);
+        java.util.regex.Matcher matcher = java.util.regex.Pattern.compile("^(\\d+)([dhm])$")
+                .matcher(ttl.toLowerCase());
+        if (!matcher.matches()) {
+            throw new UtilityException("TTL 配置错误，值应为时长（正整数）加时长单位（d/h/m）");
+        }
+        int num;
+        try {
+            num = Integer.parseInt(matcher.group(1));
+        } catch (Exception ex) {
+            throw new UtilityException("TTL 配置错误，时长应为正整数", ex);
+        }
+        String unit = matcher.group(2);
+        if ("d".equals(unit)) {
+            return num * 24 * 60;
+        }
+        if ("h".equals(unit)) {
+            return num * 60;
+        }
+        return num;
+    }
+
+    // =================================================================================================================
+
+    /**
      * LinkedHashMap 构造器
      */
     public static class LinkedHashMapBuilder<K, V> {

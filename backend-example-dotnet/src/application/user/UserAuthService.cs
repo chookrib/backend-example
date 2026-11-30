@@ -9,24 +9,17 @@ namespace src.application.user
     public class UserAuthService
     {
         private readonly UserRepository userRepository;
-        private readonly int jwtTtlMinute;
-        private readonly string jwtSecret;
+        private readonly string accessTokenJwtSecret;
+        private readonly int accessTokenTtlMinute;
 
         public UserAuthService(IConfiguration configuration, UserRepository userRepository)
         {
-            if (!ValueUtility.IsBlank(configuration.GetValue<string>("App:JwtSecret", string.Empty)))
-            {
-                this.jwtSecret = configuration.GetValue<string>("App:JwtSecret", string.Empty);
-            }
-            else
-            {
-                throw new ApplicationException("App:JwtSecret 配置错误");
-            }
+            this.accessTokenJwtSecret = ValueUtility.RequireNotBlank(configuration.GetValue<string>("App:AccessToJwtSecret"), "未配置 App:AccessToJwtSecret");
+            if(this.accessTokenJwtSecret.Length < 32)
+                throw new ApplicationException("App:AccessToJwtSecret 配置长度不能少于 32");
             try
             {
-                this.jwtTtlMinute = CryptoUtility.JwtTtlToMinute(
-                    configuration.GetValue<string>("App:JwtTtl", string.Empty)
-                    );
+                this.accessTokenTtlMinute = ValueUtility.TtlToMinute(configuration.GetValue<string>("App:JwtTtl", string.Empty));
             }
             catch
             {
@@ -46,7 +39,7 @@ namespace src.application.user
             return CryptoUtility.JwtEncode(new Dictionary<string, object>()
             {
                 { "id", user.Id }
-            }, jwtSecret, DateTime.Now.AddMinutes(jwtTtlMinute));
+            }, accessTokenJwtSecret, DateTime.Now.AddMinutes(accessTokenTtlMinute));
         }
 
         /// <summary>
@@ -61,7 +54,7 @@ namespace src.application.user
 
             try
             {
-                IDictionary<string, object> payload = CryptoUtility.JwtDecode(accessToken, jwtSecret);
+                IDictionary<string, object> payload = CryptoUtility.JwtDecode(accessToken, accessTokenJwtSecret);
                 //return payload["id"];
                 if (payload.TryGetValue("id", out object? id) && id != null)
                     return id.ToString()!;

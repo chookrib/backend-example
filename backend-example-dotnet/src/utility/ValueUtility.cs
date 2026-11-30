@@ -471,5 +471,35 @@ namespace src.utility
                 throw new UtilityException(message);
             return t.Value;
         }
+
+        // =============================================================================================================
+
+        /// <summary>
+        /// TTL 字符换算成分钟
+        /// </summary>
+        public static int TtlToMinute(string expires)
+        {
+            expires = EmptyIfNull(expires);
+            var match = System.Text.RegularExpressions.Regex.Match(expires.ToLower(), @"^(\d+)([dhm])$");
+            if (!match.Success)
+            {
+                throw new UtilityException("TTL 配置错误，值应为时长（正整数）加时长单位（d/h/m）");
+            }
+            int num;
+            if (!int.TryParse(match.Groups[1].Value, out num))
+            {
+                throw new UtilityException("TTL 配置错误，时长应为正整数");
+            }
+            string unit = match.Groups[2].Value;
+            if (unit == "d")
+            {
+                return num * 24 * 60;
+            }
+            if (unit == "h")
+            {
+                return num * 60;
+            }
+            return num;
+        }
     }
 }

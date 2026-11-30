@@ -71,8 +71,6 @@ async def lifespan(app: FastAPI):
             # + "\033[0m"
         )
 
-    if value_utility.is_blank(application_config.APP_NAME):
-        logger.warning(f"APP_NAME 配置缺失")
     logger.info(f"应用启动完成: {application_config.APP_NAME}")
 
     # yield 之前的代码会在 FastAPI 启动前执行
@@ -107,7 +105,7 @@ async def not_login_exception_handler(request: Request, ex: NotLoginException):
     )
 
 
-from src.application.lock.lock_exception import LockException
+from src.application.sys.lock.lock_exception import LockException
 
 
 @app.exception_handler(LockException)

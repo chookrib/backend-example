@@ -1,3 +1,4 @@
+import re
 from datetime import datetime, date, time
 from decimal import Decimal, ROUND_HALF_UP
 from typing import Any
@@ -429,3 +430,25 @@ def to_time_or_throw(value, message: str = "无效的 time 值") -> time:
     if t is None:
         raise UtilityException(message)
     return t
+
+
+# ======================================================================================================================
+
+
+def ttl_to_minute(ttl: str) -> int:
+    """TTL 字符换算成分钟"""
+    match = re.match(r'^(\d+)([dhm])$', ttl.lower())
+    if not match:
+        raise UtilityException("TTL 配置错误，值应为 时长（正整数）加时长单位（d/h/m）")
+
+    try:
+        num = int(match.group(1))
+    except Exception as ex:
+        raise UtilityException("TTL 配置错误，时长应为正整数") from ex
+
+    unit = match.group(2)
+    if unit == "d":
+        return num * 24 * 60
+    if unit == "h":
+        return num * 60
+    return num

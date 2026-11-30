@@ -4,8 +4,8 @@ from collections import defaultdict
 from contextlib import asynccontextmanager
 from typing import AsyncGenerator
 
-from src.application.lock.lock_exception import LockException
-from src.application.lock.lock_service import LockService
+from src.application.sys.lock.lock_exception import LockException
+from src.application.sys.lock.lock_service import LockService
 from src.application.application_config import application_config
 
 logger = logging.getLogger(__name__)

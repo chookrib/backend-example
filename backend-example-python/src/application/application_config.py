@@ -1,4 +1,8 @@
+from pydantic import model_validator
 from pydantic_settings import BaseSettings
+
+from src.application.application_exception import ApplicationException
+from src.utility import value_utility
 
 
 class ApplicationConfig(BaseSettings):
@@ -15,13 +19,23 @@ class ApplicationConfig(BaseSettings):
     APP_LOCK_SERVICE: str = "asyncio"
     APP_LOCK_REDIS_URL: str = ""
 
-    APP_JWT_SECRET: str = ""
-    APP_JWT_TTL: str = ""
+    APP_ACCESS_TOKEN_JWT_SECRET: str = ""
+    APP_ACCESS_TOKEN_TTL: str = ""
 
     APP_SQLITE_PATH: str = ""
+
+    @model_validator(mode="after")
+    def validate_config(self):
+        if value_utility.is_blank(self.APP_NAME):
+            raise ApplicationException("未配置 APP_NAME")
+        if value_utility.is_blank(self.APP_ENV):
+            raise ApplicationException("未配置 APP_ENV")
+
+        return self
 
     def is_app_env_dev(self):
         """应用运行环境是否为开发环境"""
         return self.APP_ENV.lower() == "dev"
+
 
 application_config = ApplicationConfig()

@@ -2,7 +2,7 @@
 
 using log4net;
 
-namespace src.application.@lock
+namespace src.application.sys.@lock
 {
     /// <summary>
     /// 基于 SemaphoreSlim 实现的锁 Service

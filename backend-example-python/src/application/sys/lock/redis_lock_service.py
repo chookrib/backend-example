@@ -9,8 +9,8 @@ import redis.asyncio as redis
 
 from src.application.application_config import application_config
 from src.application.application_exception import ApplicationException
-from src.application.lock.lock_exception import LockException
-from src.application.lock.lock_service import LockService
+from src.application.sys.lock.lock_exception import LockException
+from src.application.sys.lock.lock_service import LockService
 from src.utility import value_utility
 
 logger = logging.getLogger(__name__)
@@ -37,7 +37,7 @@ class RedisLockService(LockService):
         self.redis = redis.from_url(application_config.APP_LOCK_REDIS_URL)
         # 注册 Lua 脚本以提高效率
         self.release_script = self.redis.register_script(RELEASE_LOCK_SCRIPT)
-        self.app_name = application_config.APP_NAME
+        self.app_name_escape = application_config.APP_NAME.replace(":", "_")
         self.log_enabled = application_config.is_app_env_dev()
 
     @asynccontextmanager
@@ -55,7 +55,7 @@ class RedisLockService(LockService):
         # lease_time: int = 30  # 锁的租约时间（秒）。锁会自动在这个时间后释放，防止死锁
         poll_interval: float = 0.2  # 尝试获取锁的轮询间隔（秒）
 
-        lock_key = f"{self.app_name}:lock:{key}"
+        lock_key = f"{self.app_name_escape}:lock:{key}"
         lock_value = str(uuid.uuid4())
 
         start_time = time.monotonic()

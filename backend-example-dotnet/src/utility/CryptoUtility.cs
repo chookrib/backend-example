@@ -70,33 +70,6 @@ namespace src.utility
         }
 
         /// <summary>
-        /// JWT TTL 换算成分钟
-        /// </summary>
-        public static int JwtTtlToMinute(string expires)
-        {
-            var match = System.Text.RegularExpressions.Regex.Match(expires.ToLower(), @"^(\d+)([dhm])$");
-            if (!match.Success)
-            {
-                throw new UtilityException("JWT TTL 配置错误，值应为时长（正整数）加时长单位（d/h/m）");
-            }
-            int num;
-            if (!int.TryParse(match.Groups[1].Value, out num))
-            {
-                throw new UtilityException("JWT TTL 配置错误，时长应为正整数");
-            }
-            string unit = match.Groups[2].Value;
-            if (unit == "d")
-            {
-                return num * 24 * 60;
-            }
-            if (unit == "h")
-            {
-                return num * 60;
-            }
-            return num;
-        }
-
-        /// <summary>
         /// BASE64 编码
         /// </summary>
         public static string Base64Encode(string text)

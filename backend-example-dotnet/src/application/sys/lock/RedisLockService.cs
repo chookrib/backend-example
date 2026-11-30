@@ -6,7 +6,7 @@ using log4net;
 
 using StackExchange.Redis;
 
-namespace src.application.@lock
+namespace src.application.sys.@lock
 {
     /// <summary>
     /// 基于 Redis 实现的锁 Service
@@ -16,25 +16,22 @@ namespace src.application.@lock
         private static readonly ILog logger = LogManager.GetLogger(typeof(RedisLockService));
 
         private readonly IDatabase redisDatabase;
-        private readonly string appName;
+        private readonly string appNameEscape;
         private readonly bool logEnabled;
 
         public RedisLockService(ApplicationConfig applicationConfig, IConfiguration configuration)
         {
-            string redisUrl = configuration.GetValue<string>("App:LockRedisUrl") ?? string.Empty;
-            if (ValueUtility.IsBlank(redisUrl))
-                throw new ApplicationException("未配置 App:LockRedisUrl");
-
+            string redisUrl = ValueUtility.RequireNotBlank(configuration.GetValue<string>("App:LockRedisUrl"), "未配置 App:LockRedisUrl");
             IConnectionMultiplexer redis = ConnectionMultiplexer.Connect(redisUrl);
             this.redisDatabase = redis.GetDatabase();     // 根据 redisUrl 中指定的数据库取数据库
 
-            this.appName = applicationConfig.GetAppName();
+            this.appNameEscape = applicationConfig.GetAppName().Replace(":", "_");
             this.logEnabled = applicationConfig.IsAppEnvDev();
         }
 
         public IDisposable Lock(string key, int timeout = 10)
         {
-            string lockKey = appName + ":lock:" + key;
+            string lockKey = appNameEscape + ":lock:" + key;
             string token = Guid.NewGuid().ToString();
             //TimeSpan? expiry = TimeSpan.FromSeconds(timeout);
             TimeSpan? expiry = null;
@@ -58,7 +55,7 @@ namespace src.application.@lock
 
         public async ValueTask<IAsyncDisposable> LockAsync(string key, int timeout = 10)
         {
-            string lockKey = appName + ":lock:" + key;
+            string lockKey = appNameEscape + ":lock:" + key;
             string token = Guid.NewGuid().ToString();
             //TimeSpan? expiry = TimeSpan.FromSeconds(timeout);
             TimeSpan? expiry = null;

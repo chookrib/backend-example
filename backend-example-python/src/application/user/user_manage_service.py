@@ -1,5 +1,5 @@
-from src.application.lock import lock_key_constants
-from src.application.lock.lock_service import LockService
+from src.application.sys.lock import lock_key_constants
+from src.application.sys.lock.lock_service import LockService
 from src.domain.user.user import User
 from src.domain.user.user_repository import UserRepository
 from src.domain.user.user_uniqueness_validator import UserUniquenessValidator

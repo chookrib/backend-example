@@ -1,6 +1,6 @@
 ﻿using src.utility;
 
-namespace src.application.@lock
+namespace src.application.sys.@lock
 {
     /// <summary>
     /// Lock Exception

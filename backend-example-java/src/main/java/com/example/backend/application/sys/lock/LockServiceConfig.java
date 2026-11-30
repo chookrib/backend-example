@@ -34,19 +34,15 @@ public class LockServiceConfig {
     @Value("${app.lock-redisson-database:0}")
     private int redissonDatabase;
 
-    @Value("${app.lock-redisson-key-prefix:}")
-    private String redissonKeyPrefix;
-
     @Bean
     @ConditionalOnProperty(
             name = "app.lock-service",
             havingValue = "redisson"
     )
     public LockService redissonLockService(ApplicationConfig applicationConfig) {
-        if(ValueUtility.isBlank(redissonAddress))
+        if (ValueUtility.isBlank(redissonAddress)) {
             throw new ApplicationException("未配置 app.lock-redisson-address");
-        if(ValueUtility.isBlank(redissonKeyPrefix))
-            throw new ApplicationException("未配置 app.lock-redisson-key-prefix");
+        }
         return new RedissonLockService(
                 applicationConfig.getAppName(),
                 applicationConfig.isAppEnvDev(),

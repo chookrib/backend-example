@@ -66,13 +66,7 @@ public class Application {
             // });
         }
 
-        // ConfigurableEnvironment environment = applicationContext.getEnvironment();
-        // String appName = environment.getProperty("app.name", "");
-        if (ValueUtility.isBlank(applicationConfig.getAppName())) {
-            logger.warn("app.name 配置缺失");
-        }
-
-        logger.info("应用启动完成: {}", applicationConfig.getAppName());
+        logger.info("应用启动完成: {}", applicationConfig.getAppName());  // applicationContext.getEnvironment().getProperty("app.name", "")
     }
 
     /**

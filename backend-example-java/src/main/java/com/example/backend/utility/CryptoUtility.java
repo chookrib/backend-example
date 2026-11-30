@@ -55,31 +55,6 @@ public final class CryptoUtility {
     }
 
     /**
-     * JWT TTL 换算成分钟
-     */
-    public static int jwtTtlToMinute(String ttl) {
-        java.util.regex.Matcher matcher = java.util.regex.Pattern.compile("^(\\d+)([dhm])$")
-                .matcher(ttl.toLowerCase());
-        if (!matcher.matches()) {
-            throw new UtilityException("JWT TTL 配置错误，值应为时长（正整数）加时长单位（d/h/m）");
-        }
-        int num;
-        try {
-            num = Integer.parseInt(matcher.group(1));
-        } catch (Exception ex) {
-            throw new UtilityException("JWT TTL 配置错误，时长应为正整数", ex);
-        }
-        String unit = matcher.group(2);
-        if ("d".equals(unit)) {
-            return num * 24 * 60;
-        }
-        if ("h".equals(unit)) {
-            return num * 60;
-        }
-        return num;
-    }
-
-    /**
      * BASE64 编码
      * 指定 UTF-8 编码，与其他语言一致
      */
