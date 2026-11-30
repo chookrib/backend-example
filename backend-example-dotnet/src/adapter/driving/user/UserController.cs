@@ -38,10 +38,10 @@ namespace src.adapter.driving.user
         public async Task<Result> Register()
         {
             JsonExtractor jsonExtractor = await RequestValueResolver.BuildJsonExtractor(Request);
-            string username = jsonExtractor.GetNotBlankStringOrThrow("username", "用户名不能为空");
-            string password = jsonExtractor.GetNotBlankStringOrThrow("password", "密码不能为空");
-            string confirmPassword = jsonExtractor.GetNotBlankStringOrThrow("confirmPassword", "确认密码不能为空");
-            string nickname = jsonExtractor.GetNotBlankStringOrThrow("nickname", "昵称不能为空");
+            string username = jsonExtractor.GetStringOrEmpty("username");
+            string password = jsonExtractor.GetStringOrEmpty("password");
+            string confirmPassword = jsonExtractor.GetStringOrEmpty("confirmPassword");
+            string nickname = jsonExtractor.GetStringOrEmpty("nickname");
 
             if (confirmPassword != password)
                 throw new ControllerException("两次输入的密码不一致");
@@ -57,8 +57,8 @@ namespace src.adapter.driving.user
         public async Task<Result> Login()
         {
             JsonExtractor jsonExtractor = await RequestValueResolver.BuildJsonExtractor(Request);
-            string username = jsonExtractor.GetNotBlankStringOrThrow("username", "用户名不能为空");
-            string password = jsonExtractor.GetNotBlankStringOrThrow("password", "密码不能为空");
+            string username = jsonExtractor.GetStringOrEmpty("username");
+            string password = jsonExtractor.GetStringOrEmpty("password");
 
             string accessToken = await userAuthService.Login(username, password);
             return Result.OkData(new { accessToken = accessToken });
@@ -85,9 +85,9 @@ namespace src.adapter.driving.user
             string userId = requestIdentityResolver.RequireLoginUserId();
 
             JsonExtractor jsonExtractor = await RequestValueResolver.BuildJsonExtractor(Request);
-            string oldPassword = jsonExtractor.GetNotBlankStringOrThrow("oldPassword", "旧密码不能为空");
-            string newPassword = jsonExtractor.GetNotBlankStringOrThrow("newPassword", "新密码不能为空");
-            string confirmPassword = jsonExtractor.GetNotBlankStringOrThrow("confirmPassword", "确认密码不能为空");
+            string oldPassword = jsonExtractor.GetStringOrEmpty("oldPassword");
+            string newPassword = jsonExtractor.GetStringOrEmpty("newPassword");
+            string confirmPassword = jsonExtractor.GetStringOrEmpty("confirmPassword");
 
             if (confirmPassword != newPassword)
                 throw new ControllerException("两次输入的密码不一致");
@@ -105,7 +105,7 @@ namespace src.adapter.driving.user
             string userId = requestIdentityResolver.RequireLoginUserId();
 
             JsonExtractor jsonExtractor = await RequestValueResolver.BuildJsonExtractor(Request);
-            string nickname = jsonExtractor.GetNotBlankStringOrThrow("nickname", "昵称不能为空");
+            string nickname = jsonExtractor.GetStringOrEmpty("nickname");
             await userProfileService.ChangeNickname(userId, nickname);
             return Result.Ok();
         }
@@ -130,8 +130,8 @@ namespace src.adapter.driving.user
             string userId = requestIdentityResolver.RequireLoginUserId();
 
             JsonExtractor jsonExtractor = await RequestValueResolver.BuildJsonExtractor(Request);
-            String mobile = jsonExtractor.GetNotBlankStringOrThrow("mobile", "手机号码不能为空");
-            String code = jsonExtractor.GetNotBlankStringOrThrow("code", "验证码不能为空");
+            String mobile = jsonExtractor.GetStringOrEmpty("mobile");
+            String code = jsonExtractor.GetStringOrEmpty("code");
 
             await userProfileService.BindMobile(userId, mobile, code);
             return Result.Ok();

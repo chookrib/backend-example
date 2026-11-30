@@ -42,7 +42,6 @@ public class JacksonConverterConfig {
                 .serializerByType(LocalDateTime.class, new LocalDateTimeSerializer(dateTimeFormatter))      // LocalDateTime 转 String
                 .serializerByType(LocalDate.class, new LocalDateSerializer(dateFormatter))                  // LocalDate 转 String
                 .serializerByType(LocalTime.class, new LocalTimeSerializer(timeFormatter))                  // LocalTime 转 String
-
                 .build();
 
         return new MappingJackson2HttpMessageConverter(objectMapper);

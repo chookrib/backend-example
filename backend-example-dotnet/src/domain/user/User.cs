@@ -7,24 +7,26 @@ namespace src.domain.user
     /// </summary>
     public class User
     {
-        public string Id { get; private set; } = string.Empty;
+        public string Id { get; private set; }
 
-        public string Username { get; private set; } = string.Empty;
+        public string Username { get; private set; }
 
         /// <summary>
         /// 加密后的密码
         /// </summary>
-        public string Password { get; private set; } = string.Empty;
+        public string Password { get; private set; }
 
-        public string Nickname { get; private set; } = string.Empty;
+        public string Nickname { get; private set; }
 
-        public string Mobile { get; private set; } = string.Empty;
+        public string Mobile { get; private set; }
 
         public bool IsAdmin { get; private set; }
 
         public DateTime CreatedAt { get; private set; }
 
         public DateTime? UpdatedAt { get; private set; }
+
+        private User() { }
 
         /// <summary>
         /// 重建
@@ -35,10 +37,10 @@ namespace src.domain.user
             return new User
             {
                 Id = ValueUtility.RequireNotBlank(id),
-                Username = ValueUtility.RequireNotBlank(username),
-                Password = ValueUtility.RequireNotBlank(password),
-                Nickname = ValueUtility.RequireNotBlank(nickname),
-                Mobile = mobile,
+                Username = ValueUtility.EmptyIfNull(username),
+                Password = ValueUtility.EmptyIfNull(password),
+                Nickname = ValueUtility.EmptyIfNull(nickname),
+                Mobile = ValueUtility.EmptyIfNull(mobile),
                 IsAdmin = isAdmin,
                 CreatedAt = createdAt,
                 UpdatedAt = updatedAt

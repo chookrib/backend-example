@@ -19,7 +19,7 @@ class UserPersistenceAdapter(UserRepository, UserUniquenessValidator, UserQueryH
 
     def __init__(self, database_adapter: DatabaseAdapter):
         self.database_adapter = database_adapter
-        self.table_name = "t_user" + datetime.now().strftime("%Y%m%d%H%M%S")
+        self.table_name = "t_user_" + datetime.now().strftime("%Y%m%d%H%M%S")
 
     async def init(self) -> None:
         async with self.database_adapter.get_connection() as conn:

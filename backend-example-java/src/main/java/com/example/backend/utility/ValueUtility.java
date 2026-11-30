@@ -10,7 +10,10 @@ import java.time.format.DateTimeFormatterBuilder;
 import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoField;
 import java.time.temporal.ChronoUnit;
-import java.util.*;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * 值 Utility
@@ -112,7 +115,7 @@ public final class ValueUtility {
     public static boolean toBoolOrThrow(String value, String message) {
         Boolean b = toBoolOrNull(value);
         if (b == null)
-            throw new UtilityException(message);
+            throw new UtilityException(isBlank(message) ? "无效的 bool 值" : message);
         return b;
     }
 
@@ -172,7 +175,7 @@ public final class ValueUtility {
     public static int toIntOrThrow(String value, String message) {
         Integer i = toIntOrNull(value);
         if (i == null)
-            throw new UtilityException(message);
+            throw new UtilityException(isBlank(message) ? "无效的 int 值" : message);
         return i;
     }
 
@@ -232,7 +235,7 @@ public final class ValueUtility {
     public static long toLongOrThrow(String value, String message) {
         Long l = toLongOrNull(value);
         if (l == null)
-            throw new UtilityException(message);
+            throw new UtilityException(isBlank(message) ? "无效的 long 值" : message);
         return l;
     }
 
@@ -309,7 +312,7 @@ public final class ValueUtility {
     public static BigDecimal toDecimalOrThrow(String value, String message) {
         BigDecimal d = toDecimalOrNull(value);
         if (d == null)
-            throw new UtilityException(message);
+            throw new UtilityException(isBlank(message) ? "无效的 decimal 值" : message);
         return d;
     }
 
@@ -435,7 +438,7 @@ public final class ValueUtility {
     public static LocalDateTime toDateTimeOrThrow(String value, String message) {
         LocalDateTime dt = toDateTimeOrNull(value);
         if (dt == null)
-            throw new UtilityException(message);
+            throw new UtilityException(isBlank(message) ? "无效的 datetime 值" : message);
         return dt;
     }
 
@@ -524,7 +527,7 @@ public final class ValueUtility {
     public static LocalDate toDateOrThrow(String value, String message) {
         LocalDate d = toDateOrNull(value);
         if (d == null)
-            throw new UtilityException(message);
+            throw new UtilityException(isBlank(message) ? "无效的 date 值" : message);
         return d;
     }
 
@@ -636,7 +639,7 @@ public final class ValueUtility {
     public static LocalTime toTimeOrThrow(String value, String message) {
         LocalTime t = toTimeOrNull(value);
         if (t == null)
-            throw new UtilityException(message);
+            throw new UtilityException(isBlank(message) ? "无效的 time 值" : message);
         return t;
     }
 

@@ -33,10 +33,10 @@ class User(BaseModel):
         """重建"""
         return User(
             id=value_utility.require_not_blank(id),
-            username=value_utility.require_not_blank(username),
-            password=value_utility.require_not_blank(password),
-            nickname=value_utility.require_not_blank(nickname),
-            mobile=value_utility.require_non_none(mobile),
+            username=value_utility.empty_if_none(username),
+            password=value_utility.empty_if_none(password),
+            nickname=value_utility.empty_if_none(nickname),
+            mobile=value_utility.empty_if_none(mobile),
             is_admin=is_admin,
             created_at=value_utility.require_non_none(created_at),
             updated_at=updated_at
@@ -96,7 +96,7 @@ class User(BaseModel):
 
     async def change_nickname(self, nickname: str, user_unique_specification: UserUniquenessValidator | None) -> None:
         """修改昵称"""
-        nickname = value_utility.require_not_blank(nickname, "昵称不能为空");
+        nickname = value_utility.require_not_blank(nickname, "昵称不能为空")
 
         if nickname.lower() != self.nickname.lower() and user_unique_specification is not None:
             if not await user_unique_specification.is_nickname_available(nickname):
@@ -107,7 +107,7 @@ class User(BaseModel):
 
     async def change_mobile(self, mobile: str, user_unique_specification: UserUniquenessValidator | None) -> None:
         """修改手机"""
-        mobile = value_utility.require_not_blank(mobile, "手机不能为空");
+        mobile = value_utility.require_not_blank(mobile, "手机不能为空")
 
         if mobile.lower() != self.mobile.lower() and user_unique_specification is not None:
             if not await user_unique_specification.is_mobile_available(mobile):

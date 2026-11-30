@@ -27,13 +27,13 @@ async def user_list(request: Request):
     page_size = request_value_resolver.normalize_page_size(json_extractor.get_string_or_empty("pageSize"))
 
     criteria = UserQueryCriteria()
-    criteria.keyword = json_extractor.get_string_or_empty("criteria.keyword")
+    criteria.keyword = json_extractor.get_string_or_empty(["criteria", "keyword"])
 
     sort_options = request_value_resolver.get_sort_options(json_extractor.get_node("sort"))
 
     total_count = await user_query_handler.query_count(criteria)
     page_num, page_size, total_count = request_value_resolver.normalize_paging(page_num, page_size, total_count)
-    list = await user_query_handler.query_by_page(page_num, page_size, criteria, sort_options)
+    list = await user_query_handler.query_page(page_num, page_size, criteria, sort_options)
     return Result.ok(data={
         # "list": [user.to_json() for user in list],
         "list": list,
@@ -50,9 +50,8 @@ async def user_get(request: Request):
     """用户详情"""
     await request_identity_resolver.check_admin_permission(request)
 
-    id = value_utility.empty_if_none(request.query_params.get("id"))
-
-    user_dto = await user_query_handler.query_by_id_req(id)
+    id = value_utility.require_not_blank(request.query_params.get("id"), "缺少 Id 参数")
+    user_dto = await user_query_handler.query_by_id_or_throw(id)
     # return Result.ok(data=user_dto.to_json())
     return Result.ok(data={"item": user_dto})
 
@@ -63,11 +62,11 @@ async def user_create(request: Request):
     await request_identity_resolver.check_admin_permission(request)
 
     json_extractor = await request_value_resolver.build_json_extractor(request)
-    username = json_extractor.get_not_blank_string_or_throw("username", "用户名不能为空")
-    password = json_extractor.get_not_blank_string_or_throw("password", "密码不能为空")
-    nickname = json_extractor.get_not_blank_string_or_throw("nickname", "昵称不能为空")
+    username = json_extractor.get_string_or_empty("username")
+    password = json_extractor.get_string_or_empty("password")
+    nickname = json_extractor.get_string_or_empty("nickname")
     mobile = json_extractor.get_string_or_empty("mobile")
-    is_admin = value_utility.to_bool_or_throw(json_extractor.get_string_or_empty("isAdmin"), "是否管理员值无效")
+    is_admin = json_extractor.get_bool_or_throw("isAdmin", "是否管理员值无效")
 
     user_id = await user_manage_service.create_user(username, password, nickname, mobile, is_admin)
     return Result.ok(data={"id": user_id})
@@ -79,11 +78,11 @@ async def user_update(request: Request):
     await request_identity_resolver.check_admin_permission(request)
 
     json_extractor = await request_value_resolver.build_json_extractor(request)
-    id = json_extractor.get_not_blank_string_or_throw("id", "Id 不能为空")
-    username = json_extractor.get_not_blank_string_or_throw("username", "用户名不能为空")
-    nickname = json_extractor.get_not_blank_string_or_throw("nickname", "昵称不能为空")
+    id = json_extractor.get_string_or_empty("id")
+    username = json_extractor.get_string_or_empty("username")
+    nickname = json_extractor.get_string_or_empty("nickname")
     mobile = json_extractor.get_string_or_empty("mobile")
-    is_admin = value_utility.to_bool_or_throw(json_extractor.get_string_or_empty("isAdmin"), "是否管理员值无效")
+    is_admin = json_extractor.get_bool_or_throw("isAdmin", "是否管理员值无效")
 
     await user_manage_service.update_user(id, username, nickname, mobile, is_admin)
     return Result.ok()
@@ -95,7 +94,7 @@ async def user_delete(request: Request):
     await request_identity_resolver.check_admin_permission(request)
 
     json_extractor = await request_value_resolver.build_json_extractor(request)
-    id = json_extractor.get_not_blank_string_or_throw("id", "Id 不能为空")
+    id = json_extractor.get_not_blank_string_or_throw("id", "用户 Id 不能为空")
 
     await user_manage_service.delete_user(id)
     return Result.ok()

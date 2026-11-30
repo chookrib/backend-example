@@ -13,7 +13,7 @@ def test_exception():
     try:
         1 / 0
     except Exception as ex:
-        raise Exception("测试Exception") from ex
+        raise Exception("测试异常") from ex
 
 @router.get("/api/test/exception/http")
 def test_exception_http():

@@ -36,8 +36,6 @@ Access-Token: {{login.response.body.$.data.accessToken}}
 {
   "id": "{{create.response.body.$.data.id}}",
   "username": "{{username}}",
-  "password": "password",
-  "confirmPassword": "password",
   "nickname": "{{username}}",
   "mobile": "138{{$randomInt 10000000 99999999}}",
   "isAdmin": false

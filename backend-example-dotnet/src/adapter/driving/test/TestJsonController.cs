@@ -8,8 +8,20 @@ namespace src.adapter.driving.test
     /// </summary>
     public class TestJsonController : ControllerBase
     {
-        [HttpGet("/api/test/json")]
-        public Result TestJson()
+        [HttpGet("/api/test/json/basic")]
+        public Result TestJsonBasic()
+        {
+            return Result.OkData(new
+            {
+                serializeEmpty = JsonUtility.Serialize(""),
+                serializeNull = JsonUtility.Serialize(null),
+                deserializeEmpty = JsonUtility.Deserialize(""),
+                deserializeNull = JsonUtility.Deserialize("null"),
+            });
+        }
+
+        [HttpGet("/api/test/json/extractor")]
+        public Result TestJsonExtractor()
         {
             string jsonString = """
                 {
@@ -28,10 +40,10 @@ namespace src.adapter.driving.test
 
             return Result.OkData(new
             {
-                test1 = jsonExtractor.GetString("1"),
-                test2 = jsonExtractor.GetString("1.1_1"),
-                test3 = jsonExtractor.GetStringOrEmpty("1.1_1.1_1_1"),
-                test4 = jsonExtractor.GetString("2.2_1"),
+                test1 = jsonExtractor.GetStringOrEmpty("1"),
+                test2 = jsonExtractor.GetStringOrEmpty(["1", "1_1"]),
+                test3 = jsonExtractor.GetStringOrEmpty(["1", "1_1", "1_1_1"]),
+                test4 = jsonExtractor.GetStringOrEmpty(["2", "2_1"]),
                 test5 = jsonExtractor.GetStringList("3")
             });
         }

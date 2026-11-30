@@ -55,7 +55,7 @@ public class UserManageController {
         int pageSize = RequestValueResolver.normalizePageSize(jsonExtractor.getStringOrEmpty("pageSize"));
 
         UserQueryCriteria criteria = new UserQueryCriteria();
-        criteria.setKeyword(jsonExtractor.getStringOrEmpty("criteria.keyword"));
+        criteria.setKeyword(jsonExtractor.getStringOrEmpty(List.of("criteria", "keyword")));
 
         LinkedHashMap<String, String> sortOptions = RequestValueResolver.getSortOptions(
                 jsonExtractor.getNode("sort")
@@ -92,9 +92,9 @@ public class UserManageController {
         requestIdentityResolver.checkAdminPermission();
 
         JsonExtractor jsonExtractor = RequestValueResolver.buildJsonExtractor(requestBody);
-        String username = jsonExtractor.getNotBlankStringOrThrow("username", "用户名不能为空");
-        String password = jsonExtractor.getNotBlankStringOrThrow("password", "密码不能为空");
-        String nickname = jsonExtractor.getNotBlankStringOrThrow("nickname", "昵称不能为空");
+        String username = jsonExtractor.getStringOrEmpty("username");
+        String password = jsonExtractor.getStringOrEmpty("password");
+        String nickname = jsonExtractor.getStringOrEmpty("nickname");
         String mobile = jsonExtractor.getStringOrEmpty("mobile");
         boolean isAdmin = jsonExtractor.getBoolOrThrow("isAdmin", "是否管理员值无效");
 
@@ -112,9 +112,9 @@ public class UserManageController {
         requestIdentityResolver.checkAdminPermission();
 
         JsonExtractor jsonExtractor = RequestValueResolver.buildJsonExtractor(requestBody);
-        String id = jsonExtractor.getNotBlankStringOrThrow("id", "Id 不能为空");
-        String username = jsonExtractor.getNotBlankStringOrThrow("username", "用户名不能为空");
-        String nickname = jsonExtractor.getNotBlankStringOrThrow("nickname", "昵称不能为空");
+        String id = jsonExtractor.getStringOrEmpty("id");
+        String username = jsonExtractor.getStringOrEmpty("username");
+        String nickname = jsonExtractor.getStringOrEmpty("nickname");
         String mobile = jsonExtractor.getStringOrEmpty("mobile");
         boolean isAdmin = jsonExtractor.getBoolOrThrow("isAdmin", "是否管理员值无效");
 
@@ -130,7 +130,7 @@ public class UserManageController {
         requestIdentityResolver.checkAdminPermission();
 
         JsonExtractor jsonExtractor = RequestValueResolver.buildJsonExtractor(requestBody);
-        String id = jsonExtractor.getNotBlankStringOrThrow("id", "Id 不能为空");
+        String id = jsonExtractor.getNotBlankStringOrThrow("id", "用户 Id 不能为空");
 
         userManageService.deleteUser(id);
         return Result.ok();

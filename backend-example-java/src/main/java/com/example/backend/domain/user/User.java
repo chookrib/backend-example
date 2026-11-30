@@ -48,10 +48,10 @@ public class User {
             LocalDateTime createdAt, LocalDateTime updatedAt) {
         User user = new User();
         user.id = ValueUtility.requireNotBlank(id);
-        user.username = ValueUtility.requireNotBlank(username);
-        user.password = ValueUtility.requireNotBlank(password);
-        user.nickname = ValueUtility.requireNotBlank(nickname);
-        user.mobile = ValueUtility.requireNonNull(mobile);
+        user.username = ValueUtility.emptyIfNull(username);
+        user.password = ValueUtility.emptyIfNull(password);
+        user.nickname = ValueUtility.emptyIfNull(nickname);
+        user.mobile = ValueUtility.emptyIfNull(mobile);
         user.isAdmin = isAdmin;
         user.createdAt = ValueUtility.requireNonNull(createdAt);
         user.updatedAt = updatedAt;

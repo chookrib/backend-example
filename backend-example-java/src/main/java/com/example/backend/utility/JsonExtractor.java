@@ -36,7 +36,7 @@ public class JsonExtractor {
     public JsonNode getNodeOrThrow(String name, String message) {
         JsonNode node = getNode(name);
         if (node.isMissingNode()) {
-            throw new UtilityException(message);
+            throw new UtilityException(ValueUtility.isBlank(message) ? "JSON 中 %s 不存在".formatted(name) : message);
         }
         return node;
     }
@@ -45,7 +45,7 @@ public class JsonExtractor {
      * 获取节点，失败抛出异常
      */
     public JsonNode getNodeOrThrow(String name) {
-        return getNodeOrThrow(name, "JSON 中不存在 %s".formatted(name));
+        return getNodeOrThrow(name, "JSON 中 %s 不存在".formatted(name));
     }
 
     /**
@@ -69,7 +69,10 @@ public class JsonExtractor {
     public JsonNode getNodeOrThrow(List<String> names, String message) {
         JsonNode node = getNode(names);
         if (node.isMissingNode()) {
-            throw new UtilityException(message);
+            throw new UtilityException(
+                    ValueUtility.isBlank(message) ?
+                            "JSON 中 %s 不存在".formatted(String.join(".", names)) : message
+            );
         }
         return node;
     }
@@ -78,7 +81,7 @@ public class JsonExtractor {
      * 获取节点，失败抛出异常
      */
     public JsonNode getNodeOrThrow(List<String> names) {
-        return getNodeOrThrow(names, "JSON 中不存在 %s".formatted(String.join(".", names)));
+        return getNodeOrThrow(names, "JSON 中 %s 不存在".formatted(String.join(".", names)));
     }
 
     // =================================================================================================================
@@ -99,19 +102,16 @@ public class JsonExtractor {
      * 获取字符串值，失败返回空字符串
      */
     public String getStringOrEmpty(String name) {
-        String value = getStringOrNull(name);
-        if (value == null)
-            return "";
-        return value;
+        return ValueUtility.emptyIfNull(getStringOrNull(name));
     }
 
     /**
      * 获取字符串值，如果为空字符串抛出指定消息异常
      */
     public String getNotBlankStringOrThrow(String name, String message) {
-        String value = getStringOrNull(name);
+        String value = getStringOrEmpty(name);
         if (ValueUtility.isBlank(value))
-            throw new UtilityException(message);
+            throw new UtilityException(ValueUtility.isBlank(message) ? "JSON 中 %s 为空字符串".formatted(name) : message);
         return value;
     }
 
@@ -138,19 +138,19 @@ public class JsonExtractor {
      * 获取字符串值，失败返回空字符串
      */
     public String getStringOrEmpty(List<String> names) {
-        String value = getStringOrNull(names);
-        if (value == null)
-            return "";
-        return value;
+        return ValueUtility.emptyIfNull(getStringOrNull(names));
     }
 
     /**
      * 获取字符串值，如果为空字符串抛出指定消息异常
      */
     public String getNotBlankStringOrThrow(List<String> names, String message) {
-        String value = getStringOrNull(names);
+        String value = getStringOrEmpty(names);
         if (ValueUtility.isBlank(value))
-            throw new UtilityException(message);
+            throw new UtilityException(
+                    ValueUtility.isBlank(message) ?
+                            "JSON 中 %s 为空字符串".formatted(String.join(".", names)) : message
+            );
         return value;
     }
 
@@ -194,294 +194,294 @@ public class JsonExtractor {
     // =================================================================================================================
 
     public Boolean getBoolOrNull(String name) {
-        return ValueUtility.toBoolOrNull(getStringOrNull(name));
+        return ValueUtility.toBoolOrNull(getStringOrEmpty(name));
     }
 
     public boolean getBoolOrThrow(String name, String message) {
-        return ValueUtility.toBoolOrThrow(getStringOrNull(name), message);
+        return ValueUtility.toBoolOrThrow(getStringOrEmpty(name), message);
     }
 
     public boolean getBoolOrThrow(String name) {
-        return ValueUtility.toBoolOrThrow(getStringOrNull(name));
+        return ValueUtility.toBoolOrThrow(getStringOrEmpty(name));
     }
 
     public Boolean getBoolAllowBlankOrThrow(String name, String message) {
-        return ValueUtility.toBoolAllowBlankOrThrow(getStringOrNull(name), message);
+        return ValueUtility.toBoolAllowBlankOrThrow(getStringOrEmpty(name), message);
     }
 
     public Boolean getBoolAllowBlankOrThrow(String name) {
-        return ValueUtility.toBoolAllowBlankOrThrow(getStringOrNull(name));
+        return ValueUtility.toBoolAllowBlankOrThrow(getStringOrEmpty(name));
     }
 
     public Boolean getBoolOrNull(List<String> names) {
-        return ValueUtility.toBoolOrNull(getStringOrNull(names));
+        return ValueUtility.toBoolOrNull(getStringOrEmpty(names));
     }
 
     public boolean getBoolOrThrow(List<String> names, String message) {
-        return ValueUtility.toBoolOrThrow(getStringOrNull(names), message);
+        return ValueUtility.toBoolOrThrow(getStringOrEmpty(names), message);
     }
 
     public boolean getBoolOrThrow(List<String> names) {
-        return ValueUtility.toBoolOrThrow(getStringOrNull(names));
+        return ValueUtility.toBoolOrThrow(getStringOrEmpty(names));
     }
 
     public Boolean getBoolAllowBlankOrThrow(List<String> names, String message) {
-        return ValueUtility.toBoolAllowBlankOrThrow(getStringOrNull(names), message);
+        return ValueUtility.toBoolAllowBlankOrThrow(getStringOrEmpty(names), message);
     }
 
     public Boolean getBoolAllowBlankOrThrow(List<String> names) {
-        return ValueUtility.toBoolAllowBlankOrThrow(getStringOrNull(names));
+        return ValueUtility.toBoolAllowBlankOrThrow(getStringOrEmpty(names));
     }
 
     // =================================================================================================================
 
     public Integer getIntOrNull(String name) {
-        return ValueUtility.toIntOrNull(getStringOrNull(name));
+        return ValueUtility.toIntOrNull(getStringOrEmpty(name));
     }
 
     public int getIntOrThrow(String name, String message) {
-        return ValueUtility.toIntOrThrow(getStringOrNull(name), message);
+        return ValueUtility.toIntOrThrow(getStringOrEmpty(name), message);
     }
 
     public int getIntOrThrow(String name) {
-        return ValueUtility.toIntOrThrow(getStringOrNull(name));
+        return ValueUtility.toIntOrThrow(getStringOrEmpty(name));
     }
 
     public Integer getIntAllowBlankOrThrow(String name, String message) {
-        return ValueUtility.toIntAllowBlankOrThrow(getStringOrNull(name), message);
+        return ValueUtility.toIntAllowBlankOrThrow(getStringOrEmpty(name), message);
     }
 
     public Integer getIntAllowBlankOrThrow(String name) {
-        return ValueUtility.toIntAllowBlankOrThrow(getStringOrNull(name));
+        return ValueUtility.toIntAllowBlankOrThrow(getStringOrEmpty(name));
     }
 
     public Integer getIntOrNull(List<String> names) {
-        return ValueUtility.toIntOrNull(getStringOrNull(names));
+        return ValueUtility.toIntOrNull(getStringOrEmpty(names));
     }
 
     public int getIntOrThrow(List<String> names, String message) {
-        return ValueUtility.toIntOrThrow(getStringOrNull(names), message);
+        return ValueUtility.toIntOrThrow(getStringOrEmpty(names), message);
     }
 
     public int getIntOrThrow(List<String> names) {
-        return ValueUtility.toIntOrThrow(getStringOrNull(names));
+        return ValueUtility.toIntOrThrow(getStringOrEmpty(names));
     }
 
     public Integer getIntAllowBlankOrThrow(List<String> names, String message) {
-        return ValueUtility.toIntAllowBlankOrThrow(getStringOrNull(names), message);
+        return ValueUtility.toIntAllowBlankOrThrow(getStringOrEmpty(names), message);
     }
 
     public Integer getIntAllowBlankOrThrow(List<String> names) {
-        return ValueUtility.toIntAllowBlankOrThrow(getStringOrNull(names));
+        return ValueUtility.toIntAllowBlankOrThrow(getStringOrEmpty(names));
     }
 
     // =================================================================================================================
 
     public Long getLongOrNull(String name) {
-        return ValueUtility.toLongOrNull(getStringOrNull(name));
+        return ValueUtility.toLongOrNull(getStringOrEmpty(name));
     }
 
     public long getLongOrThrow(String name, String message) {
-        return ValueUtility.toLongOrThrow(getStringOrNull(name), message);
+        return ValueUtility.toLongOrThrow(getStringOrEmpty(name), message);
     }
 
     public long getLongOrThrow(String name) {
-        return ValueUtility.toLongOrThrow(getStringOrNull(name));
+        return ValueUtility.toLongOrThrow(getStringOrEmpty(name));
     }
 
     public Long getLongAllowBlankOrThrow(String name, String message) {
-        return ValueUtility.toLongAllowBlankOrThrow(getStringOrNull(name), message);
+        return ValueUtility.toLongAllowBlankOrThrow(getStringOrEmpty(name), message);
     }
 
     public Long getLongAllowBlankOrThrow(String name) {
-        return ValueUtility.toLongAllowBlankOrThrow(getStringOrNull(name));
+        return ValueUtility.toLongAllowBlankOrThrow(getStringOrEmpty(name));
     }
 
     public Long getLongOrNull(List<String> names) {
-        return ValueUtility.toLongOrNull(getStringOrNull(names));
+        return ValueUtility.toLongOrNull(getStringOrEmpty(names));
     }
 
     public long getLongOrThrow(List<String> names, String message) {
-        return ValueUtility.toLongOrThrow(getStringOrNull(names), message);
+        return ValueUtility.toLongOrThrow(getStringOrEmpty(names), message);
     }
 
     public long getLongOrThrow(List<String> names) {
-        return ValueUtility.toLongOrThrow(getStringOrNull(names));
+        return ValueUtility.toLongOrThrow(getStringOrEmpty(names));
     }
 
     public Long getLongAllowBlankOrThrow(List<String> names, String message) {
-        return ValueUtility.toLongAllowBlankOrThrow(getStringOrNull(names), message);
+        return ValueUtility.toLongAllowBlankOrThrow(getStringOrEmpty(names), message);
     }
 
     public Long getLongAllowBlankOrThrow(List<String> names) {
-        return ValueUtility.toLongAllowBlankOrThrow(getStringOrNull(names));
+        return ValueUtility.toLongAllowBlankOrThrow(getStringOrEmpty(names));
     }
 
     // =================================================================================================================
 
     public BigDecimal getDecimalOrNull(String name) {
-        return ValueUtility.toDecimalOrNull(getStringOrNull(name));
+        return ValueUtility.toDecimalOrNull(getStringOrEmpty(name));
     }
 
     public BigDecimal getDecimalOrThrow(String name, String message) {
-        return ValueUtility.toDecimalOrThrow(getStringOrNull(name), message);
+        return ValueUtility.toDecimalOrThrow(getStringOrEmpty(name), message);
     }
 
     public BigDecimal getDecimalOrThrow(String name) {
-        return ValueUtility.toDecimalOrThrow(getStringOrNull(name));
+        return ValueUtility.toDecimalOrThrow(getStringOrEmpty(name));
     }
 
     public BigDecimal getDecimalAllowBlankOrThrow(String name, String message) {
-        return ValueUtility.toDecimalAllowBlankOrThrow(getStringOrNull(name), message);
+        return ValueUtility.toDecimalAllowBlankOrThrow(getStringOrEmpty(name), message);
     }
 
     public BigDecimal getDecimalAllowBlankOrThrow(String name) {
-        return ValueUtility.toDecimalAllowBlankOrThrow(getStringOrNull(name));
+        return ValueUtility.toDecimalAllowBlankOrThrow(getStringOrEmpty(name));
     }
 
     public BigDecimal getDecimalOrNull(List<String> names) {
-        return ValueUtility.toDecimalOrNull(getStringOrNull(names));
+        return ValueUtility.toDecimalOrNull(getStringOrEmpty(names));
     }
 
     public BigDecimal getDecimalOrThrow(List<String> names, String message) {
-        return ValueUtility.toDecimalOrThrow(getStringOrNull(names), message);
+        return ValueUtility.toDecimalOrThrow(getStringOrEmpty(names), message);
     }
 
     public BigDecimal getDecimalOrThrow(List<String> names) {
-        return ValueUtility.toDecimalOrThrow(getStringOrNull(names));
+        return ValueUtility.toDecimalOrThrow(getStringOrEmpty(names));
     }
 
     public BigDecimal getDecimalAllowBlankOrThrow(List<String> names, String message) {
-        return ValueUtility.toDecimalAllowBlankOrThrow(getStringOrNull(names), message);
+        return ValueUtility.toDecimalAllowBlankOrThrow(getStringOrEmpty(names), message);
     }
 
     public BigDecimal getDecimalAllowBlankOrThrow(List<String> names) {
-        return ValueUtility.toDecimalAllowBlankOrThrow(getStringOrNull(names));
+        return ValueUtility.toDecimalAllowBlankOrThrow(getStringOrEmpty(names));
     }
 
     // =================================================================================================================
 
     public LocalDateTime getDateTimeOrNull(String name) {
-        return ValueUtility.toDateTimeOrNull(getStringOrNull(name));
+        return ValueUtility.toDateTimeOrNull(getStringOrEmpty(name));
     }
 
     public LocalDateTime getDateTimeOrThrow(String name, String message) {
-        return ValueUtility.toDateTimeOrThrow(getStringOrNull(name), message);
+        return ValueUtility.toDateTimeOrThrow(getStringOrEmpty(name), message);
     }
 
     public LocalDateTime getDateTimeOrThrow(String name) {
-        return ValueUtility.toDateTimeOrThrow(getStringOrNull(name));
+        return ValueUtility.toDateTimeOrThrow(getStringOrEmpty(name));
     }
 
     public LocalDateTime getDateTimeAllowBlankOrThrow(String name, String message) {
-        return ValueUtility.toDateTimeAllowBlankOrThrow(getStringOrNull(name), message);
+        return ValueUtility.toDateTimeAllowBlankOrThrow(getStringOrEmpty(name), message);
     }
 
     public LocalDateTime getDateTimeAllowBlankOrThrow(String name) {
-        return ValueUtility.toDateTimeAllowBlankOrThrow(getStringOrNull(name));
+        return ValueUtility.toDateTimeAllowBlankOrThrow(getStringOrEmpty(name));
     }
 
     public LocalDateTime getDateTimeOrNull(List<String> names) {
-        return ValueUtility.toDateTimeOrNull(getStringOrNull(names));
+        return ValueUtility.toDateTimeOrNull(getStringOrEmpty(names));
     }
 
     public LocalDateTime getDateTimeOrThrow(List<String> names, String message) {
-        return ValueUtility.toDateTimeOrThrow(getStringOrNull(names), message);
+        return ValueUtility.toDateTimeOrThrow(getStringOrEmpty(names), message);
     }
 
     public LocalDateTime getDateTimeOrThrow(List<String> names) {
-        return ValueUtility.toDateTimeOrThrow(getStringOrNull(names));
+        return ValueUtility.toDateTimeOrThrow(getStringOrEmpty(names));
     }
 
     public LocalDateTime getDateTimeAllowBlankOrThrow(List<String> names, String message) {
-        return ValueUtility.toDateTimeAllowBlankOrThrow(getStringOrNull(names), message);
+        return ValueUtility.toDateTimeAllowBlankOrThrow(getStringOrEmpty(names), message);
     }
 
     public LocalDateTime getDateTimeAllowBlankOrThrow(List<String> names) {
-        return ValueUtility.toDateTimeAllowBlankOrThrow(getStringOrNull(names));
+        return ValueUtility.toDateTimeAllowBlankOrThrow(getStringOrEmpty(names));
     }
 
     // =================================================================================================================
 
     public LocalDate getDateOrNull(String name) {
-        return ValueUtility.toDateOrNull(getStringOrNull(name));
+        return ValueUtility.toDateOrNull(getStringOrEmpty(name));
     }
 
     public LocalDate getDateOrThrow(String name, String message) {
-        return ValueUtility.toDateOrThrow(getStringOrNull(name), message);
+        return ValueUtility.toDateOrThrow(getStringOrEmpty(name), message);
     }
 
     public LocalDate getDateOrThrow(String name) {
-        return ValueUtility.toDateOrThrow(getStringOrNull(name));
+        return ValueUtility.toDateOrThrow(getStringOrEmpty(name));
     }
 
     public LocalDate getDateAllowBlankOrThrow(String name, String message) {
-        return ValueUtility.toDateAllowBlankOrThrow(getStringOrNull(name), message);
+        return ValueUtility.toDateAllowBlankOrThrow(getStringOrEmpty(name), message);
     }
 
     public LocalDate getDateAllowBlankOrThrow(String name) {
-        return ValueUtility.toDateAllowBlankOrThrow(getStringOrNull(name));
+        return ValueUtility.toDateAllowBlankOrThrow(getStringOrEmpty(name));
     }
 
     public LocalDate getDateOrNull(List<String> names) {
-        return ValueUtility.toDateOrNull(getStringOrNull(names));
+        return ValueUtility.toDateOrNull(getStringOrEmpty(names));
     }
 
     public LocalDate getDateOrThrow(List<String> names, String message) {
-        return ValueUtility.toDateOrThrow(getStringOrNull(names), message);
+        return ValueUtility.toDateOrThrow(getStringOrEmpty(names), message);
     }
 
     public LocalDate getDateOrThrow(List<String> names) {
-        return ValueUtility.toDateOrThrow(getStringOrNull(names));
+        return ValueUtility.toDateOrThrow(getStringOrEmpty(names));
     }
 
     public LocalDate getDateAllowBlankOrThrow(List<String> names, String message) {
-        return ValueUtility.toDateAllowBlankOrThrow(getStringOrNull(names), message);
+        return ValueUtility.toDateAllowBlankOrThrow(getStringOrEmpty(names), message);
     }
 
     public LocalDate getDateAllowBlankOrThrow(List<String> names) {
-        return ValueUtility.toDateAllowBlankOrThrow(getStringOrNull(names));
+        return ValueUtility.toDateAllowBlankOrThrow(getStringOrEmpty(names));
     }
 
     // =================================================================================================================
 
     public LocalTime getTimeOrNull(String name) {
-        return ValueUtility.toTimeOrNull(getStringOrNull(name));
+        return ValueUtility.toTimeOrNull(getStringOrEmpty(name));
     }
 
     public LocalTime getTimeOrThrow(String name, String message) {
-        return ValueUtility.toTimeOrThrow(getStringOrNull(name), message);
+        return ValueUtility.toTimeOrThrow(getStringOrEmpty(name), message);
     }
 
     public LocalTime getTimeOrThrow(String name) {
-        return ValueUtility.toTimeOrThrow(getStringOrNull(name));
+        return ValueUtility.toTimeOrThrow(getStringOrEmpty(name));
     }
 
     public LocalTime getTimeAllowBlankOrThrow(String name, String message) {
-        return ValueUtility.toTimeAllowBlankOrThrow(getStringOrNull(name), message);
+        return ValueUtility.toTimeAllowBlankOrThrow(getStringOrEmpty(name), message);
     }
 
     public LocalTime getTimeAllowBlankOrThrow(String name) {
-        return ValueUtility.toTimeAllowBlankOrThrow(getStringOrNull(name));
+        return ValueUtility.toTimeAllowBlankOrThrow(getStringOrEmpty(name));
     }
 
     public LocalTime getTimeOrNull(List<String> names) {
-        return ValueUtility.toTimeOrNull(getStringOrNull(names));
+        return ValueUtility.toTimeOrNull(getStringOrEmpty(names));
     }
 
     public LocalTime getTimeOrThrow(List<String> names, String message) {
-        return ValueUtility.toTimeOrThrow(getStringOrNull(names), message);
+        return ValueUtility.toTimeOrThrow(getStringOrEmpty(names), message);
     }
 
     public LocalTime getTimeOrThrow(List<String> names) {
-        return ValueUtility.toTimeOrThrow(getStringOrNull(names));
+        return ValueUtility.toTimeOrThrow(getStringOrEmpty(names));
     }
 
     public LocalTime getTimeAllowBlankOrThrow(List<String> names, String message) {
-        return ValueUtility.toTimeAllowBlankOrThrow(getStringOrNull(names), message);
+        return ValueUtility.toTimeAllowBlankOrThrow(getStringOrEmpty(names), message);
     }
 
     public LocalTime getTimeAllowBlankOrThrow(List<String> names) {
-        return ValueUtility.toTimeAllowBlankOrThrow(getStringOrNull(names));
+        return ValueUtility.toTimeAllowBlankOrThrow(getStringOrEmpty(names));
     }
 }

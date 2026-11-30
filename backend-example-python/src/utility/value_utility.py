@@ -72,12 +72,19 @@ def to_bool_or_default(value, default: bool) -> bool:
     return default
 
 
-def to_bool_or_throw(value, message: str = "无效的 bool 值") -> bool:
+def to_bool_or_throw(value, message: str | None = None) -> bool:
     """转 bool，失败抛出指定消息异常"""
     b = to_bool_or_none(value)
     if b is None:
-        raise UtilityException(message)
+        raise UtilityException("无效的 bool 值" if is_blank(message) else message)
     return b
+
+
+def to_bool_allow_blank_or_throw(value, message: str | None = None) -> bool | None:
+    """转 bool，传入值为 None 或空字符串返回 None，否则抛出异常"""
+    if is_blank(value):
+        return None
+    return to_bool_or_throw(value, message)
 
 
 # ======================================================================================================================
@@ -123,12 +130,19 @@ def to_int_or_default(value, default: int) -> int:
         raise UtilityException("默认值超出 int 范围")
 
 
-def to_int_or_throw(value, message: str = "无效的 int 值") -> int:
+def to_int_or_throw(value, message: str | None = None) -> int:
     """转 int，失败抛出指定消息异常"""
     i = to_int_or_none(value)
     if i is None:
-        raise UtilityException(message)
+        raise UtilityException("无效的 int 值" if is_blank(message) else message)
     return i
+
+
+def to_int_allow_blank_or_throw(value, message: str | None = None) -> int | None:
+    """转 int，传入值为 None 或空字符串返回 None，否则抛出异常"""
+    if is_blank(value):
+        return None
+    return to_int_or_throw(value, message)
 
 
 # ======================================================================================================================
@@ -171,12 +185,19 @@ def to_long_or_default(value, default: int) -> int:
         raise UtilityException("默认值超出 long 范围")
 
 
-def to_long_or_throw(value, message: str = "无效的 long 值") -> int:
+def to_long_or_throw(value, message: str | None = None) -> int:
     """转 long，失败抛出指定消息异常"""
     l = to_long_or_none(value)
     if l is None:
-        raise UtilityException(message)
+        raise UtilityException("无效的 long 值" if is_blank(message) else message)
     return l
+
+
+def to_long_allow_blank_or_throw(value, message: str | None = None) -> int | None:
+    """转 long，传入值为 None 或空字符串返回 None，否则抛出异常"""
+    if is_blank(value):
+        return None
+    return to_long_or_throw(value, message)
 
 
 # ======================================================================================================================
@@ -221,12 +242,19 @@ def to_decimal_or_default(value, default: Decimal) -> Decimal:
     return default
 
 
-def to_decimal_or_throw(value, message: str = "无效的 decimal 值") -> Decimal:
+def to_decimal_or_throw(value, message: str | None = None) -> Decimal:
     """转 decimal，失败抛出指定消息异常"""
     d = to_decimal_or_none(value)
     if d is None:
-        raise UtilityException(message)
+        raise UtilityException("无效的 decimal 值" if is_blank(message) else message)
     return d
+
+
+def to_decimal_allow_blank_or_throw(value, message: str | None = None) -> Decimal | None:
+    """转 decimal，传入值为 None 或空字符串返回 None，否则抛出异常"""
+    if is_blank(value):
+        return None
+    return to_decimal_or_throw(value, message)
 
 
 # ======================================================================================================================
@@ -291,12 +319,19 @@ def to_datetime_or_default(value, default: datetime) -> datetime:
     return default.replace(microsecond=(default.microsecond // 1000) * 1000)
 
 
-def to_datetime_or_throw(value, message: str = "无效的 datetime 值") -> datetime:
+def to_datetime_or_throw(value, message: str | None = None) -> datetime:
     """转 datetime，失败抛出指定消息异常"""
     dt = to_datetime_or_none(value)
     if dt is None:
-        raise UtilityException(message)
+        raise UtilityException("无效的 datetime 值" if is_blank(message) else message)
     return dt
+
+
+def to_datetime_allow_blank_or_throw(value, message: str | None = None) -> datetime | None:
+    """转 datetime，传入值为 None 或空字符串返回 None，否则抛出异常"""
+    if is_blank(value):
+        return None
+    return to_datetime_or_throw(value, message)
 
 
 # ======================================================================================================================
@@ -347,12 +382,19 @@ def to_date_or_default(value, default: date) -> date:
     return default
 
 
-def to_date_or_throw(value, message: str = "无效的 date 值") -> date:
+def to_date_or_throw(value, message: str | None = None) -> date:
     """转 date，失败抛出指定消息异常"""
     d = to_date_or_none(value)
     if d is None:
-        raise UtilityException(message)
+        raise UtilityException("无效的 date 值" if is_blank(message) else message)
     return d
+
+
+def to_date_allow_blank_or_throw(value, message: str | None = None) -> date | None:
+    """转 date，传入值为 None 或空字符串返回 None，否则抛出异常"""
+    if is_blank(value):
+        return None
+    return to_date_or_throw(value, message)
 
 
 # ======================================================================================================================
@@ -424,19 +466,27 @@ def to_time_or_default(value, default: time) -> time:
     return default.replace(microsecond=0)
 
 
-def to_time_or_throw(value, message: str = "无效的 time 值") -> time:
+def to_time_or_throw(value, message: str | None = None) -> time:
     """转 time，失败抛出指定消息异常"""
     t = to_time_or_none(value)
     if t is None:
-        raise UtilityException(message)
+        raise UtilityException("无效的 time 值" if is_blank(message) else message)
     return t
+
+
+def to_time_allow_blank_or_throw(value, message: str | None = None) -> time | None:
+    """转 time，传入值为 None 或空字符串返回 None，否则抛出异常"""
+    if is_blank(value):
+        return None
+    return to_time_or_throw(value, message)
 
 
 # ======================================================================================================================
 
 
-def ttl_to_minute(ttl: str) -> int:
+def ttl_to_minute(ttl: str | None) -> int:
     """TTL 字符换算成分钟"""
+    ttl = empty_if_none(ttl)
     match = re.match(r'^(\d+)([dhm])$', ttl.lower())
     if not match:
         raise UtilityException("TTL 配置错误，值应为 时长（正整数）加时长单位（d/h/m）")

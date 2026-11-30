@@ -49,10 +49,10 @@ public class UserController {
     @RequestMapping(value = "/api/user/register", method = RequestMethod.POST)
     public Result register(@RequestBody String requestBody) {
         JsonExtractor jsonExtractor = RequestValueResolver.buildJsonExtractor(requestBody);
-        String username = jsonExtractor.getNotBlankStringOrThrow("username", "用户名不能为空");
-        String password = jsonExtractor.getNotBlankStringOrThrow("password", "密码不能为空");
-        String confirmPassword = jsonExtractor.getNotBlankStringOrThrow("confirmPassword", "确认密码不能为空");
-        String nickname = jsonExtractor.getNotBlankStringOrThrow("nickname", "昵称不能为空");
+        String username = jsonExtractor.getStringOrEmpty("username");
+        String password = jsonExtractor.getStringOrEmpty("password");
+        String confirmPassword = jsonExtractor.getStringOrEmpty("confirmPassword");
+        String nickname = jsonExtractor.getStringOrEmpty("nickname");
 
         if (!confirmPassword.equals(password))
             throw new ControllerException("两次输入的密码不一致");
@@ -69,8 +69,8 @@ public class UserController {
     @RequestMapping(value = "/api/user/login", method = RequestMethod.POST)
     public Result login(@RequestBody String requestBody) {
         JsonExtractor jsonExtractor = RequestValueResolver.buildJsonExtractor(requestBody);
-        String username = jsonExtractor.getNotBlankStringOrThrow("username", "用户名不能为空");
-        String password = jsonExtractor.getNotBlankStringOrThrow("password", "密码不能为空");
+        String username = jsonExtractor.getStringOrEmpty("username");
+        String password = jsonExtractor.getStringOrEmpty("password");
 
         String accessToken = userAuthService.login(username, password);
         return Result.okData(Map.of(
@@ -98,9 +98,9 @@ public class UserController {
         String userId = requestIdentityResolver.requireLoginUserId();
 
         JsonExtractor jsonExtractor = RequestValueResolver.buildJsonExtractor(requestBody);
-        String oldPassword = jsonExtractor.getNotBlankStringOrThrow("oldPassword", "旧密码不能为空");
-        String newPassword = jsonExtractor.getNotBlankStringOrThrow("newPassword", "新密码不能为空");
-        String confirmPassword = jsonExtractor.getNotBlankStringOrThrow("confirmPassword", "确认密码不能为空");
+        String oldPassword = jsonExtractor.getStringOrEmpty("oldPassword");
+        String newPassword = jsonExtractor.getStringOrEmpty("newPassword");
+        String confirmPassword = jsonExtractor.getStringOrEmpty("confirmPassword");
 
         if (!confirmPassword.equals(newPassword))
             throw new ControllerException("两次输入的密码不一致");
@@ -117,7 +117,7 @@ public class UserController {
         String userId = requestIdentityResolver.requireLoginUserId();
 
         JsonExtractor jsonExtractor = RequestValueResolver.buildJsonExtractor(requestBody);
-        String nickname = jsonExtractor.getNotBlankStringOrThrow("nickname", "昵称不能为空");
+        String nickname = jsonExtractor.getStringOrEmpty("nickname");
 
         userProfileService.changeNickname(userId, nickname);
         return Result.ok();
@@ -141,8 +141,8 @@ public class UserController {
         String userId = requestIdentityResolver.requireLoginUserId();
 
         JsonExtractor jsonExtractor = RequestValueResolver.buildJsonExtractor(requestBody);
-        String mobile = jsonExtractor.getNotBlankStringOrThrow("mobile", "手机号码不能为空");
-        String code = jsonExtractor.getNotBlankStringOrThrow("code", "验证码不能为空");
+        String mobile = jsonExtractor.getStringOrEmpty("mobile");
+        String code = jsonExtractor.getStringOrEmpty("code");
 
         userProfileService.bindMobile(userId, mobile, code);
         return Result.ok();

@@ -11,7 +11,7 @@ namespace src.application.user
 
         public string Username { get; private set; }
 
-        //public string Password { get; private set; } = string.Empty;
+        //public string Password { get; private set; }
 
         public string Nickname { get; private set; }
 
@@ -26,9 +26,9 @@ namespace src.application.user
         public UserDto(string id, string username, string nickname, string mobile, bool isAdmin, DateTime createdAt, DateTime? updatedAt)
         {
             Id = ValueUtility.RequireNotBlank(id);
-            Username = ValueUtility.RequireNotBlank(username);
-            Nickname = ValueUtility.RequireNotBlank(nickname);
-            Mobile = mobile;
+            Username = ValueUtility.EmptyIfNull(username);
+            Nickname = ValueUtility.EmptyIfNull(nickname);
+            Mobile = ValueUtility.EmptyIfNull(mobile);
             IsAdmin = isAdmin;
             CreatedAt = createdAt;
             UpdatedAt = updatedAt;

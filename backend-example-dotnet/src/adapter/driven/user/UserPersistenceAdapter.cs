@@ -17,7 +17,7 @@ namespace src.adapter.driven.user
         public UserPersistenceAdapter(DatabaseAdapter databaseAdapter)
         {
             this.databaseAdapter = databaseAdapter;
-            this.tableName = "t_user" + DateTime.Now.ToString("yyyyMMddHHmmss");
+            this.tableName = "t_user_" + DateTime.Now.ToString("yyyyMMddHHmmss");
             using var conn = this.databaseAdapter.GetConnection();
             conn.Execute($"""
                 CREATE TABLE IF NOT EXISTS {this.tableName}

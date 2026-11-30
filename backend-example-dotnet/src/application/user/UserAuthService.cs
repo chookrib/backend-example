@@ -14,16 +14,16 @@ namespace src.application.user
 
         public UserAuthService(IConfiguration configuration, UserRepository userRepository)
         {
-            this.accessTokenJwtSecret = ValueUtility.RequireNotBlank(configuration.GetValue<string>("App:AccessToJwtSecret"), "未配置 App:AccessToJwtSecret");
+            this.accessTokenJwtSecret = ValueUtility.RequireNotBlank(configuration.GetValue<string>("App:AccessTokenJwtSecret"), "未配置 App:AccessTokenJwtSecret");
             if(this.accessTokenJwtSecret.Length < 32)
-                throw new ApplicationException("App:AccessToJwtSecret 配置长度不能少于 32");
+                throw new ApplicationException("App:AccessTokenJwtSecret 配置长度不能少于 32");
             try
             {
-                this.accessTokenTtlMinute = ValueUtility.TtlToMinute(configuration.GetValue<string>("App:JwtTtl", string.Empty));
+                this.accessTokenTtlMinute = ValueUtility.TtlToMinute(configuration.GetValue<string>("App:AccessTokenTtl", string.Empty));
             }
             catch
             {
-                throw new ApplicationException("App:JwtTtl 配置错误");
+                throw new ApplicationException("App:AccessTokenTtl 配置错误");
             }
             this.userRepository = userRepository;
         }

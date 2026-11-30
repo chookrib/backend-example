@@ -22,7 +22,7 @@ def metadata():
         # ["git", "rev-parse", "--short", "HEAD"],
         encoding="utf-8"
     ).strip()
-    content = ("Git-Commit-Id-Abbrev:: " + commit_info + os.linesep +
+    content = ("Git-Commit-Id-Abbrev: " + commit_info + os.linesep +
                "Start-Time: " + value_utility.format_datetime(start_time))
     return Response(content=content, media_type="text/plain")
 

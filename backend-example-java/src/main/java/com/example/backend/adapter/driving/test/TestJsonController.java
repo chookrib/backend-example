@@ -10,6 +10,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 /**
  * JSON 测试 Controller
  */
@@ -49,10 +51,10 @@ public class TestJsonController {
 
         return Result.okData(
                 new ValueUtility.LinkedHashMapBuilder<String, Object>()
-                        .put("test1", jsonExtractor.getStringOrNull("1"))
-                        .put("test2", jsonExtractor.getStringOrNull("1.1_1"))
-                        .put("test3", jsonExtractor.getStringOrEmpty("1.1_1.1_1_1"))
-                        .put("test4", jsonExtractor.getStringOrNull("2.2_1"))
+                        .put("test1", jsonExtractor.getStringOrEmpty("1"))
+                        .put("test2", jsonExtractor.getStringOrEmpty(List.of("1", "1_1")))
+                        .put("test3", jsonExtractor.getStringOrEmpty(List.of("1", "1_1", "1_1_1")))
+                        .put("test4", jsonExtractor.getStringOrEmpty(List.of("2", "2_1")))
                         .put("test5", jsonExtractor.getStringList("3"))
                         .build()
                 // Map.of(

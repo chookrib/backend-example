@@ -88,12 +88,22 @@ namespace src.utility
         /// <summary>
         /// 转 bool，失败抛出指定消息异常
         /// </summary>
-        public static bool ToBoolOrThrow(string? value, string message = "无效的 bool 值")
+        public static bool ToBoolOrThrow(string? value, string? message = null)
         {
             bool? b = ToBoolOrNull(value);
             if (!b.HasValue)
-                throw new UtilityException(message);
+                throw new UtilityException(IsBlank(message) ? "无效的 bool 值" : message!);
             return b.Value;
+        }
+
+        /// <summary>
+        /// 转 bool，传入值为 null 或空字符串返回 null，否则抛出异常
+        /// </summary>
+        public static bool? ToBoolAllowBlankOrThrow(string? value, string? message = null)
+        {
+            if (IsBlank(value))
+                return null;
+            return ToBoolOrThrow(value, message);
         }
 
         // =============================================================================================================
@@ -124,12 +134,22 @@ namespace src.utility
         /// <summary>
         /// 转 int，失败抛出指定消息异常
         /// </summary>
-        public static int ToIntOrThrow(string? value, string message = "无效的 int 值")
+        public static int ToIntOrThrow(string? value, string? message = null)
         {
             int? i = ToIntOrNull(value);
             if (!i.HasValue)
-                throw new UtilityException(message);
+                throw new UtilityException(IsBlank(message) ? "无效的 int 值" : message!);
             return i.Value;
+        }
+
+        /// <summary>
+        /// 转 int，传入值为 null 或空字符串返回 null，否则抛出异常
+        /// </summary>
+        public static int? ToIntAllowBlankOrThrow(string? value, string? message = null)
+        {
+            if (IsBlank(value))
+                return null;
+            return ToIntOrThrow(value, message);
         }
 
         // =============================================================================================================
@@ -160,12 +180,22 @@ namespace src.utility
         /// <summary>
         /// 转 long，失败抛出指定消息异常
         /// </summary>
-        public static long ToLongOrThrow(string? value, string message = "无效的 long 值")
+        public static long ToLongOrThrow(string? value, string? message = null)
         {
             long? l = ToLongOrNull(value);
             if (!l.HasValue)
-                throw new UtilityException(message);
+                throw new UtilityException(IsBlank(message) ? "无效的 long 值" : message!);
             return l.Value;
+        }
+
+        /// <summary>
+        /// 转 long，传入值为 null 或空字符串返回 null，否则抛出异常
+        /// </summary>
+        public static long? ToLongAllowBlankOrThrow(string? value, string? message = null)
+        {
+            if (IsBlank(value))
+                return null;
+            return ToLongOrThrow(value, message);
         }
 
         // =============================================================================================================
@@ -216,12 +246,22 @@ namespace src.utility
         /// <summary>
         /// 转 decimal，失败抛出指定消息异常
         /// </summary>
-        public static decimal ToDecimalOrThrow(string? value, string message = "无效的 decimal 值")
+        public static decimal ToDecimalOrThrow(string? value, string? message = null)
         {
             decimal? d = ToDecimalOrNull(value);
             if (!d.HasValue)
-                throw new UtilityException(message);
+                throw new UtilityException(IsBlank(message) ? "无效的 decimal 值" : message!);
             return d.Value;
+        }
+
+        /// <summary>
+        /// 转 decimal，传入值为 null 或空字符串返回 null，否则抛出异常
+        /// </summary>
+        public static decimal? ToDecimalAllowBlankOrThrow(string? value, string? message = null)
+        {
+            if (IsBlank(value))
+                return null;
+            return ToDecimalOrThrow(value, message);
         }
 
         // =============================================================================================================
@@ -309,12 +349,22 @@ namespace src.utility
         /// <summary>
         /// 转 datetime，失败抛出指定消息异常
         /// </summary>
-        public static DateTime ToDateTimeOrThrow(string? value, string message = "无效的 datetime 值")
+        public static DateTime ToDateTimeOrThrow(string? value, string? message = null)
         {
             DateTime? dt = ToDateTimeOrNull(value);
             if (!dt.HasValue)
-                throw new UtilityException(message);
+                throw new UtilityException(IsBlank(message) ? "无效的 datetime 值" : message!);
             return dt.Value;
+        }
+
+        /// <summary>
+        /// 转 datetime，传入值为 null 或空字符串返回 null，否则抛出异常
+        /// </summary>
+        public static DateTime? ToDateTimeAllowBlankOrThrow(string? value, string? message = null)
+        {
+            if (IsBlank(value))
+                return null;
+            return ToDateTimeOrThrow(value, message);
         }
 
         // =============================================================================================================
@@ -379,14 +429,23 @@ namespace src.utility
         /// <summary>
         /// 转 date，失败抛出指定消息异常
         /// </summary>
-        public static DateOnly ToDateOrThrow(string? value, string message = "无效的 date 值")
+        public static DateOnly ToDateOrThrow(string? value, string? message = null)
         {
             DateOnly? d = ToDateOrNull(value);
             if (!d.HasValue)
-                throw new UtilityException(message);
+                throw new UtilityException(IsBlank(message) ? "无效的 date 值" : message!);
             return d.Value;
         }
 
+        /// <summary>
+        /// 转 date，传入值为 null 或空字符串返回 null，否则抛出异常
+        /// </summary>
+        public static DateOnly? ToDateAllowBlankOrThrow(string? value, string? message = null)
+        {
+            if (IsBlank(value))
+                return null;
+            return ToDateOrThrow(value, message);
+        }
 
         // =============================================================================================================
         // time 精度统一为秒
@@ -464,12 +523,22 @@ namespace src.utility
         /// <summary>
         /// 转 time，失败抛出指定消息异常
         /// </summary>
-        public static TimeOnly ToTimeOrThrow(string? value, string message = "无效的 time 值")
+        public static TimeOnly ToTimeOrThrow(string? value, string? message = null)
         {
             TimeOnly? t = ToTimeOrNull(value);
             if (!t.HasValue)
-                throw new UtilityException(message);
+                throw new UtilityException(IsBlank(message) ? "无效的 time 值" : message!);
             return t.Value;
+        }
+
+        /// <summary>
+        /// 转 time，传入值为 null 或空字符串返回 null，否则抛出异常
+        /// </summary>
+        public static TimeOnly? ToTimeAllowBlankOrThrow(string? value, string? message = null)
+        {
+            if (IsBlank(value))
+                return null;
+            return ToTimeOrThrow(value, message);
         }
 
         // =============================================================================================================
@@ -477,7 +546,7 @@ namespace src.utility
         /// <summary>
         /// TTL 字符换算成分钟
         /// </summary>
-        public static int TtlToMinute(string expires)
+        public static int TtlToMinute(string? expires)
         {
             expires = EmptyIfNull(expires);
             var match = System.Text.RegularExpressions.Regex.Match(expires.ToLower(), @"^(\d+)([dhm])$");

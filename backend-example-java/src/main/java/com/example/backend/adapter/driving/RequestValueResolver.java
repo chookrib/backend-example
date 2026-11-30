@@ -86,8 +86,8 @@ public final class RequestValueResolver {
             return map;
 
         for (JsonNode n : jsonNode) {
-            String field = n.get("field").asText();
-            String order = n.get("order").asText();
+            String field = n.path("field").asText();
+            String order = n.path("order").asText();
 
             if (ValueUtility.isBlank(field))
                 throw new ControllerException("排序字段不能为空");

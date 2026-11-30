@@ -39,11 +39,11 @@ namespace src.adapter.driving.user
             await requestIdentityResolver.CheckAdminPermission();
 
             JsonExtractor jsonExtractor = await RequestValueResolver.BuildJsonExtractor(Request);
-            int pageNum = RequestValueResolver.NormalizePageNum(jsonExtractor.GetString("pageNum"));
-            int pageSize = RequestValueResolver.NormalizePageNum(jsonExtractor.GetString("pageSize"));
+            int pageNum = RequestValueResolver.NormalizePageNum(jsonExtractor.GetStringOrEmpty("pageNum"));
+            int pageSize = RequestValueResolver.NormalizePageSize(jsonExtractor.GetStringOrEmpty("pageSize"));
 
             UserQueryCriteria criteria = new UserQueryCriteria();
-            criteria.Keyword = jsonExtractor.GetStringOrEmpty("criteria.keyword");
+            criteria.Keyword = jsonExtractor.GetStringOrEmpty(["criteria", "keyword"]);
 
             OrderedDictionary<string, string> sortOptions = RequestValueResolver.GetSortOptions(jsonExtractor.GetNode("sort"));
 
@@ -69,7 +69,8 @@ namespace src.adapter.driving.user
         public async Task<Result> UserGet()
         {
             await requestIdentityResolver.CheckAdminPermission();
-            string id = ValueUtility.RequireNotBlank(Request.Query["id"], "Id 不能为空");
+
+            string id = ValueUtility.RequireNotBlank(Request.Query["id"], "缺少 Id 参数");
             UserDto userDto = await userQueryHandler.QueryByIdOrThrow(id);
             return Result.OkData(new
             {
@@ -86,11 +87,11 @@ namespace src.adapter.driving.user
             await requestIdentityResolver.CheckAdminPermission();
 
             JsonExtractor jsonExtractor = await RequestValueResolver.BuildJsonExtractor(Request);
-            string username = jsonExtractor.GetNotBlankStringOrThrow("username", "用户名不能为空");
-            string password = jsonExtractor.GetNotBlankStringOrThrow("password", "密码不能为空");
-            string nickname = jsonExtractor.GetNotBlankStringOrThrow("nickname", "昵称不能为空");
+            string username = jsonExtractor.GetStringOrEmpty("username");
+            string password = jsonExtractor.GetStringOrEmpty("password");
+            string nickname = jsonExtractor.GetStringOrEmpty("nickname");
             string mobile = jsonExtractor.GetStringOrEmpty("mobile");
-            bool isAdmin = ValueUtility.ToBoolOrThrow(jsonExtractor.GetString("isAdmin"), "是否管理员值无效");
+            bool isAdmin = jsonExtractor.GetBoolOrThrow("isAdmin", "是否管理员值无效");
 
             string userId = await userManageService.CreateUser(username, password, nickname, mobile, isAdmin);
             return Result.OkData(new
@@ -108,12 +109,11 @@ namespace src.adapter.driving.user
             await requestIdentityResolver.CheckAdminPermission();
 
             JsonExtractor jsonExtractor = await RequestValueResolver.BuildJsonExtractor(Request);
-            string id = jsonExtractor.GetNotBlankStringOrThrow("id", "Id 不能为空");
-            string username = jsonExtractor.GetNotBlankStringOrThrow("username", "用户名不能为空");
-            string password = jsonExtractor.GetNotBlankStringOrThrow("password", "密码不能为空");
-            string nickname = jsonExtractor.GetNotBlankStringOrThrow("nickname", "昵称不能为空");
+            string id = jsonExtractor.GetStringOrEmpty("id");
+            string username = jsonExtractor.GetStringOrEmpty("username");
+            string nickname = jsonExtractor.GetStringOrEmpty("nickname");
             string mobile = jsonExtractor.GetStringOrEmpty("mobile");
-            bool isAdmin = ValueUtility.ToBoolOrThrow(jsonExtractor.GetString("isAdmin"), "是否管理员值无效");
+            bool isAdmin = jsonExtractor.GetBoolOrThrow("isAdmin", "是否管理员值无效");
 
             await userManageService.UpdateUser(id, username, nickname, mobile, isAdmin);
             return Result.Ok();
@@ -129,7 +129,7 @@ namespace src.adapter.driving.user
             await requestIdentityResolver.CheckAdminPermission();
 
             JsonExtractor jsonExtractor = await RequestValueResolver.BuildJsonExtractor(Request);
-            string id = jsonExtractor.GetNotBlankStringOrThrow("id", "Id 不能为空");
+            string id = jsonExtractor.GetNotBlankStringOrThrow("id", "用户 Id 不能为空");
 
             await userManageService.DeleteUser(id);
             return Result.Ok();

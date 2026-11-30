@@ -36,7 +36,7 @@ namespace src.application.sys.@lock
             return new SemaphoreLockHandler(logEnabled, semaphore, key);
         }
 
-        public async ValueTask<IAsyncDisposable> LockAsync(string key, int timeout = 30)
+        public async ValueTask<IAsyncDisposable> LockAsync(string key, int timeout = 10)
         {
             SemaphoreSlim semaphore = locks.GetOrAdd(key, _ => new SemaphoreSlim(1, 1));
             bool acquired = await semaphore.WaitAsync(TimeSpan.FromSeconds(timeout));
@@ -109,7 +109,7 @@ namespace src.application.sys.@lock
                     isDisposed = true;
                     if (logEnabled)
                     {
-                        logger.Info($"线程 {Environment.CurrentManagedThreadId} 释放 Semaphore 异步锁 {key} 成功");
+                        logger.Info($"线程 {Environment.CurrentManagedThreadId} 释放 Semaphore 同步锁 {key} 成功");
                     }
                 }
                 return default;

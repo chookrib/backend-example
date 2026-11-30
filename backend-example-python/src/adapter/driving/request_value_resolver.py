@@ -22,13 +22,19 @@ DEFAULT_PAGE_SIZE = 10
 
 def normalize_page_num(page_num: str) -> int:
     """规范化页码"""
-    pn = value_utility.to_int_or_default(page_num, DEFAULT_PAGE_NUM)
+    pn = value_utility.to_int_or_default(
+        value_utility.to_int_allow_blank_or_throw(page_num, "页码无效"),
+        DEFAULT_PAGE_NUM
+    )
     return pn if pn >= 1 else DEFAULT_PAGE_NUM
 
 
 def normalize_page_size(page_size: str) -> int:
     """规范化页大小"""
-    ps = value_utility.to_int_or_default(page_size, DEFAULT_PAGE_SIZE)
+    ps = value_utility.to_int_or_default(
+        value_utility.to_int_allow_blank_or_throw(page_size, "页大小无效"),
+        DEFAULT_PAGE_SIZE
+    )
     return ps if ps >= 1 and ps <= 100 else DEFAULT_PAGE_SIZE
 
 

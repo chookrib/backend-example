@@ -14,8 +14,8 @@ router = APIRouter()
 async def test_crypto_jwt_encode(request: Request):
     """JWT 编码"""
     json_extractor = await request_value_resolver.build_json_extractor(request)
-    secret = value_utility.require_not_blank(json_extractor.get_string("secret"), "密钥不能为空")
-    expires_at = value_utility.to_datetime_or_throw(json_extractor.get_string("expiresAt"), "到期时间无效")
+    secret = json_extractor.get_not_blank_string_or_throw("secret", "密钥不能为空")
+    expires_at = json_extractor.get_datetime_or_throw("expiresAt", "到期时间无效")
     payload = json_extractor.get_node("payload")
     token = crypto_utility.jwt_encode(payload, secret, expires_at)
     return Result.ok(data={"token": token})
@@ -24,8 +24,8 @@ async def test_crypto_jwt_encode(request: Request):
 async def test_crypto_jwt_decode(request: Request):
     """JWT 解码"""
     json_extractor = await request_value_resolver.build_json_extractor(request)
-    secret = value_utility.require_not_blank(json_extractor.get_string("secret"), "密钥不能为空")
-    token = value_utility.require_not_blank(json_extractor.get_string("token"), "令牌不能为空")
+    secret = json_extractor.get_not_blank_string_or_throw("secret", "密钥不能为空")
+    token = json_extractor.get_not_blank_string_or_throw("token", "令牌不能为空")
     payload = crypto_utility.jwt_decode(token, secret)
 
     header_decoded = ""

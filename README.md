@@ -62,8 +62,8 @@
 | POST | `/api/user/register`         | 注册用户       |
 | POST | `/api/user/login`            | 用户登录       |
 | GET  | `/api/user/profile`          | 获取用户资料   |
-| POST | `/api/user/modify-password`  | 修改密码       |
-| POST | `/api/user/modify-nickname`  | 修改昵称       |
+| POST | `/api/user/change-password`  | 修改密码       |
+| POST | `/api/user/change-nickname`  | 修改昵称       |
 | POST | `/api/user/send-mobile-code` | 发送手机验证码 |
 | POST | `/api/user/bind-mobile`      | 绑定手机号     |
 
@@ -74,8 +74,8 @@
 | POST | `/api/admin/user/list`   | 用户列表（分页） |
 | GET  | `/api/admin/user/get`    | 用户详情         |
 | POST | `/api/admin/user/create` | 创建用户         |
-| POST | `/api/admin/user/modify` | 修改用户         |
-| POST | `/api/admin/user/remove` | 删除用户         |
+| POST | `/api/admin/user/update` | 修改用户         |
+| POST | `/api/admin/user/delete` | 删除用户         |
 
 ### 统一响应格式
 

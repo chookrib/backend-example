@@ -262,7 +262,7 @@ namespace src
                 => ValueUtility.ToDateTimeOrNull(reader.GetString()!);
 
             public override void Write(Utf8JsonWriter writer, DateTime? value, JsonSerializerOptions options)
-                => writer.WriteStringValue(value?.ToString(format) ?? string.Empty);
+                => writer.WriteStringValue(value?.ToString(format) ?? null);
         }
 
         private class DateOnlyConverter : JsonConverter<DateOnly>
@@ -288,7 +288,7 @@ namespace src
                 => ValueUtility.ToDateOrNull(reader.GetString()!);
 
             public override void Write(Utf8JsonWriter writer, DateOnly? value, JsonSerializerOptions options)
-                => writer.WriteStringValue(value?.ToString(format) ?? string.Empty);
+                => writer.WriteStringValue(value?.ToString(format) ?? null);
         }
 
         private class TimeOnlyConverter : JsonConverter<TimeOnly>
@@ -314,7 +314,7 @@ namespace src
                 => ValueUtility.ToTimeOrNull(reader.GetString()!);
 
             public override void Write(Utf8JsonWriter writer, TimeOnly? value, JsonSerializerOptions options)
-                => writer.WriteStringValue(value?.ToString(format) ?? string.Empty);
+                => writer.WriteStringValue(value?.ToString(format) ?? null);
         }
 
         #endregion
