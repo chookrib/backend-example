@@ -262,7 +262,7 @@ def to_decimal_allow_blank_or_throw(value, message: str | None = None) -> Decima
 
 def get_current_datetime_ms() -> datetime:
     """获取当前时间，精度到毫秒"""
-    return datetime.now().replace(microsecond=(now.microsecond // 1000) * 1000)
+    return datetime.now().replace(microsecond=(datetime.now().microsecond // 1000) * 1000)
 
 
 def get_current_datetime_sec() -> datetime:
