@@ -17,8 +17,10 @@ namespace src.utility
         /// </summary>
         public static string JwtEncode(IDictionary<string, object>? payload, string secret, DateTime expiresAt)
         {
-            if(payload == null)
+            if (payload == null)
+            {
                 payload = new Dictionary<string, object>();
+            }
 
             var handler = new JwtSecurityTokenHandler();
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret));

@@ -60,10 +60,13 @@ namespace src.domain.user
             if (userUniqueSpecification != null)
             {
                 if (!await userUniqueSpecification.IsUsernameAvailable(username))
+                {
                     throw new DomainException("用户名已存在");
-
+                }
                 if (!await userUniqueSpecification.IsNicknameAvailable(nickname))
+                {
                     throw new DomainException("昵称已存在");
+                }
             }
 
             return new User
@@ -107,7 +110,9 @@ namespace src.domain.user
             newPassword = ValueUtility.RequireNotBlank(newPassword, "新密码不能为空");
 
             if (!IsPasswordMatch(oldPassword))
+            {
                 throw new DomainException("密码错误");
+            }
 
             this.Password = CryptoUtility.Md5Encode(newPassword);
             this.UpdatedAt = ValueUtility.GetCurrentDateTimeMs();
@@ -123,7 +128,9 @@ namespace src.domain.user
             if (nickname.ToLower() != this.Nickname.ToLower() && userUniqueSpecification != null)
             {
                 if (!await userUniqueSpecification.IsNicknameAvailable(nickname))
+                {
                     throw new DomainException("昵称已存在");
+                }
             }
 
             this.Nickname = nickname;
@@ -140,7 +147,9 @@ namespace src.domain.user
             if (mobile.ToLower() != this.Mobile.ToLower() && userUniqueSpecification != null)
             {
                 if (!await userUniqueSpecification.IsMobileAvailable(mobile))
+                {
                     throw new DomainException("手机已存在");
+                }
             }
 
             this.Mobile = mobile;
@@ -160,13 +169,17 @@ namespace src.domain.user
             if (userUniqueSpecification != null)
             {
                 if (!await userUniqueSpecification.IsUsernameAvailable(username))
+                {
                     throw new DomainException("用户名已存在");
-
+                }
                 if (!await userUniqueSpecification.IsNicknameAvailable(nickname))
+                {
                     throw new DomainException("昵称已存在");
-
+                }
                 if (!ValueUtility.IsBlank(mobile) && !await userUniqueSpecification.IsMobileAvailable(mobile))
+                {
                     throw new DomainException("手机已存在");
+                }
             }
 
             return new User
@@ -195,16 +208,20 @@ namespace src.domain.user
             {
                 if (username.ToLower() != this.Username.ToLower() &&
                     !await userUniqueSpecification.IsUsernameAvailable(username))
+                {
                     throw new DomainException("用户名已存在");
-
+                }
                 if (nickname.ToLower() != this.Nickname.ToLower() &&
                     !await userUniqueSpecification.IsNicknameAvailable(nickname))
+                {
                     throw new DomainException("昵称已存在");
-
+                }
                 if (!ValueUtility.IsBlank(mobile) &&
                     mobile.ToLower() != this.Mobile.ToLower() &&
                     !await userUniqueSpecification.IsMobileAvailable(mobile))
+                {
                     throw new DomainException("手机已存在");
+                }
             }
 
             this.Username = username;

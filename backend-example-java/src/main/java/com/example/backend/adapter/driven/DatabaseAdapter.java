@@ -38,7 +38,7 @@ public class DatabaseAdapter {
         pattern = pattern.replace("\\", "\\\\");
         pattern = pattern.replace("%", "\\%");
         pattern = pattern.replace("_", "\\_");
-        return String.format("%%%s%%", pattern);
+        return "%%%s%%".formatted(pattern);
     }
 }
 

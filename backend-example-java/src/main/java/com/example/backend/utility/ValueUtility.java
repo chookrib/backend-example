@@ -24,8 +24,9 @@ public class ValueUtility {
      * 当值为 null 时抛出异常，否则返回值
      */
     public static <T> T requireNonNull(T value) {
-        if (value == null)
+        if (value == null) {
             throw new UtilityException("值不能为 null");
+        }
         return value;
     }
 
@@ -33,8 +34,9 @@ public class ValueUtility {
      * 当值为 null 时抛出指定消息异常，否则返回值
      */
     public static <T> T requireNonNull(T value, String message) {
-        if (value == null)
+        if (value == null) {
             throw new UtilityException(message);
+        }
         return value;
     }
 
@@ -58,8 +60,9 @@ public class ValueUtility {
      * 当值为 null 或空字符串（包括仅含空格的字符串）时抛出异常，否则返回值
      */
     public static String requireNotBlank(String value) {
-        if (isBlank(value))
+        if (isBlank(value)) {
             throw new UtilityException("值不能为空字符串");
+        }
         return value;
     }
 
@@ -67,8 +70,9 @@ public class ValueUtility {
      * 当值为 null 或空字符串（包括仅含空格的字符串）时抛出指定消息异常，否则返回值
      */
     public static String requireNotBlank(String value, String message) {
-        if (isBlank(value))
+        if (isBlank(value)) {
             throw new UtilityException(message);
+        }
         return value;
     }
 
@@ -89,33 +93,26 @@ public class ValueUtility {
      * 转 bool，失败返回 null
      */
     public static Boolean toBoolOrNull(String value) {
-        if (isBlank(value))
+        if (isBlank(value)) {
             return null;
+        }
         String b = value.trim().toLowerCase();
-        if (BOOL_TRUE.contains(b))
+        if (BOOL_TRUE.contains(b)) {
             return true;
-        else if (BOOL_FALSE.contains(b))
+        } else if (BOOL_FALSE.contains(b)) {
             return false;
+        }
         return null;
     }
-
-    // /**
-    //  * 转 bool，失败返回默认值
-    //  */
-    // public static boolean toBoolOrDefault(String value, boolean defaultValue) {
-    //     Boolean b = toBoolOrNull(value);
-    //     if (b != null)
-    //         return b;
-    //     return defaultValue;
-    // }
 
     /**
      * 转 bool，失败抛出指定消息异常
      */
     public static boolean toBoolOrThrow(String value, String message) {
         Boolean b = toBoolOrNull(value);
-        if (b == null)
+        if (b == null) {
             throw new UtilityException(isBlank(message) ? "无效的 bool 值" : message);
+        }
         return b;
     }
 
@@ -130,18 +127,14 @@ public class ValueUtility {
      * 转 bool，传入值为 null 或空字符串返回 null，否则抛出指定消息异常
      */
     public static Boolean toBoolAllowBlankOrThrow(String value, String message) {
-        if (isBlank(value))
-            return null;
-        return toBoolOrThrow(value, message);
+        return isBlank(value) ? null : toBoolOrThrow(value, message);
     }
 
     /**
      * 转 bool，传入值为 null 或空字符串返回 null，否则抛出异常
      */
     public static Boolean toBoolAllowBlankOrThrow(String value) {
-        if (isBlank(value))
-            return null;
-        return toBoolOrThrow(value);
+        return isBlank(value) ? null : toBoolOrThrow(value);
     }
 
     // =================================================================================================================
@@ -150,8 +143,9 @@ public class ValueUtility {
      * 转 int，失败返回 null
      */
     public static Integer toIntOrNull(String value) {
-        if (isBlank(value))
+        if (isBlank(value)) {
             return null;
+        }
         try {
             return Integer.valueOf(value.trim());
         } catch (NumberFormatException ex) {
@@ -159,23 +153,14 @@ public class ValueUtility {
         }
     }
 
-    // /**
-    //  * 转 int，失败返回默认值
-    //  */
-    // public static int toIntOrDefault(String value, int defaultValue) {
-    //     Integer i = toIntOrNull(value);
-    //     if (i != null)
-    //         return i;
-    //     return defaultValue;
-    // }
-
     /**
      * 转 int，失败抛出指定消息异常
      */
     public static int toIntOrThrow(String value, String message) {
         Integer i = toIntOrNull(value);
-        if (i == null)
+        if (i == null) {
             throw new UtilityException(isBlank(message) ? "无效的 int 值" : message);
+        }
         return i;
     }
 
@@ -190,18 +175,14 @@ public class ValueUtility {
      * 转 int，传入值为 null 或空字符串返回 null，否则抛出指定消息异常
      */
     public static Integer toIntAllowBlankOrThrow(String value, String message) {
-        if (isBlank(value))
-            return null;
-        return toIntOrThrow(value, message);
+        return isBlank(value) ? null : toIntOrThrow(value, message);
     }
 
     /**
      * 转 int，传入值为 null 或空字符串返回 null，否则抛出异常
      */
     public static Integer toIntAllowBlankOrThrow(String value) {
-        if (isBlank(value))
-            return null;
-        return toIntOrThrow(value);
+        return isBlank(value) ? null : toIntOrThrow(value);
     }
 
     // =================================================================================================================
@@ -210,8 +191,9 @@ public class ValueUtility {
      * 转 long，失败返回 null
      */
     public static Long toLongOrNull(String value) {
-        if (isBlank(value))
+        if (isBlank(value)) {
             return null;
+        }
         try {
             return Long.valueOf(value.trim());
         } catch (NumberFormatException ex) {
@@ -219,23 +201,14 @@ public class ValueUtility {
         }
     }
 
-    // /**
-    //  * 转 long，失败返回默认值
-    //  */
-    // public static long toLongOrDefault(String value, long defaultValue) {
-    //     Long l = toLongOrNull(value);
-    //     if (l != null)
-    //         return l;
-    //     return defaultValue;
-    // }
-
     /**
      * 转 long，失败抛出指定消息异常
      */
     public static long toLongOrThrow(String value, String message) {
         Long l = toLongOrNull(value);
-        if (l == null)
+        if (l == null) {
             throw new UtilityException(isBlank(message) ? "无效的 long 值" : message);
+        }
         return l;
     }
 
@@ -250,18 +223,14 @@ public class ValueUtility {
      * 转 long，传入值为 null 或空字符串返回 null，否则抛出指定消息异常
      */
     public static Long toLongAllowBlankOrThrow(String value, String message) {
-        if (isBlank(value))
-            return null;
-        return toLongOrThrow(value, message);
+        return isBlank(value) ? null : toLongOrThrow(value, message);
     }
 
     /**
      * 转 long，传入值为 null 或空字符串返回 null，否则抛出异常
      */
     public static Long toLongAllowBlankOrThrow(String value) {
-        if (isBlank(value))
-            return null;
-        return toLongOrThrow(value);
+        return isBlank(value) ? null : toLongOrThrow(value);
     }
 
     // =================================================================================================================
@@ -275,8 +244,9 @@ public class ValueUtility {
      * 转 decimal，失败返回 null
      */
     public static BigDecimal toDecimalOrNull(String value) {
-        if (isBlank(value))
+        if (isBlank(value)) {
             return null;
+        }
         try {
             // return new BigDecimal(value.trim());
             BigDecimal d = new BigDecimal(value.trim());
@@ -292,27 +262,14 @@ public class ValueUtility {
         }
     }
 
-    // /**
-    //  * 转 decimal，失败返回默认值
-    //  */
-    // public static BigDecimal toDecimalOrDefault(String value, BigDecimal defaultValue) {
-    //     BigDecimal d = toDecimalOrNull(value);
-    //     if (d != null)
-    //         return d;
-    //     if (defaultValue == null)
-    //         return null;
-    //     if (defaultValue.compareTo(DECIMAL_MIN_VALUE) < 0 || defaultValue.compareTo(DECIMAL_MAX_VALUE) > 0)
-    //         throw new UtilityException("默认值超出 decimal 范围");
-    //     return defaultValue;
-    // }
-
     /**
      * 转 decimal，失败抛出指定消息异常
      */
     public static BigDecimal toDecimalOrThrow(String value, String message) {
         BigDecimal d = toDecimalOrNull(value);
-        if (d == null)
+        if (d == null) {
             throw new UtilityException(isBlank(message) ? "无效的 decimal 值" : message);
+        }
         return d;
     }
 
@@ -327,18 +284,14 @@ public class ValueUtility {
      * 转 decimal，传入值为 null 或空字符串返回 null，否则抛出指定消息异常
      */
     public static BigDecimal toDecimalAllowBlankOrThrow(String value, String message) {
-        if (isBlank(value))
-            return null;
-        return toDecimalOrThrow(value, message);
+        return isBlank(value) ? null : toDecimalOrThrow(value, message);
     }
 
     /**
      * 转 decimal，传入值为 null 或空字符串返回 null，否则抛出异常
      */
     public static BigDecimal toDecimalAllowBlankOrThrow(String value) {
-        if (isBlank(value))
-            return null;
-        return toDecimalOrThrow(value);
+        return isBlank(value) ? null : toDecimalOrThrow(value);
     }
 
     // =================================================================================================================
@@ -362,18 +315,14 @@ public class ValueUtility {
      * 格式化 datetime，精度到秒
      */
     public static String formatDateTime(LocalDateTime value) {
-        if (value != null)
-            return value.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
-        return "";
+        return value == null ? "" : value.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
     }
 
     /**
      * 格式化 datetime，精度到毫秒
      */
     public static String formatDateTimeMillisecond(LocalDateTime value) {
-        if (value != null)
-            return value.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS"));
-        return "";
+        return value == null ? "" : value.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS"));
     }
 
     // 构建支持可选时间部分的日期时间格式化器
@@ -395,8 +344,9 @@ public class ValueUtility {
      * 转 datetime，精度到毫秒，失败返回 null
      */
     public static LocalDateTime toDateTimeOrNull(String value) {
-        if (isBlank(value))
+        if (isBlank(value)) {
             return null;
+        }
 
         // DateUtils.parseDate(value.trim(), "yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd", "yyyy/MM/dd");
         // LocalDateTime.parse(value.trim(), DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
@@ -427,25 +377,14 @@ public class ValueUtility {
         }
     }
 
-    // /**
-    //  * 转 datetime，精度到毫秒，失败返回默认值
-    //  */
-    // public static LocalDateTime toDateTimeOrDefault(String value, LocalDateTime defaultValue) {
-    //     LocalDateTime dt = toDateTimeOrNull(value);
-    //     if (dt != null)
-    //         return dt;
-    //     if (defaultValue == null)
-    //         return null;
-    //     return defaultValue.truncatedTo(ChronoUnit.MILLIS);
-    // }
-
     /**
      * 转 datetime，失败抛出指定消息异常
      */
     public static LocalDateTime toDateTimeOrThrow(String value, String message) {
         LocalDateTime dt = toDateTimeOrNull(value);
-        if (dt == null)
+        if (dt == null) {
             throw new UtilityException(isBlank(message) ? "无效的 datetime 值" : message);
+        }
         return dt;
     }
 
@@ -460,18 +399,14 @@ public class ValueUtility {
      * 转 datetime，传入值为 null 或空字符串返回 null，否则抛出指定消息异常
      */
     public static LocalDateTime toDateTimeAllowBlankOrThrow(String value, String message) {
-        if (isBlank(value))
-            return null;
-        return toDateTimeOrThrow(value, message);
+        return isBlank(value) ? null : toDateTimeOrThrow(value, message);
     }
 
     /**
      * 转 datetime，传入值为 null 或空字符串返回 null，否则抛出异常
      */
     public static LocalDateTime toDateTimeAllowBlankOrThrow(String value) {
-        if (isBlank(value))
-            return null;
-        return toDateTimeOrThrow(value);
+        return isBlank(value) ? null : toDateTimeOrThrow(value);
     }
 
     // =================================================================================================================
@@ -480,17 +415,16 @@ public class ValueUtility {
      * 格式化 date
      */
     public static String formatDate(LocalDate value) {
-        if (value != null)
-            return value.format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
-        return "";
+        return value == null ? "" : value.format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
     }
 
     /**
      * 转 date，失败返回 null
      */
     public static LocalDate toDateOrNull(String value) {
-        if (isBlank(value))
+        if (isBlank(value)) {
             return null;
+        }
 
         // LocalDate.parse(value.trim(), DateTimeFormatter.ofPattern("yyyy-MM-dd"));
 
@@ -508,9 +442,9 @@ public class ValueUtility {
         // }
 
         String d = value.trim();
-        if (d.length() < 10)
+        if (d.length() < 10) {
             return null;
-
+        }
         try {
             return LocalDate.parse(d.substring(0, 10));
         } catch (DateTimeParseException e) {
@@ -518,23 +452,14 @@ public class ValueUtility {
         }
     }
 
-    // /**
-    //  * 转 date，失败返回默认值
-    //  */
-    // public static LocalDate toDateOrDefault(String value, LocalDate defaultValue) {
-    //     LocalDate d = toDateOrNull(value);
-    //     if (d != null)
-    //         return d;
-    //     return defaultValue;
-    // }
-
     /**
      * 转 date，失败抛出指定消息异常
      */
     public static LocalDate toDateOrThrow(String value, String message) {
         LocalDate d = toDateOrNull(value);
-        if (d == null)
+        if (d == null) {
             throw new UtilityException(isBlank(message) ? "无效的 date 值" : message);
+        }
         return d;
     }
 
@@ -549,18 +474,14 @@ public class ValueUtility {
      * 转 date，传入值为 null 或空字符串返回 null，否则抛出指定消息异常
      */
     public static LocalDate toDateAllowBlankOrThrow(String value, String message) {
-        if (isBlank(value))
-            return null;
-        return toDateOrThrow(value, message);
+        return isBlank(value) ? null : toDateOrThrow(value, message);
     }
 
     /**
      * 转 date，传入值为 null 或空字符串返回 null，否则抛出异常
      */
     public static LocalDate toDateAllowBlankOrThrow(String value) {
-        if (isBlank(value))
-            return null;
-        return toDateOrThrow(value);
+        return isBlank(value) ? null : toDateOrThrow(value);
     }
 
     // =================================================================================================================
@@ -570,9 +491,7 @@ public class ValueUtility {
      * 格式化 time，精度到秒
      */
     public static String formatTime(LocalTime value) {
-        if (value != null)
-            return value.format(DateTimeFormatter.ofPattern("HH:mm:ss"));
-        return "";
+        return value != null ? value.format(DateTimeFormatter.ofPattern("HH:mm:ss")) : "";
     }
 
     private static final DateTimeFormatter TIME_FORMATTER = new DateTimeFormatterBuilder()
@@ -597,8 +516,9 @@ public class ValueUtility {
      * 转 time，精度到秒，失败返回 null
      */
     public static LocalTime toTimeOrNull(String value) {
-        if (isBlank(value))
+        if (isBlank(value)) {
             return null;
+        }
 
         // try {
         //     // return LocalTime.parse(value.trim(), DateTimeFormatter.ofPattern("HH:mm:ss"));
@@ -628,25 +548,14 @@ public class ValueUtility {
         }
     }
 
-    // /**
-    //  * 转 time，精度到秒，失败返回默认值
-    //  */
-    // public static LocalTime toTimeOrDefault(String value, LocalTime defaultValue) {
-    //     LocalTime t = toTimeOrNull(value);
-    //     if (t != null)
-    //         return t;
-    //     if (defaultValue == null)
-    //         return null;
-    //     return defaultValue.truncatedTo(ChronoUnit.SECONDS);
-    // }
-
     /**
      * 转 time，失败抛出指定消息异常
      */
     public static LocalTime toTimeOrThrow(String value, String message) {
         LocalTime t = toTimeOrNull(value);
-        if (t == null)
+        if (t == null) {
             throw new UtilityException(isBlank(message) ? "无效的 time 值" : message);
+        }
         return t;
     }
 
@@ -661,18 +570,14 @@ public class ValueUtility {
      * 转 time，传入值为 null 或空字符串返回 null，否则抛出指定消息异常
      */
     public static LocalTime toTimeAllowBlankOrThrow(String value, String message) {
-        if (isBlank(value))
-            return null;
-        return toTimeOrThrow(value, message);
+        return isBlank(value) ? null : toTimeOrThrow(value, message);
     }
 
     /**
      * 转 time，传入值为 null 或空字符串返回 null，否则抛出异常
      */
     public static LocalTime toTimeAllowBlankOrThrow(String value) {
-        if (isBlank(value))
-            return null;
-        return toTimeOrThrow(value);
+        return isBlank(value) ? null : toTimeOrThrow(value);
     }
 
     // =================================================================================================================
@@ -709,7 +614,6 @@ public class ValueUtility {
      * LinkedHashMap 构造器
      */
     public static class LinkedHashMapBuilder<K, V> {
-
         private final Map<K, V> map = new LinkedHashMap<>();
 
         /**
@@ -724,5 +628,4 @@ public class ValueUtility {
             return Collections.unmodifiableMap(map);
         }
     }
-
 }

@@ -2,8 +2,6 @@ package com.example.backend.utility;
 
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
-import com.auth0.jwt.exceptions.SignatureVerificationException;
-import com.auth0.jwt.exceptions.TokenExpiredException;
 import com.auth0.jwt.interfaces.Claim;
 import com.auth0.jwt.interfaces.DecodedJWT;
 
@@ -23,7 +21,7 @@ public class CryptoUtility {
      * JWT 编码
      */
     public static String jwtEncode(Map<String, ?> payload, String secret, LocalDateTime expiresAt) {
-        if(payload == null) {
+        if (payload == null) {
             payload = new HashMap<>();
         }
         Date expiresAtParam = Date.from(expiresAt.atZone(ZoneId.systemDefault()).toInstant());
@@ -41,15 +39,14 @@ public class CryptoUtility {
             DecodedJWT decodedJWT = JWT.require(Algorithm.HMAC256(secret))
                     .build()
                     .verify(token);
-            //return decodedJWT.getClaims();        // Map<String, Claim>
+            // return decodedJWT.getClaims();        // Map<String, Claim>
             Map<String, Claim> payloadClaims = decodedJWT.getClaims();
             Map<String, Object> payload = new HashMap<>();
             for (Map.Entry<String, Claim> entry : payloadClaims.entrySet()) {
                 payload.put(entry.getKey(), entry.getValue().as(Object.class));
             }
             return payload;
-        }
-        catch (Exception ex) {
+        } catch (Exception ex) {
             throw new UtilityException("JWT 解码失败", ex);
         }
     }
@@ -81,7 +78,7 @@ public class CryptoUtility {
             byte[] array = md.digest(text.getBytes(StandardCharsets.UTF_8));
             StringBuilder sb = new StringBuilder();
             for (byte b : array) {
-                sb.append(String.format("%02x", b));
+                sb.append("%02x".formatted(b));
             }
             return sb.toString();
         } catch (java.security.NoSuchAlgorithmException ex) {

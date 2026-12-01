@@ -42,9 +42,10 @@ namespace src.adapter.driving.user
             string password = jsonExtractor.GetStringOrEmpty("password");
             string confirmPassword = jsonExtractor.GetStringOrEmpty("confirmPassword");
             string nickname = jsonExtractor.GetStringOrEmpty("nickname");
-
             if (confirmPassword != password)
+            {
                 throw new ControllerException("两次输入的密码不一致");
+            }
 
             string userId = await userProfileService.Register(username, password, nickname);
             return Result.OkData(new { id = userId });
@@ -88,9 +89,10 @@ namespace src.adapter.driving.user
             string oldPassword = jsonExtractor.GetStringOrEmpty("oldPassword");
             string newPassword = jsonExtractor.GetStringOrEmpty("newPassword");
             string confirmPassword = jsonExtractor.GetStringOrEmpty("confirmPassword");
-
             if (confirmPassword != newPassword)
+            {
                 throw new ControllerException("两次输入的密码不一致");
+            }
 
             await userProfileService.ChangePassword(userId, oldPassword, newPassword);
             return Result.Ok();

@@ -54,7 +54,7 @@ public class ApplicationConfig {
     //     try {
     //         return applicationContext.getBean(clazz);
     //     } catch (org.springframework.beans.factory.NoSuchBeanDefinitionException ex) {
-    //         throw new ApplicationException(String.format("ApplicationContext 中没有注册 %s", clazz), ex);
+    //         throw new ApplicationException("ApplicationContext 中没有注册 %s".formatted(clazz), ex);
     //     }
     // }
 }

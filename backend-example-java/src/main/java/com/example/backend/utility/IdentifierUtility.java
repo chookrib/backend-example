@@ -33,26 +33,30 @@ public class IdentifierUtility {
     //  * 拼接 Id 字符串
     //  */
     // public static String wrapJoin(List<String> ids) {
-    //     if(ids == null || ids.isEmpty())
+    //     if(ids == null || ids.isEmpty()) {
     //         return "";
+    //     }
     //     StringBuilder sb = new StringBuilder();
     //     for(String id : ids){
     //         if (!ValueUtility.isBlank(id)) {
     //             sb.append(id).append(DELIMITER);
     //         }
     //     }
-    //     if(!sb.isEmpty())
+    //     if(!sb.isEmpty()) {
     //         return DELIMITER + sb.toString();
-    //     else
+    //     }
+    //     else {
     //         return "";
+    //     }
     // }
     //
     // /**
     //  * 包裹 Id 字符串
     //  */
     // public static String wrap(String id) {
-    //     if(ValueUtility.isBlank(id))
+    //     if(ValueUtility.isBlank(id)) {
     //         throw new UtilityException("不能包裹一个空的 Id");
+    //     }
     //     return DELIMITER + id + DELIMITER;
     // }
     //
@@ -60,8 +64,9 @@ public class IdentifierUtility {
     //  * 拆分 Id 字符串
     //  */
     // public static List<String> split(String ids) {
-    //     if(ValueUtility.isBlank(ids))
+    //     if(ValueUtility.isBlank(ids)) {
     //         return new ArrayList<>();
+    //     }
     //     return Arrays.stream(ids.split(Pattern.quote(DELIMITER)))
     //             // .map(String::trim)
     //             .filter(s -> !ValueUtility.isBlank(s))

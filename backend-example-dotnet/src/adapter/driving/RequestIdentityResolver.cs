@@ -32,7 +32,9 @@ namespace src.adapter.driving
         {
             //string accessToken = string.Empty;
             //if (Request.Headers.TryGetValue("Access-Token", out StringValues values))
+            //{
             //    accessToken = values.FirstOrDefault() ?? string.Empty;
+            //}
 
             string accessToken = Request.Headers["Access-Token"].FirstOrDefault() ?? string.Empty;
             return userAuthService.GetLoginUserId(accessToken);
@@ -46,7 +48,9 @@ namespace src.adapter.driving
             string accessToken = Request.Headers["Access-Token"].FirstOrDefault() ?? string.Empty;
             string userId = userAuthService.GetLoginUserId(accessToken);
             if (ValueUtility.IsBlank(userId))
+            {
                 throw new NotLoginException();
+            }
             return userId;
         }
 
@@ -58,7 +62,9 @@ namespace src.adapter.driving
             string userId = RequireLoginUserId();
             UserDto? user = await userQueryHandler.QueryById(userId);
             if (user == null || !user.IsAdmin)
+            {
                 throw new NotLoginException();
+            }
         }
 
     }

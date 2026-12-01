@@ -50,10 +50,10 @@ public class RedissonLockService implements LockService {
                 }
                 return new RedissonLockHandle(logEnabled, lock, key);
             } else {
-                throw new LockException(String.format("获取 Redisson 锁 %s 失败", key));
+                throw new LockException("获取 Redisson 锁 %s 失败".formatted(key));
             }
         } catch (InterruptedException ex) {
-            throw new LockException(String.format("获取 Redisson 锁 %s 失败: %s", key, ex.getMessage()), ex);
+            throw new LockException("获取 Redisson 锁 %s 失败: %s".formatted(key, ex.getMessage()), ex);
         }
     }
 

@@ -49,8 +49,9 @@ public class RequestIdentityResolver {
     public String requireLoginUserId() {
         String accessToken = getRequest().getHeader("Access-Token");
         String userId = userAuthService.getLoginUserId(accessToken);
-        if (ValueUtility.isBlank(userId))
+        if (ValueUtility.isBlank(userId)) {
             throw new NotLoginException();
+        }
         return userId;
     }
 

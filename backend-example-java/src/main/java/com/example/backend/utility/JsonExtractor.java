@@ -25,8 +25,9 @@ public class JsonExtractor {
      * 获取节点，失败返回 MissingNode
      */
     public JsonNode getNode(String name) {
-        if (ValueUtility.isBlank(name))
+        if (ValueUtility.isBlank(name)) {
             return MissingNode.getInstance();
+        }
         return rootNode.path(name);
     }
 
@@ -52,13 +53,15 @@ public class JsonExtractor {
      * 获取节点，失败返回 MissingNode
      */
     public JsonNode getNode(List<String> names) {
-        if (names == null || names.isEmpty())
+        if (names == null || names.isEmpty()) {
             return MissingNode.getInstance();
+        }
         JsonNode node = rootNode;
         for (String name : names) {
             node = node.path(name);
-            if (node.isMissingNode())
+            if (node.isMissingNode()) {
                 return MissingNode.getInstance();
+            }
         }
         return node;
     }
@@ -91,10 +94,12 @@ public class JsonExtractor {
      */
     public String getStringOrNull(String name) {
         JsonNode node = getNode(name);
-        if (node.isMissingNode() || node.isNull())
+        if (node.isMissingNode() || node.isNull()) {
             return null;
-        if (node.isValueNode())
+        }
+        if (node.isValueNode()) {
             return node.asText();
+        }
         return node.toString();
     }
 
@@ -110,8 +115,9 @@ public class JsonExtractor {
      */
     public String getNotBlankStringOrThrow(String name, String message) {
         String value = getStringOrEmpty(name);
-        if (ValueUtility.isBlank(value))
+        if (ValueUtility.isBlank(value)) {
             throw new UtilityException(ValueUtility.isBlank(message) ? "JSON 中 %s 为空字符串".formatted(name) : message);
+        }
         return value;
     }
 
@@ -127,10 +133,12 @@ public class JsonExtractor {
      */
     public String getStringOrNull(List<String> names) {
         JsonNode node = getNode(names);
-        if (node.isMissingNode() || node.isNull())
+        if (node.isMissingNode() || node.isNull()) {
             return null;
-        if (node.isValueNode())
+        }
+        if (node.isValueNode()) {
             return node.asText();
+        }
         return node.toString();
     }
 
@@ -146,11 +154,12 @@ public class JsonExtractor {
      */
     public String getNotBlankStringOrThrow(List<String> names, String message) {
         String value = getStringOrEmpty(names);
-        if (ValueUtility.isBlank(value))
+        if (ValueUtility.isBlank(value)) {
             throw new UtilityException(
                     ValueUtility.isBlank(message) ?
                             "JSON 中 %s 为空字符串".formatted(String.join(".", names)) : message
             );
+        }
         return value;
     }
 
@@ -169,8 +178,9 @@ public class JsonExtractor {
     public List<String> getStringList(String name) {
         JsonNode node = getNode(name);
         List<String> list = new ArrayList<>();
-        if (node.isMissingNode() || !node.isArray())
+        if (node.isMissingNode() || !node.isArray()) {
             return list;
+        }
         for (JsonNode n : node) {
             list.add(n.asText().trim());
         }
@@ -183,8 +193,9 @@ public class JsonExtractor {
     public List<String> getStringList(List<String> names) {
         JsonNode node = getNode(names);
         List<String> list = new ArrayList<>();
-        if (node.isMissingNode() || !node.isArray())
+        if (node.isMissingNode() || !node.isArray()) {
             return list;
+        }
         for (JsonNode n : node) {
             list.add(n.asText().trim());
         }

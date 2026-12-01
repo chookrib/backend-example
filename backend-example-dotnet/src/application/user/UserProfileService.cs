@@ -76,7 +76,9 @@ namespace src.application.user
         {
             User user = await userRepository.FindByIdOrThrow(userId);
             if (ValueUtility.IsBlank(user.Mobile))
+            {
                 throw new ApplicationException("用户未绑定手机，无法发送验证码");
+            }
 
             string code = RandomNumberGenerator.GetInt32(0, 1_000_000).ToString("D6");
             mobileCodeDict.AddOrUpdate(user.Id + "_" + user.Mobile, code, (k, v) => code);
@@ -89,12 +91,16 @@ namespace src.application.user
         public async Task BindMobile(string userId, string mobile, string code)
         {
             if (ValueUtility.IsBlank(code))
+            {
                 throw new ApplicationException("验证码不能为空");
+            }
 
             User user = await userRepository.FindByIdOrThrow(userId);
             string key = user.Id + "_" + mobile;
             if (!mobileCodeDict.TryGetValue(key, out string? sendCode) || sendCode != code)
+            {
                 throw new ApplicationException("验证码错误");
+            }
 
             await user.ChangeMobile(mobile, userUniqueSpecification);
             await userRepository.Update(user);

@@ -53,9 +53,9 @@ public class UserController {
         String password = jsonExtractor.getStringOrEmpty("password");
         String confirmPassword = jsonExtractor.getStringOrEmpty("confirmPassword");
         String nickname = jsonExtractor.getStringOrEmpty("nickname");
-
-        if (!confirmPassword.equals(password))
+        if (!confirmPassword.equals(password)) {
             throw new ControllerException("两次输入的密码不一致");
+        }
 
         String userId = userProfileService.register(username, password, nickname);
         return Result.okData(Map.of(
@@ -101,9 +101,9 @@ public class UserController {
         String oldPassword = jsonExtractor.getStringOrEmpty("oldPassword");
         String newPassword = jsonExtractor.getStringOrEmpty("newPassword");
         String confirmPassword = jsonExtractor.getStringOrEmpty("confirmPassword");
-
-        if (!confirmPassword.equals(newPassword))
+        if (!confirmPassword.equals(newPassword)) {
             throw new ControllerException("两次输入的密码不一致");
+        }
 
         userProfileService.changePassword(userId, oldPassword, newPassword);
         return Result.ok();

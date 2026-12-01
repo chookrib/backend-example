@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 
 namespace src.utility
 {
@@ -13,7 +13,9 @@ namespace src.utility
         public static T RequireNonNull<T>(T value, string message = "值不能为 null")
         {
             if (value == null)
+            {
                 throw new UtilityException(message);
+            }
             return value;
         }
 
@@ -41,7 +43,9 @@ namespace src.utility
         public static string RequireNotBlank(string? value, string message = "值不能为空字符串")
         {
             if (IsBlank(value))
+            {
                 throw new UtilityException(message);
+            }
             return value!;
         }
 
@@ -65,24 +69,19 @@ namespace src.utility
         public static bool? ToBoolOrNull(string? value)
         {
             if (IsBlank(value))
+            {
                 return null;
+            }
             string b = value!.Trim().ToLower();
             if (BOOL_TRUE.Contains(b))
+            {
                 return true;
+            }
             else if (BOOL_FALSE.Contains(b))
+            {
                 return false;
+            }
             return null;
-        }
-
-        /// <summary>
-        /// 转 bool，失败返回默认值
-        /// </summary>
-        public static bool ToBoolOrDefault(string? value, bool defaultValue)
-        {
-            bool? b = ToBoolOrNull(value);
-            if (b.HasValue)
-                return b.Value;
-            return defaultValue;
         }
 
         /// <summary>
@@ -92,7 +91,9 @@ namespace src.utility
         {
             bool? b = ToBoolOrNull(value);
             if (!b.HasValue)
+            {
                 throw new UtilityException(IsBlank(message) ? "无效的 bool 值" : message!);
+            }
             return b.Value;
         }
 
@@ -101,9 +102,7 @@ namespace src.utility
         /// </summary>
         public static bool? ToBoolAllowBlankOrThrow(string? value, string? message = null)
         {
-            if (IsBlank(value))
-                return null;
-            return ToBoolOrThrow(value, message);
+            return IsBlank(value) ? null : ToBoolOrThrow(value, message);
         }
 
         // =============================================================================================================
@@ -114,21 +113,14 @@ namespace src.utility
         public static int? ToIntOrNull(string? value)
         {
             if (IsBlank(value))
+            {
                 return null;
+            }
             if (int.TryParse(value!.Trim(), out int result))
+            {
                 return result;
+            }
             return null;
-        }
-
-        /// <summary>
-        /// 转 int，失败返回默认值
-        /// </summary>
-        public static int ToIntOrDefault(string? value, int defaultValue)
-        {
-            int? i = ToIntOrNull(value);
-            if (i.HasValue)
-                return i.Value;
-            return defaultValue;
         }
 
         /// <summary>
@@ -138,7 +130,9 @@ namespace src.utility
         {
             int? i = ToIntOrNull(value);
             if (!i.HasValue)
+            {
                 throw new UtilityException(IsBlank(message) ? "无效的 int 值" : message!);
+            }
             return i.Value;
         }
 
@@ -147,9 +141,7 @@ namespace src.utility
         /// </summary>
         public static int? ToIntAllowBlankOrThrow(string? value, string? message = null)
         {
-            if (IsBlank(value))
-                return null;
-            return ToIntOrThrow(value, message);
+            return IsBlank(value) ? null : ToIntOrThrow(value, message);
         }
 
         // =============================================================================================================
@@ -160,21 +152,14 @@ namespace src.utility
         public static long? ToLongOrNull(string? value)
         {
             if (IsBlank(value))
+            {
                 return null;
+            }
             if (long.TryParse(value!.Trim(), out long result))
+            {
                 return result;
+            }
             return null;
-        }
-
-        /// <summary>
-        /// 转 long，失败返回默认值
-        /// </summary>
-        public static long ToLongOrDefault(string? value, long defaultValue)
-        {
-            long? l = ToLongOrNull(value);
-            if (l.HasValue)
-                return l.Value;
-            return defaultValue;
         }
 
         /// <summary>
@@ -184,7 +169,9 @@ namespace src.utility
         {
             long? l = ToLongOrNull(value);
             if (!l.HasValue)
+            {
                 throw new UtilityException(IsBlank(message) ? "无效的 long 值" : message!);
+            }
             return l.Value;
         }
 
@@ -193,9 +180,7 @@ namespace src.utility
         /// </summary>
         public static long? ToLongAllowBlankOrThrow(string? value, string? message = null)
         {
-            if (IsBlank(value))
-                return null;
-            return ToLongOrThrow(value, message);
+            return IsBlank(value) ? null : ToLongOrThrow(value, message);
         }
 
         // =============================================================================================================
@@ -211,7 +196,9 @@ namespace src.utility
         public static decimal? ToDecimalOrNull(string? value)
         {
             if (IsBlank(value))
+            {
                 return null;
+            }
 
             //if (decimal.TryParse(value!.Trim(), out decimal result))
             //    return result;
@@ -223,24 +210,13 @@ namespace src.utility
                 d = Math.Round(d, DECIMAL_SCALE, MidpointRounding.AwayFromZero);
                 // 检查是否超出边界
                 if (d < DECIMAL_MIN_VALUE || d > DECIMAL_MAX_VALUE)
+                {
                     return null;
+                }
                 return d;
             }
 
             return null;
-        }
-
-        /// <summary>
-        /// 转 decimal，失败返回默认值
-        /// </summary>
-        public static decimal ToDecimalOrDefault(string? value, decimal defaultValue)
-        {
-            decimal? d = ToDecimalOrNull(value);
-            if (d.HasValue)
-                return d.Value;
-            if (defaultValue < DECIMAL_MIN_VALUE || defaultValue > DECIMAL_MAX_VALUE)
-                throw new UtilityException($"默认值超出 decimal 范围");
-            return defaultValue;
         }
 
         /// <summary>
@@ -250,7 +226,9 @@ namespace src.utility
         {
             decimal? d = ToDecimalOrNull(value);
             if (!d.HasValue)
+            {
                 throw new UtilityException(IsBlank(message) ? "无效的 decimal 值" : message!);
+            }
             return d.Value;
         }
 
@@ -260,7 +238,9 @@ namespace src.utility
         public static decimal? ToDecimalAllowBlankOrThrow(string? value, string? message = null)
         {
             if (IsBlank(value))
+            {
                 return null;
+            }
             return ToDecimalOrThrow(value, message);
         }
 
@@ -314,7 +294,9 @@ namespace src.utility
         public static DateTime? ToDateTimeOrNull(string? value)
         {
             if (IsBlank(value))
+            {
                 return null;
+            }
 
             //if (DateTime.TryParse(value!.Trim(), out DateTime result))
             //    return result;
@@ -327,7 +309,9 @@ namespace src.utility
             {
                 int fractionLength = dt.Length - dotIndex - 1;
                 if (fractionLength > 7)
+                {
                     dt = dt.Substring(0, dotIndex + 8);
+                }
             }
 
             if (DateTime.TryParseExact(dt, DATETIME_FORMATS, CultureInfo.InvariantCulture, DateTimeStyles.None,
@@ -342,27 +326,15 @@ namespace src.utility
         }
 
         /// <summary>
-        /// 转 datetime，失败返回默认值
-        /// </summary>
-        public static DateTime ToDateTimeOrDefault(string? value, DateTime defaultValue)
-        {
-            DateTime? dt = ToDateTimeOrNull(value);
-            if (dt.HasValue)
-                return dt.Value;
-            // return defaultValue;
-            return new DateTime(defaultValue.Year, defaultValue.Month, defaultValue.Day,
-                defaultValue.Hour, defaultValue.Minute, defaultValue.Second,
-                defaultValue.Millisecond);
-        }
-
-        /// <summary>
         /// 转 datetime，失败抛出指定消息异常
         /// </summary>
         public static DateTime ToDateTimeOrThrow(string? value, string? message = null)
         {
             DateTime? dt = ToDateTimeOrNull(value);
             if (!dt.HasValue)
+            {
                 throw new UtilityException(IsBlank(message) ? "无效的 datetime 值" : message!);
+            }
             return dt.Value;
         }
 
@@ -371,9 +343,7 @@ namespace src.utility
         /// </summary>
         public static DateTime? ToDateTimeAllowBlankOrThrow(string? value, string? message = null)
         {
-            if (IsBlank(value))
-                return null;
-            return ToDateTimeOrThrow(value, message);
+            return IsBlank(value) ? null : ToDateTimeOrThrow(value, message);
         }
 
         // =============================================================================================================
@@ -392,12 +362,18 @@ namespace src.utility
         public static DateOnly? ToDateOrNull(string? value)
         {
             if (IsBlank(value))
+            {
                 return null;
+            }
 
             //if (DateOnly.TryParse(value!.Trim(), out DateOnly date))
+            //{
             //    return date;
+            //}
             //if (DateTime.TryParse(value!.Trim(), out DateTime datetime))
+            //{
             //    return DateOnly.FromDateTime(datetime);
+            //}
 
             //string[] formats = {
             //    "yyyy-MM-dd",
@@ -416,23 +392,14 @@ namespace src.utility
 
             string d = value!.Trim();
             if (d.Length < 10)
+            {
                 return null;
+            }
             if (DateOnly.TryParseExact(d.Substring(0, 10), "yyyy-MM-dd", out DateOnly validDate))
             {
                 return validDate;
             }
             return null;
-        }
-
-        /// <summary>
-        /// 转 date，失败返回默认值
-        /// </summary>
-        public static DateOnly ToDateOrDefault(string? value, DateOnly defaultValue)
-        {
-            DateOnly? d = ToDateOrNull(value);
-            if (d.HasValue)
-                return d.Value;
-            return defaultValue;
         }
 
         /// <summary>
@@ -442,7 +409,9 @@ namespace src.utility
         {
             DateOnly? d = ToDateOrNull(value);
             if (!d.HasValue)
+            {
                 throw new UtilityException(IsBlank(message) ? "无效的 date 值" : message!);
+            }
             return d.Value;
         }
 
@@ -451,9 +420,7 @@ namespace src.utility
         /// </summary>
         public static DateOnly? ToDateAllowBlankOrThrow(string? value, string? message = null)
         {
-            if (IsBlank(value))
-                return null;
-            return ToDateOrThrow(value, message);
+            return IsBlank(value) ? null : ToDateOrThrow(value, message);
         }
 
         // =============================================================================================================
@@ -486,12 +453,18 @@ namespace src.utility
         public static TimeOnly? ToTimeOrNull(string? value)
         {
             if (IsBlank(value))
+            {
                 return null;
+            }
 
             //if (TimeOnly.TryParse(value!.Trim(), out TimeOnly time))
+            //{
             //    return time;
+            //}
             //if (DateTime.TryParse(value!.Trim(), out DateTime datetime))
+            //{
             //    return TimeOnly.FromDateTime(datetime);
+            //}
             //return null;
 
             string t = value!.Trim();
@@ -502,7 +475,9 @@ namespace src.utility
             {
                 int fractionLength = t.Length - dotIndex - 1;
                 if (fractionLength > 7)
+                {
                     t = t.Substring(0, dotIndex + 8);
+                }
             }
 
             foreach (string format in TIME_FORMATS)
@@ -519,24 +494,15 @@ namespace src.utility
         }
 
         /// <summary>
-        /// 转 time，精度到秒，失败返回默认值
-        /// </summary>
-        public static TimeOnly ToTimeOrDefault(string? value, TimeOnly defaultValue)
-        {
-            TimeOnly? t = ToTimeOrNull(value);
-            if (t.HasValue)
-                return t.Value;
-            return new TimeOnly(defaultValue.Hour, defaultValue.Minute, defaultValue.Second);
-        }
-
-        /// <summary>
         /// 转 time，失败抛出指定消息异常
         /// </summary>
         public static TimeOnly ToTimeOrThrow(string? value, string? message = null)
         {
             TimeOnly? t = ToTimeOrNull(value);
             if (!t.HasValue)
+            {
                 throw new UtilityException(IsBlank(message) ? "无效的 time 值" : message!);
+            }
             return t.Value;
         }
 
@@ -545,9 +511,7 @@ namespace src.utility
         /// </summary>
         public static TimeOnly? ToTimeAllowBlankOrThrow(string? value, string? message = null)
         {
-            if (IsBlank(value))
-                return null;
-            return ToTimeOrThrow(value, message);
+            return IsBlank(value) ? null : ToTimeOrThrow(value, message);
         }
 
         // =============================================================================================================

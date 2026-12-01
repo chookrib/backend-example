@@ -83,8 +83,9 @@ public class Result {
      * 失败，指定返回码
      */
     public static Result error(int code) {
-        if (code == ResultCodeConstants.SUCCESS)
+        if (code == ResultCodeConstants.SUCCESS) {
             code = ResultCodeConstants.ERROR_DEFAULT;
+        }
         return new Result(code, "");
     }
 
@@ -92,8 +93,9 @@ public class Result {
      * 失败，指定返回码和信息
      */
     public static Result error(int code, String message) {
-        if (code == ResultCodeConstants.SUCCESS)
+        if (code == ResultCodeConstants.SUCCESS) {
             code = ResultCodeConstants.ERROR_DEFAULT;
+        }
         return new Result(code, message);
     }
 
@@ -101,8 +103,9 @@ public class Result {
      * 失败，指定返回码、信息和数据
      */
     public static Result error(int code, String message, Object data) {
-        if (code == ResultCodeConstants.SUCCESS)
+        if (code == ResultCodeConstants.SUCCESS) {
             code = ResultCodeConstants.ERROR_DEFAULT;
+        }
         return new Result(code, message, data);
     }
 

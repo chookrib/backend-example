@@ -15,9 +15,7 @@ def require_non_none(value: Any, message: str = "值不能为 None") -> Any:
 
 def default_if_none(value: Any, default_value: Any) -> Any:
     """当值为 None 时返回默认值，否则返回值，此方法不判断提供的默认值是否为 null"""
-    if value is None:
-        return default_value
-    return value
+    return default_value if value is None else value
 
 
 # =======================================================================================================================
@@ -64,14 +62,6 @@ def to_bool_or_none(value) -> bool | None:
     return None
 
 
-def to_bool_or_default(value, default: bool) -> bool:
-    """转 bool，失败返回默认值"""
-    b = to_bool_or_none(value)
-    if b is not None:
-        return b
-    return default
-
-
 def to_bool_or_throw(value, message: str | None = None) -> bool:
     """转 bool，失败抛出指定消息异常"""
     b = to_bool_or_none(value)
@@ -82,9 +72,7 @@ def to_bool_or_throw(value, message: str | None = None) -> bool:
 
 def to_bool_allow_blank_or_throw(value, message: str | None = None) -> bool | None:
     """转 bool，传入值为 None 或空字符串返回 None，否则抛出异常"""
-    if is_blank(value):
-        return None
-    return to_bool_or_throw(value, message)
+    return None if is_blank(value) else to_bool_or_throw(value, message)
 
 
 # ======================================================================================================================
@@ -119,17 +107,6 @@ def to_int_or_none(value) -> int | None:
         return None
 
 
-def to_int_or_default(value, default: int) -> int:
-    """转 int，失败返回默认值"""
-    i = to_int_or_none(value)
-    if i is not None:
-        return i
-    if INT_MIN_VALUE <= default <= INT_MAX_VALUE:
-        return default
-    else:
-        raise UtilityException("默认值超出 int 范围")
-
-
 def to_int_or_throw(value, message: str | None = None) -> int:
     """转 int，失败抛出指定消息异常"""
     i = to_int_or_none(value)
@@ -140,9 +117,7 @@ def to_int_or_throw(value, message: str | None = None) -> int:
 
 def to_int_allow_blank_or_throw(value, message: str | None = None) -> int | None:
     """转 int，传入值为 None 或空字符串返回 None，否则抛出异常"""
-    if is_blank(value):
-        return None
-    return to_int_or_throw(value, message)
+    return None if is_blank(value) else to_int_or_throw(value, message)
 
 
 # ======================================================================================================================
@@ -174,17 +149,6 @@ def to_long_or_none(value) -> int | None:
         return None
 
 
-def to_long_or_default(value, default: int) -> int:
-    """转 int，失败返回默认值"""
-    l = to_long_or_none(value)
-    if l is not None:
-        return l
-    if LONG_MIN_VALUE <= default <= LONG_MAX_VALUE:
-        return default
-    else:
-        raise UtilityException("默认值超出 long 范围")
-
-
 def to_long_or_throw(value, message: str | None = None) -> int:
     """转 long，失败抛出指定消息异常"""
     l = to_long_or_none(value)
@@ -195,9 +159,7 @@ def to_long_or_throw(value, message: str | None = None) -> int:
 
 def to_long_allow_blank_or_throw(value, message: str | None = None) -> int | None:
     """转 long，传入值为 None 或空字符串返回 None，否则抛出异常"""
-    if is_blank(value):
-        return None
-    return to_long_or_throw(value, message)
+    return None if is_blank(value) else to_long_or_throw(value, message)
 
 
 # ======================================================================================================================
@@ -234,14 +196,6 @@ def to_decimal_or_none(value) -> Decimal | None:
         return None
 
 
-def to_decimal_or_default(value, default: Decimal) -> Decimal:
-    """转 decimal，失败返回默认值"""
-    d = to_decimal_or_none(value)
-    if d is not None:
-        return d
-    return default
-
-
 def to_decimal_or_throw(value, message: str | None = None) -> Decimal:
     """转 decimal，失败抛出指定消息异常"""
     d = to_decimal_or_none(value)
@@ -252,9 +206,7 @@ def to_decimal_or_throw(value, message: str | None = None) -> Decimal:
 
 def to_decimal_allow_blank_or_throw(value, message: str | None = None) -> Decimal | None:
     """转 decimal，传入值为 None 或空字符串返回 None，否则抛出异常"""
-    if is_blank(value):
-        return None
-    return to_decimal_or_throw(value, message)
+    return None if is_blank(value) else to_decimal_or_throw(value, message)
 
 
 # ======================================================================================================================
@@ -315,14 +267,6 @@ def to_datetime_or_none(value) -> datetime | None:
     return None
 
 
-def to_datetime_or_default(value, default: datetime) -> datetime:
-    """转 datetime，精度到毫秒，失败返回默认值"""
-    dt = to_datetime_or_none(value)
-    if dt is not None:
-        return dt
-    return default.replace(microsecond=(default.microsecond // 1000) * 1000)
-
-
 def to_datetime_or_throw(value, message: str | None = None) -> datetime:
     """转 datetime，失败抛出指定消息异常"""
     dt = to_datetime_or_none(value)
@@ -333,9 +277,7 @@ def to_datetime_or_throw(value, message: str | None = None) -> datetime:
 
 def to_datetime_allow_blank_or_throw(value, message: str | None = None) -> datetime | None:
     """转 datetime，传入值为 None 或空字符串返回 None，否则抛出异常"""
-    if is_blank(value):
-        return None
-    return to_datetime_or_throw(value, message)
+    return None if is_blank(value) else to_datetime_or_throw(value, message)
 
 
 # ======================================================================================================================
@@ -378,14 +320,6 @@ def to_date_or_none(value) -> date | None:
         return None
 
 
-def to_date_or_default(value, default: date) -> date:
-    """转 date，失败返回默认值"""
-    d = to_date_or_none(value)
-    if d is not None:
-        return d
-    return default
-
-
 def to_date_or_throw(value, message: str | None = None) -> date:
     """转 date，失败抛出指定消息异常"""
     d = to_date_or_none(value)
@@ -396,9 +330,7 @@ def to_date_or_throw(value, message: str | None = None) -> date:
 
 def to_date_allow_blank_or_throw(value, message: str | None = None) -> date | None:
     """转 date，传入值为 None 或空字符串返回 None，否则抛出异常"""
-    if is_blank(value):
-        return None
-    return to_date_or_throw(value, message)
+    return None if is_blank(value) else to_date_or_throw(value, message)
 
 
 # ======================================================================================================================
@@ -462,14 +394,6 @@ def to_time_or_none(value) -> time | None:
     return None
 
 
-def to_time_or_default(value, default: time) -> time:
-    """转 time，精度到秒，失败返回默认值"""
-    t = to_time_or_none(value)
-    if t is not None:
-        return t
-    return default.replace(microsecond=0)
-
-
 def to_time_or_throw(value, message: str | None = None) -> time:
     """转 time，失败抛出指定消息异常"""
     t = to_time_or_none(value)
@@ -480,9 +404,7 @@ def to_time_or_throw(value, message: str | None = None) -> time:
 
 def to_time_allow_blank_or_throw(value, message: str | None = None) -> time | None:
     """转 time，传入值为 None 或空字符串返回 None，否则抛出异常"""
-    if is_blank(value):
-        return None
-    return to_time_or_throw(value, message)
+    return None if is_blank(value) else to_time_or_throw(value, message)
 
 
 # ======================================================================================================================

@@ -16,7 +16,9 @@ namespace src.adapter.driven
         {
             this.connectionString = configuration.GetConnectionString("SQLite") ?? string.Empty;
             if (ValueUtility.IsBlank(this.connectionString))
+            {
                 throw new PersistenceException("ConnectionString:SQLite 配置错误");
+            }
         }
 
         ///// <summary>

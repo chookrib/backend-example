@@ -58,20 +58,22 @@ public final class RequestValueResolver {
      * 验证并修正分页参数
      */
     public static Paging normalizePaging(int pageNum, int pageSize, int totalCount) {
-        if (pageSize < 1)
+        if (pageSize < 1) {
             pageSize = 1;
-        if (totalCount < 0)
+        }
+        if (totalCount < 0) {
             totalCount = 0;
-
+        }
         int maxPageNum = totalCount / pageSize;
-        if (totalCount % pageSize > 0)
+        if (totalCount % pageSize > 0) {
             maxPageNum++;
-
-        if (pageNum > maxPageNum)
+        }
+        if (pageNum > maxPageNum) {
             pageNum = maxPageNum;
-        if (pageNum < 1)
+        }
+        if (pageNum < 1) {
             pageNum = 1;
-
+        }
         return new Paging(pageNum, pageSize, totalCount);
     }
 
@@ -82,18 +84,19 @@ public final class RequestValueResolver {
      */
     public static LinkedHashMap<String, String> getSortOptions(JsonNode jsonNode) {
         LinkedHashMap<String, String> map = new LinkedHashMap<>();
-        if (jsonNode == null || jsonNode.isMissingNode() || !jsonNode.isArray())
+        if (jsonNode == null || jsonNode.isMissingNode() || !jsonNode.isArray()) {
             return map;
-
+        }
         for (JsonNode n : jsonNode) {
             String field = n.path("field").asText();
             String order = n.path("order").asText();
 
-            if (ValueUtility.isBlank(field))
+            if (ValueUtility.isBlank(field)) {
                 throw new ControllerException("排序字段不能为空");
-
-            if (!order.equalsIgnoreCase("asc") && !order.equalsIgnoreCase("desc"))
+            }
+            if (!order.equalsIgnoreCase("asc") && !order.equalsIgnoreCase("desc")) {
                 throw new ControllerException("排序方向只能为 asc 或 desc");
+            }
 
             map.put(field, order.toUpperCase());
         }

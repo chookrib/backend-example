@@ -56,18 +56,28 @@ namespace src.adapter.driving
         public static (int pageNum, int pageSize, int totalCount) NormalizePaging(int pageNum, int pageSize, int totalCount)
         {
             if (pageSize < 1)
+            {
                 pageSize = 1;
+            }
             if (totalCount < 0)
+            {
                 totalCount = 0;
+            }
 
             int maxPageNum = totalCount / pageSize;
             if (totalCount % pageSize > 0)
+            {
                 maxPageNum++;
+            }
 
             if (pageNum > maxPageNum)
+            {
                 pageNum = maxPageNum;
+            }
             if (pageNum < 1)
+            {
                 pageNum = 1;
+            }
 
             return (pageNum, pageSize, totalCount);
         }
@@ -90,11 +100,15 @@ namespace src.adapter.driving
                         string order = o["order"]?.GetValue<string>() ?? string.Empty;
 
                         if (ValueUtility.IsBlank(field))
+                        {
                             throw new ControllerException("排序字段不能为空");
+                        }
 
                         if (!string.Equals(order, "asc", StringComparison.OrdinalIgnoreCase) &&
                             !string.Equals(order, "desc", StringComparison.OrdinalIgnoreCase))
+                        {
                             throw new ControllerException("排序方向只能为 asc 或 desc");
+                        }
 
                         dict.Add(field, order);
                     }

@@ -88,7 +88,9 @@ namespace src.adapter.driving
         public static Result Error(int code)
         {
             if (code == ResultCodeConstants.SUCCESS)
+            {
                 code = ResultCodeConstants.ERROR_DEFAULT;
+            }
             return new Result(code, string.Empty);
         }
 
@@ -98,7 +100,9 @@ namespace src.adapter.driving
         public static Result Error(int code, string message)
         {
             if (code == ResultCodeConstants.SUCCESS)
+            {
                 code = ResultCodeConstants.ERROR_DEFAULT;
+            }
             return new Result(code, message);
         }
 
@@ -108,7 +112,9 @@ namespace src.adapter.driving
         public static Result Error(int code, string message, object data)
         {
             if (code == ResultCodeConstants.SUCCESS)
+            {
                 code = ResultCodeConstants.ERROR_DEFAULT;
+            }
             return new Result(code, message, data);
         }
 
@@ -148,10 +154,14 @@ namespace src.adapter.driving
             }
 
             if (success)
+            {
                 return data;
+            }
             else
+            {
                 throw new ControllerException(string.Format("解析 Result时发生错误: code={0} message={1}",
                     code, message));
+            }
         }
     }
 }

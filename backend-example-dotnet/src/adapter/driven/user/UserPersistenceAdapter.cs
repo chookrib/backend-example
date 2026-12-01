@@ -116,7 +116,9 @@ namespace src.adapter.driven.user
         public async Task DeleteById(string id)
         {
             if (ValueUtility.IsBlank(id))
+            {
                 return;
+            }
             using var conn = databaseAdapter.GetConnection();
             await conn.ExecuteAsync($"DELETE FROM {this.tableName} WHERE u_id = @id", new { id });
         }
@@ -124,13 +126,17 @@ namespace src.adapter.driven.user
         public async Task<User?> FindById(string id)
         {
             if (ValueUtility.IsBlank(id))
+            {
                 return null;
+            }
             using var conn = databaseAdapter.GetConnection();
             dynamic? row = await conn.QuerySingleOrDefaultAsync(
                 $"SELECT * FROM {tableName} WHERE u_id = @id", new { id }
                 );
             if (row == null)
+            {
                 return null;
+            }
             return ToEntity(row);
         }
 
@@ -138,7 +144,9 @@ namespace src.adapter.driven.user
         {
             User? entity = await FindById(id);
             if (entity == null)
+            {
                 throw new PersistenceException($"用户 {id} 不存在");
+            }
             return entity;
         }
 
@@ -146,7 +154,9 @@ namespace src.adapter.driven.user
         {
             IList<User> list = new List<User>();
             if (ids == null || ids.Count == 0)
+            {
                 return list;
+            }
 
             using var conn = databaseAdapter.GetConnection();
             IEnumerable<dynamic> rows = await conn.QueryAsync(
@@ -163,13 +173,17 @@ namespace src.adapter.driven.user
         public async Task<User?> FindByUsername(string username)
         {
             if (ValueUtility.IsBlank(username))
+            {
                 return null;
+            }
             using var conn = databaseAdapter.GetConnection();
             dynamic? row = await conn.QuerySingleOrDefaultAsync(
                 $"SELECT * FROM {tableName} WHERE LOWER(u_username) = LOWER(@username)", new { username }
                 );
             if (row == null)
+            {
                 return null;
+            }
             return ToEntity(row);
         }
 
@@ -179,7 +193,9 @@ namespace src.adapter.driven.user
         public async Task<bool> IsUsernameAvailable(string username)
         {
             if (ValueUtility.IsBlank(username))
+            {
                 throw new PersistenceException("无法检查 username 为空字符串时是否可用");
+            }
             using var conn = databaseAdapter.GetConnection();
             return await conn.ExecuteScalarAsync<int>(
                 $"SELECT COUNT(*) FROM {tableName} WHERE LOWER(u_username) = LOWER(@username)", new { username }
@@ -189,7 +205,9 @@ namespace src.adapter.driven.user
         public async Task<bool> IsNicknameAvailable(string nickname)
         {
             if (ValueUtility.IsBlank(nickname))
+            {
                 throw new PersistenceException("无法检查 nickname 为空字符串时是否可用");
+            }
             using var conn = databaseAdapter.GetConnection();
             return await conn.ExecuteScalarAsync<int>(
                 $"SELECT COUNT(*) FROM {tableName} WHERE LOWER(u_nickname) = LOWER(@nickname)", new { nickname }
@@ -199,7 +217,9 @@ namespace src.adapter.driven.user
         public async Task<bool> IsMobileAvailable(string mobile)
         {
             if (ValueUtility.IsBlank(mobile))
+            {
                 throw new PersistenceException("无法检查 mobile 为空字符串时是否可用");
+            }
             using var conn = databaseAdapter.GetConnection();
             return await conn.ExecuteScalarAsync<int>(
                 $"SELECT COUNT(*) FROM {tableName} WHERE LOWER(u_mobile) = LOWER(@mobile)", new { mobile }
@@ -235,7 +255,9 @@ namespace src.adapter.driven.user
             @params = new ExpandoObject();
 
             if (criteria == null)
+            {
                 return string.Empty;
+            }
 
             IList<string> sqls = new List<string>();
             if (!ValueUtility.IsBlank(criteria.Keyword))
@@ -245,7 +267,9 @@ namespace src.adapter.driven.user
             }
 
             if (sqls.Count > 0)
+            {
                 return " WHERE " + string.Join(" AND ", sqls);
+            }
 
             return string.Empty;
         }
@@ -271,7 +295,9 @@ namespace src.adapter.driven.user
             }
 
             if (sqls.Count == 0)
+            {
                 sqls.Add("u_created_at DESC");
+            }
 
             sqls.Add("u_id DESC");
             return " ORDER BY " + string.Join(", ", sqls);
@@ -280,13 +306,17 @@ namespace src.adapter.driven.user
         public async Task<UserDto?> QueryById(string id)
         {
             if (ValueUtility.IsBlank(id))
+            {
                 return null;
+            }
             using var conn = databaseAdapter.GetConnection();
             dynamic? row = await conn.QuerySingleOrDefaultAsync(
                 $"SELECT * FROM {tableName} WHERE u_id = @id", new { id }
                 );
             if (row == null)
+            {
                 return null;
+            }
             return ToDto(row);
         }
 
@@ -294,7 +324,9 @@ namespace src.adapter.driven.user
         {
             UserDto? dto = await QueryById(id);
             if (dto == null)
+            {
                 throw new PersistenceException($"用户 {id} 不存在");
+            }
             return dto;
         }
 

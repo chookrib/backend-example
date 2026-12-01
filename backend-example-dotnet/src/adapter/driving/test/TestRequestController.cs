@@ -37,9 +37,13 @@ namespace src.adapter.driving.test
             //[FromBody] JsonElement body 只处理 application/json、text/json 以及类似的 JSON 类型
             //string name = body.Value.GetProperty("name").GetString() ?? "";
             if (body == null)
+            {
                 return Result.Ok();
+            }
             else
+            {
                 return Result.OkData(body);
+            }
         }
 
         [HttpPost("/api/test/request/from-body-dynamic")]

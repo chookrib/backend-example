@@ -28,7 +28,7 @@ namespace src.adapter.driving.test
         [HttpGet("/api/test/lock/set-count")]
         public Result TestLockSetCount()
         {
-            int value = ValueUtility.ToIntOrDefault(Request.Query["value"], 1);
+            int value = ValueUtility.ToIntOrNull(Request.Query["value"]) ?? 1;
             testLockService.SetCount(value);
             return Result.OkData(new { count = value });
         }

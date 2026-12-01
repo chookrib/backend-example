@@ -1,4 +1,4 @@
-﻿using System.Text.Json.Nodes;
+using System.Text.Json.Nodes;
 
 namespace src.utility
 {
@@ -20,14 +20,17 @@ namespace src.utility
         public JsonNode? GetNode(string name)
         {
             if (ValueUtility.IsBlank(name))
+            {
                 return null;
-
+            }
             if (rootNode is not JsonObject obj)
+            {
                 return null;
-
+            }
             if (!obj.ContainsKey(name))
+            {
                 return null;
-
+            }
             return rootNode[name];
 
         }
@@ -53,20 +56,26 @@ namespace src.utility
         public JsonNode? GetNode(IList<string> names)
         {
             if (names == null || names.Count == 0)
+            {
                 return null;
+            }
 
             JsonNode node = rootNode;
             foreach (string name in names)
             {
                 if (node is not JsonObject obj)
+                {
                     return null;
-
+                }
                 if (!obj.ContainsKey(name))
+                {
                     return null;
-
+                }
                 JsonNode? n = node[name];
                 if (n == null)
+                {
                     return null;
+                }
                 node = n;
             }
             return node;
@@ -95,7 +104,9 @@ namespace src.utility
         {
             JsonNode? node = GetNode(name);
             if (node == null)
+            {
                 return null;
+            }
             if (node is JsonValue value)
             {
                 //if (value.TryGetValue<string>(out string? result) && result != null)
@@ -134,7 +145,9 @@ namespace src.utility
         {
             JsonNode? node = GetNode(names);
             if (node == null)
+            {
                 return null;
+            }
             if (node is JsonValue value)
             {
                 //if (value.TryGetValue<string>(out string? result) && result != null)
@@ -180,9 +193,13 @@ namespace src.utility
                 foreach (JsonNode? n in a)
                 {
                     //if (n != null && n is JsonValue v && v.TryGetValue<string>(out string? s))
+                    //{
                     //    ss.Add(s?.Trim() ?? string.Empty);
+                    //}
                     if (n != null)
+                    {
                         ss.Add(n.ToString());
+                    }
                 }
             }
             return ss;
@@ -200,9 +217,13 @@ namespace src.utility
                 foreach (JsonNode? n in a)
                 {
                     //if (n != null && n is JsonValue v && v.TryGetValue<string>(out string? s))
+                    //{
                     //    ss.Add(s?.Trim() ?? string.Empty);
+                    //}
                     if (n != null)
+                    {
                         ss.Add(n.ToString());
+                    }
                 }
             }
             return ss;

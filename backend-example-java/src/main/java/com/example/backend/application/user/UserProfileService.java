@@ -1,7 +1,6 @@
 package com.example.backend.application.user;
 
 import com.example.backend.application.ApplicationException;
-import com.example.backend.utility.IdentifierUtility;
 import com.example.backend.application.sys.lock.LockHandle;
 import com.example.backend.application.sys.lock.LockKeyConstants;
 import com.example.backend.application.sys.lock.LockService;
@@ -9,6 +8,7 @@ import com.example.backend.domain.ext.SmsGateway;
 import com.example.backend.domain.user.User;
 import com.example.backend.domain.user.UserRepository;
 import com.example.backend.domain.user.UserUniquenessValidator;
+import com.example.backend.utility.IdentifierUtility;
 import com.example.backend.utility.ValueUtility;
 import org.springframework.stereotype.Component;
 
@@ -78,10 +78,11 @@ public class UserProfileService {
      */
     public void sendMobileCode(String userId) {
         User user = userRepository.findByIdOrThrow(userId);
-        if (ValueUtility.isBlank(user.getMobile()))
+        if (ValueUtility.isBlank(user.getMobile())) {
             throw new ApplicationException("用户未绑定手机，无法发送验证码");
+        }
 
-        String code =  String.format("%06d", SECURE_RANDOM.nextInt(1_000_000));
+        String code = "%06d".formatted(SECURE_RANDOM.nextInt(1_000_000));
         mobileCodeMap.put(user.getId() + "_" + user.getMobile(), code);
         smsGateway.sendCode(user.getMobile(), code);
     }
@@ -90,13 +91,15 @@ public class UserProfileService {
      * 绑定手机
      */
     public void bindMobile(String userId, String mobile, String code) {
-        if (ValueUtility.isBlank(code))
+        if (ValueUtility.isBlank(code)) {
             throw new ApplicationException("验证码不能为空");
+        }
 
         User user = userRepository.findByIdOrThrow(userId);
         String key = user.getId() + "_" + mobile;
-        if (!mobileCodeMap.getOrDefault(key, "").equals(code))
+        if (!mobileCodeMap.getOrDefault(key, "").equals(code)) {
             throw new ApplicationException("验证码错误");
+        }
 
         user.changeMobile(mobile, userUniquenessValidator);
         userRepository.update(user);

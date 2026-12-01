@@ -155,8 +155,9 @@ public class UserPersistenceAdapter implements UserRepository, UserUniquenessVal
 
     @Override
     public void deleteById(String id) {
-        if (ValueUtility.isBlank(id))
+        if (ValueUtility.isBlank(id)) {
             return;
+        }
         databaseAdapter.getJdbcTemplate().update(
                 "DELETE FROM %s WHERE u_id = ?".formatted(tableName), id
         );
@@ -164,8 +165,9 @@ public class UserPersistenceAdapter implements UserRepository, UserUniquenessVal
 
     @Override
     public Optional<User> findById(String id) {
-        if (ValueUtility.isBlank(id))
+        if (ValueUtility.isBlank(id)) {
             return Optional.empty();
+        }
         // SqlRowSet sqlRowSet = databaseAdapter.getJdbcTemplate().queryForRowSet(
         //         "SELECT * FROM %s WHERE u_id = ?".formatted(tableName), id
         // );
@@ -185,14 +187,14 @@ public class UserPersistenceAdapter implements UserRepository, UserUniquenessVal
 
     @Override
     public User findByIdOrThrow(String id) {
-        return findById(id).orElseThrow(() -> new PersistenceException(String.format("用户 %s 不存在", id)));
+        return findById(id).orElseThrow(() -> new PersistenceException("用户 %s 不存在".formatted(id)));
     }
 
     @Override
     public List<User> findByIds(List<String> ids) {
-        List<User> list = new ArrayList<>();
-        if (ids == null || ids.isEmpty())
-            return list;
+        if (ids == null || ids.isEmpty()) {
+            return new ArrayList<>();
+        }
 
         Map<String, Object> params = new HashMap<>();
         params.put("ids", ids);
@@ -203,7 +205,7 @@ public class UserPersistenceAdapter implements UserRepository, UserUniquenessVal
         //     User entity = toEntity(sqlRowSet);
         //     list.add(entity);
         // }
-        list = databaseAdapter.getNamedParameterJdbcTemplate().query(
+        List<User> list = databaseAdapter.getNamedParameterJdbcTemplate().query(
                 "SELECT * FROM %s WHERE u_id IN (:ids)".formatted(tableName), params,
                 (rs, rowNum) -> {
                     return toEntity(rs);
@@ -214,8 +216,9 @@ public class UserPersistenceAdapter implements UserRepository, UserUniquenessVal
 
     @Override
     public User findByUsername(String username) {
-        if (ValueUtility.isBlank(username))
+        if (ValueUtility.isBlank(username)) {
             return null;
+        }
         // SqlRowSet sqlRowSet = databaseAdapter.getJdbcTemplate().queryForRowSet(
         //         "SELECT * FROM %s WHERE LOWER(u_username) = LOWER(?)".formatted(tableName), username
         // );
@@ -313,17 +316,17 @@ public class UserPersistenceAdapter implements UserRepository, UserUniquenessVal
      * 构造查询 SQL
      */
     private String buildQueryCriteriaSql(UserQueryCriteria criteria, Map<String, Object> params) {
-        if (criteria == null)
+        if (criteria == null) {
             return "";
-
+        }
         List<String> sqls = new ArrayList<>();
         if (!ValueUtility.isBlank(criteria.getKeyword())) {
             sqls.add("(u_username LIKE :keyword ESCAPE '\\' OR u_nickname LIKE :keyword ESCAPE '\\')");
             params.put("keyword", databaseAdapter.escapeLikePattern(criteria.getKeyword()));
         }
-
-        if (!sqls.isEmpty())
+        if (!sqls.isEmpty()) {
             return " WHERE " + String.join(" AND ", sqls);
+        }
         return "";
     }
 
@@ -341,13 +344,14 @@ public class UserPersistenceAdapter implements UserRepository, UserUniquenessVal
         if (sortOptions != null) {
             sortOptions.forEach((key, value) -> {
                 if (SORT_FIELD_MAP.containsKey(key)) {
-                    sqls.add(String.format("%s %s", SORT_FIELD_MAP.get(key), value));
+                    sqls.add("%s %s".formatted(SORT_FIELD_MAP.get(key), value));
                 }
             });
         }
 
-        if (sqls.isEmpty())
+        if (sqls.isEmpty()) {
             sqls.add("u_created_at DESC");
+        }
 
         sqls.add("u_id DESC");
         return " ORDER BY " + String.join(", ", sqls);
@@ -355,8 +359,9 @@ public class UserPersistenceAdapter implements UserRepository, UserUniquenessVal
 
     @Override
     public Optional<UserDto> queryById(String id) {
-        if (ValueUtility.isBlank(id))
+        if (ValueUtility.isBlank(id)) {
             return Optional.empty();
+        }
         // SqlRowSet sqlRowSet = databaseAdapter.getJdbcTemplate().queryForRowSet(
         //         "SELECT * FROM %s WHERE u_id = ?".formatted(tableName), id
         // );
@@ -376,7 +381,7 @@ public class UserPersistenceAdapter implements UserRepository, UserUniquenessVal
 
     @Override
     public UserDto queryByIdOrThrow(String id) {
-        return queryById(id).orElseThrow(() -> new PersistenceException(String.format("用户 %s 不存在", id)));
+        return queryById(id).orElseThrow(() -> new PersistenceException("用户 %s 不存在".formatted(id)));
     }
 
     @Override

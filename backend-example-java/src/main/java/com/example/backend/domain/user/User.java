@@ -69,11 +69,12 @@ public class User {
         nickname = ValueUtility.requireNotBlank(nickname, "昵称不能为空");
 
         if (userUniquenessValidator != null) {
-            if (!userUniquenessValidator.isUsernameAvailable(username))
+            if (!userUniquenessValidator.isUsernameAvailable(username)) {
                 throw new DomainException("用户名已存在");
-
-            if (!userUniquenessValidator.isNicknameAvailable(nickname))
+            }
+            if (!userUniquenessValidator.isNicknameAvailable(nickname)) {
                 throw new DomainException("昵称已存在");
+            }
         }
 
         User user = new User();
@@ -92,8 +93,9 @@ public class User {
      * 检查密码是否匹配
      */
     public boolean isPasswordMatch(String password) {
-        if (ValueUtility.isBlank(password))
+        if (ValueUtility.isBlank(password)) {
             return false;   // 空密码永远返回否
+        }
         return this.password.equals(CryptoUtility.md5Encode(password));
     }
 
@@ -127,8 +129,9 @@ public class User {
         nickname = ValueUtility.requireNotBlank(nickname, "昵称不能为空");
 
         if (!nickname.equalsIgnoreCase(this.nickname) && userUniquenessValidator != null) {
-            if (!userUniquenessValidator.isNicknameAvailable(nickname))
+            if (!userUniquenessValidator.isNicknameAvailable(nickname)) {
                 throw new DomainException("昵称已存在");
+            }
         }
 
         this.nickname = nickname;
@@ -142,8 +145,9 @@ public class User {
         mobile = ValueUtility.requireNotBlank(mobile, "手机不能为空");
 
         if (!mobile.equalsIgnoreCase(this.mobile) && userUniquenessValidator != null) {
-            if (!userUniquenessValidator.isMobileAvailable(mobile))
+            if (!userUniquenessValidator.isMobileAvailable(mobile)) {
                 throw new DomainException("手机已存在");
+            }
         }
 
         this.mobile = mobile;
@@ -163,14 +167,15 @@ public class User {
         mobile = ValueUtility.emptyIfNull(mobile);
 
         if (userUniquenessValidator != null) {
-            if (!userUniquenessValidator.isUsernameAvailable(username))
+            if (!userUniquenessValidator.isUsernameAvailable(username)) {
                 throw new DomainException("用户名已存在");
-
-            if (!userUniquenessValidator.isNicknameAvailable(nickname))
+            }
+            if (!userUniquenessValidator.isNicknameAvailable(nickname)) {
                 throw new DomainException("昵称已存在");
-
-            if (!ValueUtility.isBlank(mobile) && !userUniquenessValidator.isMobileAvailable(mobile))
+            }
+            if (!ValueUtility.isBlank(mobile) && !userUniquenessValidator.isMobileAvailable(mobile)) {
                 throw new DomainException("手机已存在");
+            }
         }
 
         User user = new User();
@@ -197,15 +202,16 @@ public class User {
         mobile = ValueUtility.emptyIfNull(mobile);
 
         if (userUniquenessValidator != null) {
-            if (!username.equalsIgnoreCase(this.username) && !userUniquenessValidator.isUsernameAvailable(username))
+            if (!username.equalsIgnoreCase(this.username) && !userUniquenessValidator.isUsernameAvailable(username)) {
                 throw new DomainException("用户名已存在");
-
-            if (!nickname.equalsIgnoreCase(this.nickname) && !userUniquenessValidator.isNicknameAvailable(nickname))
+            }
+            if (!nickname.equalsIgnoreCase(this.nickname) && !userUniquenessValidator.isNicknameAvailable(nickname)) {
                 throw new DomainException("昵称已存在");
-
+            }
             if (!ValueUtility.isBlank(mobile) && !mobile.equalsIgnoreCase(this.mobile) &&
-                    !userUniquenessValidator.isMobileAvailable(mobile))
+                    !userUniquenessValidator.isMobileAvailable(mobile)) {
                 throw new DomainException("手机已存在");
+            }
         }
 
         this.username = username;
