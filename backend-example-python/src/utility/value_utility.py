@@ -260,10 +260,14 @@ def to_decimal_allow_blank_or_throw(value, message: str | None = None) -> Decima
 # ======================================================================================================================
 # datetime 精度统一为毫秒
 
-def get_current_datetime() -> datetime:
+def get_current_datetime_ms() -> datetime:
     """获取当前时间，精度到毫秒"""
-    now = datetime.now()
-    return now.replace(microsecond=(now.microsecond // 1000) * 1000)
+    return datetime.now().replace(microsecond=(now.microsecond // 1000) * 1000)
+
+
+def get_current_datetime_sec() -> datetime:
+    """获取当前时间，精度到秒"""
+    return datetime.now().replace(microsecond=0)
 
 
 def format_datetime(value: datetime) -> str:

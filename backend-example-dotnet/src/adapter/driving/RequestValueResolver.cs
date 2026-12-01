@@ -37,7 +37,7 @@ namespace src.adapter.driving
         /// </summary>
         public static int NormalizePageNum(string? pageNum)
         {
-            int pn = ValueUtility.ToIntOrDefault(pageNum, DEFAULT_PAGE_NUM);
+            int pn = ValueUtility.ToIntAllowBlankOrThrow(pageNum, "页码无效") ?? DEFAULT_PAGE_NUM;
             return pn >= 1 ? pn : DEFAULT_PAGE_NUM;
         }
 
@@ -46,7 +46,7 @@ namespace src.adapter.driving
         /// </summary>
         public static int NormalizePageSize(string? pageSize)
         {
-            int ps = ValueUtility.ToIntOrDefault(pageSize, DEFAULT_PAGE_SIZE);
+            int ps = ValueUtility.ToIntAllowBlankOrThrow(pageSize, "页码无效") ?? DEFAULT_PAGE_SIZE;
             return ps >= 1 && ps <= 100 ? ps : DEFAULT_PAGE_SIZE;
         }
 

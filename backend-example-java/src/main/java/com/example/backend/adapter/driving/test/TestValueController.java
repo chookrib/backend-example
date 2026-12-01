@@ -35,7 +35,7 @@ public class TestValueController {
         map.put("Optional.Integer", Optional.of(1));
         map.put("Optional.Long", Optional.of(1d));
         map.put("Optional.BigDecimal", Optional.of(BigDecimal.valueOf(1)));
-        map.put("Optional.LocalDateTime", Optional.of(ValueUtility.getCurrentDateTime()));
+        map.put("Optional.LocalDateTime", Optional.of(ValueUtility.getCurrentDateTimeMs()));
         return Result.okData(map);
     }
 

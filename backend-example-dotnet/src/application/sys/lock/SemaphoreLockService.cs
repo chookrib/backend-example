@@ -43,7 +43,7 @@ namespace src.application.sys.@lock
             if (!acquired)
             {
                 throw new LockException(
-                        $"线程 {Environment.CurrentManagedThreadId} 获取 Semaphore 同步锁 {key} 失败"
+                        $"线程 {Environment.CurrentManagedThreadId} 获取 Semaphore 异步锁 {key} 失败"
                         );
             }
             if (logEnabled)
@@ -109,7 +109,7 @@ namespace src.application.sys.@lock
                     isDisposed = true;
                     if (logEnabled)
                     {
-                        logger.Info($"线程 {Environment.CurrentManagedThreadId} 释放 Semaphore 同步锁 {key} 成功");
+                        logger.Info($"线程 {Environment.CurrentManagedThreadId} 释放 Semaphore 异步锁 {key} 成功");
                     }
                 }
                 return default;

@@ -267,13 +267,22 @@ namespace src.utility
         // =============================================================================================================
         // datetime 精度统一为毫秒
 
-        /**
-         * 获取当前时间，精度到毫秒
-         */
-        public static DateTime GetCurrentDateTime()
+        /// <summary>
+        /// 获取当前时间，精度到毫秒
+        /// </summary>
+        public static DateTime GetCurrentDateTimeMs()
         {
             DateTime now = DateTime.Now;
             return new DateTime(now.Year, now.Month, now.Day, now.Hour, now.Minute, now.Second, now.Millisecond);
+        }
+
+        /// <summary>
+        /// 获取当前时间，精度到秒
+        /// </summary>
+        public static DateTime GetCurrentDateTimeSec()
+        {
+            DateTime now = DateTime.Now;
+            return new DateTime(now.Year, now.Month, now.Day, now.Hour, now.Minute, now.Second);
         }
 
         /// <summary>

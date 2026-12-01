@@ -74,7 +74,7 @@ namespace src.domain.user
                 Nickname = nickname,
                 Mobile = "",
                 IsAdmin = false,
-                CreatedAt = ValueUtility.GetCurrentDateTime(),
+                CreatedAt = ValueUtility.GetCurrentDateTimeMs(),
                 UpdatedAt = null
             };
         }
@@ -95,7 +95,7 @@ namespace src.domain.user
         public void SetAdmin(bool isAdmin)
         {
             this.IsAdmin = isAdmin;
-            this.UpdatedAt = ValueUtility.GetCurrentDateTime();
+            this.UpdatedAt = ValueUtility.GetCurrentDateTimeMs();
         }
 
         /// <summary>
@@ -110,7 +110,7 @@ namespace src.domain.user
                 throw new DomainException("密码错误");
 
             this.Password = CryptoUtility.Md5Encode(newPassword);
-            this.UpdatedAt = ValueUtility.GetCurrentDateTime();
+            this.UpdatedAt = ValueUtility.GetCurrentDateTimeMs();
         }
 
         /// <summary>
@@ -127,7 +127,7 @@ namespace src.domain.user
             }
 
             this.Nickname = nickname;
-            this.UpdatedAt = ValueUtility.GetCurrentDateTime();
+            this.UpdatedAt = ValueUtility.GetCurrentDateTimeMs();
         }
 
         /// <summary>
@@ -144,7 +144,7 @@ namespace src.domain.user
             }
 
             this.Mobile = mobile;
-            this.UpdatedAt = ValueUtility.GetCurrentDateTime();
+            this.UpdatedAt = ValueUtility.GetCurrentDateTimeMs();
         }
 
         /// <summary>
@@ -177,7 +177,7 @@ namespace src.domain.user
                 Nickname = nickname,
                 Mobile = mobile,
                 IsAdmin = isAdmin,
-                CreatedAt = ValueUtility.GetCurrentDateTime(),
+                CreatedAt = ValueUtility.GetCurrentDateTimeMs(),
                 UpdatedAt = null
             };
         }
@@ -211,7 +211,7 @@ namespace src.domain.user
             this.Nickname = nickname;
             this.Mobile = mobile;
             this.IsAdmin = isAdmin;
-            this.UpdatedAt = ValueUtility.GetCurrentDateTime();
+            this.UpdatedAt = ValueUtility.GetCurrentDateTimeMs();
         }
     }
 }

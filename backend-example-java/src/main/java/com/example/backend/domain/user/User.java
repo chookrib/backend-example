@@ -83,7 +83,7 @@ public class User {
         user.nickname = nickname;
         user.mobile = "";
         user.isAdmin = false;
-        user.createdAt = ValueUtility.getCurrentDateTime();
+        user.createdAt = ValueUtility.getCurrentDateTimeMs();
         user.updatedAt = null;
         return user;
     }
@@ -102,7 +102,7 @@ public class User {
      */
     public void setAdmin(boolean isAdmin) {
         this.isAdmin = isAdmin;
-        this.updatedAt = ValueUtility.getCurrentDateTime();
+        this.updatedAt = ValueUtility.getCurrentDateTimeMs();
     }
 
     /**
@@ -117,7 +117,7 @@ public class User {
         }
 
         this.password = CryptoUtility.md5Encode(newPassword);
-        this.updatedAt = ValueUtility.getCurrentDateTime();
+        this.updatedAt = ValueUtility.getCurrentDateTimeMs();
     }
 
     /**
@@ -132,7 +132,7 @@ public class User {
         }
 
         this.nickname = nickname;
-        this.updatedAt = ValueUtility.getCurrentDateTime();
+        this.updatedAt = ValueUtility.getCurrentDateTimeMs();
     }
 
     /**
@@ -147,7 +147,7 @@ public class User {
         }
 
         this.mobile = mobile;
-        this.updatedAt = ValueUtility.getCurrentDateTime();
+        this.updatedAt = ValueUtility.getCurrentDateTimeMs();
     }
 
     /**
@@ -180,7 +180,7 @@ public class User {
         user.nickname = nickname;
         user.mobile = mobile;
         user.isAdmin = isAdmin;
-        user.createdAt = ValueUtility.getCurrentDateTime();
+        user.createdAt = ValueUtility.getCurrentDateTimeMs();
         user.updatedAt = null;
         return user;
     }
@@ -212,6 +212,6 @@ public class User {
         this.nickname = nickname;
         this.mobile = mobile;
         this.isAdmin = isAdmin;
-        this.updatedAt = ValueUtility.getCurrentDateTime();
+        this.updatedAt = ValueUtility.getCurrentDateTimeMs();
     }
 }

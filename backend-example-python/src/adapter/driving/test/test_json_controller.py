@@ -4,7 +4,7 @@ from fastapi import APIRouter, Request
 
 from src.adapter.driving.result import Result
 from src.utility.json_extractor import JsonExtractor
-from utility import json_utility
+from src.utility import json_utility
 
 logger = logging.getLogger(__name__)
 router = APIRouter()

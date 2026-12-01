@@ -347,8 +347,15 @@ public final class ValueUtility {
     /**
      * 获取当前时间，精度到毫秒
      */
-    public static LocalDateTime getCurrentDateTime() {
+    public static LocalDateTime getCurrentDateTimeMs() {
         return LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS);
+    }
+
+    /**
+     * 获取当前时间，精度到秒
+     */
+    public static LocalDateTime getCurrentDateTimeSec() {
+        return LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS);
     }
 
     /**
