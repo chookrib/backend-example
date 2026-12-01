@@ -5,7 +5,7 @@ namespace src.utility
     /// <summary>
     /// Id Utility
     /// </summary>
-    public sealed class IdentifierUtility
+    public class IdentifierUtility
     {
         /// <summary>
         /// 生成 UUID v4

@@ -16,7 +16,7 @@ public class RedissonLockService implements LockService {
 
     private static final Logger logger = LoggerFactory.getLogger(RedissonLockService.class);
 
-    private final String appName;
+    private final String appNameEscape;
     private final boolean logEnabled;
     private final RedissonClient redissonClient;
 
@@ -25,7 +25,7 @@ public class RedissonLockService implements LockService {
             String appName, boolean logEnabled, String address, String password, int database
     ) {
         // this.redissonClient = redissonClient;
-        this.appName = appName;
+        this.appNameEscape = appName.replace(":", "_");
         this.logEnabled = logEnabled;
         try {
             Config config = new Config();
@@ -41,7 +41,7 @@ public class RedissonLockService implements LockService {
 
     @Override
     public LockHandle lock(String key) {
-        String lockKey = appName + ":lock:" + key;
+        String lockKey = appNameEscape + ":lock:" + key;
         RLock lock = redissonClient.getLock(lockKey);
         try {
             if (lock.tryLock(10, TimeUnit.SECONDS)) {

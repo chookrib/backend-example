@@ -17,7 +17,7 @@ import java.util.Map;
 /**
  * 加解密 Utility
  */
-public final class CryptoUtility {
+public class CryptoUtility {
 
     /**
      * JWT 编码

@@ -2,21 +2,15 @@ package com.example.backend.utility;
 
 import com.fasterxml.uuid.Generators;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.regex.Pattern;
-import java.util.stream.Collectors;
-
 /**
  * Identifier Utility
  */
-public final class IdentifierUtility {
+public class IdentifierUtility {
 
     /**
      * 生成 UUID v4
      */
-    public static String generateUUIDv4(){
+    public static String generateUUIDv4() {
         return java.util.UUID.randomUUID().toString();
     }
 

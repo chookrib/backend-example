@@ -18,7 +18,7 @@ import java.util.Map;
 /**
  * 值 Utility
  */
-public final class ValueUtility {
+public class ValueUtility {
 
     /**
      * 当值为 null 时抛出异常，否则返回值

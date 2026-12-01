@@ -5,7 +5,7 @@ namespace src.utility
     /// <summary>
     /// 值 Utility
     /// </summary>
-    public sealed class ValueUtility
+    public class ValueUtility
     {
         /// <summary>
         /// 当值为 null 时抛出指定消息异常，否则返回值

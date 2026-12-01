@@ -10,14 +10,14 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 /**
  * JSON Utility
  */
-public final class JsonUtility {
+public class JsonUtility {
 
     private static final ObjectMapper OBJECT_MAPPER = initObjectMapper();
 
     /**
      * 初始化静态 ObjectMapper
      */
-    private static ObjectMapper initObjectMapper() {
+    public static ObjectMapper initObjectMapper() {
         return JsonMapper.builder()
                 // .enable(JsonReadFeature.ALLOW_UNESCAPED_CONTROL_CHARS)   // 允许未转义的控制字符
                 .build();

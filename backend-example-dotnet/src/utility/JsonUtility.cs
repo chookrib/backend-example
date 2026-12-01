@@ -7,7 +7,7 @@ namespace src.utility
     /// <summary>
     /// Json Utility
     /// </summary>
-    public sealed class JsonUtility
+    public class JsonUtility
     {
         /// <summary>
         /// 序列化为 JSON 字符串
