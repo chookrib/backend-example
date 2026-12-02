@@ -25,7 +25,7 @@ namespace src.application.sys.@lock
             IConnectionMultiplexer redis = ConnectionMultiplexer.Connect(redisUrl);
             this.redisDatabase = redis.GetDatabase();     // 根据 redisUrl 中指定的数据库取数据库
 
-            this.appNameEscape = applicationConfig.GetAppName().Replace(":", "_");
+            this.appNameEscape = applicationConfig.GetAppName().Replace(":", "-");
             this.logEnabled = applicationConfig.IsAppEnvDev();
         }
 

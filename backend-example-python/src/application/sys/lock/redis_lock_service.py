@@ -37,7 +37,7 @@ class RedisLockService(LockService):
         self.redis = redis.from_url(application_config.APP_LOCK_REDIS_URL)
         # 注册 Lua 脚本以提高效率
         self.release_script = self.redis.register_script(RELEASE_LOCK_SCRIPT)
-        self.app_name_escape = application_config.APP_NAME.replace(":", "_")
+        self.app_name_escape = application_config.APP_NAME.replace(":", "-")
         self.log_enabled = application_config.is_app_env_dev()
 
     @asynccontextmanager

@@ -25,7 +25,7 @@ public class RedissonLockService implements LockService {
             String appName, boolean logEnabled, String address, String password, int database
     ) {
         // this.redissonClient = redissonClient;
-        this.appNameEscape = appName.replace(":", "_");
+        this.appNameEscape = appName.replace(":", "-");
         this.logEnabled = logEnabled;
         try {
             Config config = new Config();
