@@ -1,11 +1,11 @@
 package com.example.backend.adapter.driving;
 
-import com.example.backend.utility.AppException;
+import com.example.backend.adapter.AdapterException;
 
 /**
  * Controller Exception
  */
-public class ControllerException extends AppException {
+public class ControllerException extends AdapterException {
 
     public ControllerException() { super(); }
 

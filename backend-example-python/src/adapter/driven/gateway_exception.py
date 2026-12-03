@@ -1,7 +1,7 @@
-from src.utility.app_exception import AppException
+from src.adapter.adapter_exception import AdapterException
 
 
-class GatewayException(AppException):
+class GatewayException(AdapterException):
     """Gateway Exception"""
 
     pass

@@ -1,11 +1,9 @@
-﻿using src.utility;
-
-namespace src.domain
+﻿namespace src.domain
 {
     /// <summary>
     /// Domain Exception
     /// </summary>
-    public class DomainException : AppException
+    public class DomainException : Exception
     {
         public DomainException() { }
 

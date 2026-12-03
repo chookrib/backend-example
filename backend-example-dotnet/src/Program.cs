@@ -2,6 +2,7 @@ using log4net;
 using log4net.Config;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc.Filters;
+using src.adapter;
 using src.adapter.driven;
 using src.adapter.driven.ext;
 using src.adapter.driven.user;
@@ -154,7 +155,8 @@ namespace src
                             Result.Error(ResultCodeConstants.ERROR_DEFAULT, "系统繁忙，请稍后再试")
                         );
                     }
-                    else if (error is AppException)
+                    else if (error is AdapterException || error is src.application.ApplicationException ||
+                        error is DomainException || error is UtilityException)
                     {
                         // 自定义异常返回异常信息
                         await context.Response.WriteAsJsonAsync(

@@ -3,7 +3,7 @@ package com.example.backend.utility;
 /**
  * Utility Exception
  */
-public class UtilityException extends AppException {
+public class UtilityException extends RuntimeException {
 
     public UtilityException() { super(); }
 

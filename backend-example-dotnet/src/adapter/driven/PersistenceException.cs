@@ -1,11 +1,9 @@
-﻿using src.utility;
-
-namespace src.adapter.driven
+﻿namespace src.adapter.driven
 {
     /// <summary>
     /// Persistence Exception
     /// </summary>
-    public class PersistenceException : AppException
+    public class PersistenceException : AdapterException
     {
         public PersistenceException() { }
 

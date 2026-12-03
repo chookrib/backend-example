@@ -1,11 +1,11 @@
 package com.example.backend.adapter.driven;
 
-import com.example.backend.utility.AppException;
+import com.example.backend.adapter.AdapterException;
 
 /**
  * Persistence Exception
  */
-public class PersistenceException extends AppException {
+public class PersistenceException extends AdapterException {
 
     public PersistenceException() {
         super();

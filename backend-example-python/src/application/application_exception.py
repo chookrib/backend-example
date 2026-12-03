@@ -1,7 +1,4 @@
-from src.utility.app_exception import AppException
-
-
-class ApplicationException(AppException):
+class ApplicationException(Exception):
     """Application Exception"""
 
     pass

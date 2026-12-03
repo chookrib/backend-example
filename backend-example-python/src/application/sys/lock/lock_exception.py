@@ -1,7 +1,7 @@
-from src.utility.app_exception import AppException
+from src.application.application_exception import ApplicationException
 
 
-class LockException(AppException):
+class LockException(ApplicationException):
     """Lock Exception"""
 
     pass

@@ -3,7 +3,7 @@
     /// <summary>
     /// Utility Exception
     /// </summary>
-    public class UtilityException : AppException
+    public class UtilityException : Exception
     {
         public UtilityException() { }
 

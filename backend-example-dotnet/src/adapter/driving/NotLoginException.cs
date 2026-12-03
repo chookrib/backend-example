@@ -1,11 +1,9 @@
-﻿using src.utility;
-
-namespace src.adapter.driving
+﻿namespace src.adapter.driving
 {
     /// <summary>
     /// 未登录 Exception
     /// </summary>
-    public class NotLoginException : AppException
+    public class NotLoginException : ControllerException
     {
         public NotLoginException() { }
 

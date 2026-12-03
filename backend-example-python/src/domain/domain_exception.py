@@ -1,7 +1,4 @@
-from src.utility.app_exception import AppException
-
-
-class DomainException(AppException):
+class DomainException(Exception):
     """Domain Exception"""
 
     pass

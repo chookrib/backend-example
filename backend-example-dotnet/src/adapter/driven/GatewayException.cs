@@ -1,11 +1,9 @@
-﻿using src.utility;
-
-namespace src.adapter.driven
+﻿namespace src.adapter.driven
 {
     /// <summary>
     /// Gateway Exception
     /// </summary>
-    public class GatewayException : AppException
+    public class GatewayException : AdapterException
     {
         public GatewayException() { }
 

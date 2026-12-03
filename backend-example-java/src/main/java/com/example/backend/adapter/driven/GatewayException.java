@@ -1,11 +1,11 @@
 package com.example.backend.adapter.driven;
 
-import com.example.backend.utility.AppException;
+import com.example.backend.adapter.AdapterException;
 
 /**
  * Gateway Exception
  */
-public class GatewayException extends AppException {
+public class GatewayException extends AdapterException {
 
     public GatewayException() {
         super();

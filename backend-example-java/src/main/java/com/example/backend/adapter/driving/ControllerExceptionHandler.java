@@ -1,8 +1,11 @@
 package com.example.backend.adapter.driving;
 
+import com.example.backend.adapter.AdapterException;
 import com.example.backend.application.ApplicationConfig;
+import com.example.backend.application.ApplicationException;
 import com.example.backend.application.sys.lock.LockException;
-import com.example.backend.utility.AppException;
+import com.example.backend.domain.DomainException;
+import com.example.backend.utility.UtilityException;
 import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -67,7 +70,11 @@ public class ControllerExceptionHandler {
         //    message = errors.toString();
         // }
 
-        if (ex instanceof AppException) {
+        if (ex instanceof AdapterException ||
+                ex instanceof ApplicationException ||
+                ex instanceof DomainException ||
+                ex instanceof UtilityException
+        ) {
             // 自定义异常返回异常信息
             // response.setStatus(HttpServletResponse.SC_OK);
             return Result.error(ResultCodeConstants.ERROR_DEFAULT, message);

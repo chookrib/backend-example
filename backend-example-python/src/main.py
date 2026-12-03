@@ -8,10 +8,14 @@ from fastapi import encoders
 from fastapi.concurrency import asynccontextmanager
 from fastapi.responses import JSONResponse
 
+from src.adapter.adapter_exception import AdapterException
+from src.application.application_exception import ApplicationException
+from src.domain.domain_exception import DomainException
 from src.adapter.driving import result_code_constants
 from src.adapter.driving.result import Result
 from src.application.application_config import application_config
-from src.utility import json_utility, value_utility
+from src.utility import json_utility
+from src.utility.utility_exception import UtilityException
 
 # 设置日志格式
 logging.basicConfig(
@@ -182,8 +186,6 @@ async def lock_exception_handler(request: Request, ex: LockException):
 # 兜底异常处理，最后注册的中间件在最外层，请求先经过它，响应最后经过它，会捕捉前面 middleware 抛出的异常
 @app.middleware("http")
 async def catch_all_exceptions_middleware(request: Request, call_next):
-    from src.utility.app_exception import AppException
-
     try:
         response = await call_next(request)
         # if response.status_code == 404:
@@ -207,7 +209,7 @@ async def catch_all_exceptions_middleware(request: Request, call_next):
         #     )
         return response
     except Exception as ex:
-        if isinstance(ex, AppException):
+        if isinstance(ex, (AdapterException, ApplicationException, DomainException, UtilityException)):
             # 自定义异常返回异常信息
             return JSONResponse(
                 content=Result.error(

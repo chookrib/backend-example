@@ -1,11 +1,11 @@
 package com.example.backend.application.sys.lock;
 
-import com.example.backend.utility.AppException;
+import com.example.backend.application.ApplicationException;
 
 /**
  * Lock Exception
  */
-public class LockException extends AppException {
+public class LockException extends ApplicationException {
 
     public LockException() {
         super();

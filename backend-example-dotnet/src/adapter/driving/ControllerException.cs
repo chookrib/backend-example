@@ -1,11 +1,9 @@
-﻿using src.utility;
-
-namespace src.adapter.driving
+﻿namespace src.adapter.driving
 {
     /// <summary>
     /// Controller Exception
     /// </summary>
-    public class ControllerException : AppException
+    public class ControllerException : AdapterException
     {
         public ControllerException() { }
 

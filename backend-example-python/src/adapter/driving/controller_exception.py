@@ -1,7 +1,7 @@
-from src.utility.app_exception import AppException
+from src.adapter.adapter_exception import AdapterException
 
 
-class ControllerException(AppException):
+class ControllerException(AdapterException):
     """Controller Exception"""
 
     pass

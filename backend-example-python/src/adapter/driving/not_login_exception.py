@@ -1,7 +1,7 @@
-from src.utility.app_exception import AppException
+from src.adapter.driving.controller_exception import ControllerException
 
 
-class NotLoginException(AppException):
+class NotLoginException(ControllerException):
     """未登录 Exception"""
 
     pass

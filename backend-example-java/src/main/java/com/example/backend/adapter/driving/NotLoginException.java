@@ -1,11 +1,9 @@
 package com.example.backend.adapter.driving;
 
-import com.example.backend.utility.AppException;
-
 /**
  * 未登录 Exception
  */
-public class NotLoginException extends AppException {
+public class NotLoginException extends ControllerException {
 
     public NotLoginException() { super(); }
 

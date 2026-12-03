@@ -1,11 +1,9 @@
-﻿using src.utility;
-
-namespace src.application
+﻿namespace src.application
 {
     /// <summary>
     /// Application Exception
     /// </summary>
-    public class ApplicationException : AppException
+    public class ApplicationException : Exception
     {
         public ApplicationException() { }
 

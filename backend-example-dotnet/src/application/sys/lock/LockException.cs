@@ -1,11 +1,9 @@
-﻿using src.utility;
-
-namespace src.application.sys.@lock
+﻿namespace src.application.sys.@lock
 {
     /// <summary>
     /// Lock Exception
     /// </summary>
-    public class LockException : AppException
+    public class LockException : ApplicationException
     {
         public LockException() { }
 
