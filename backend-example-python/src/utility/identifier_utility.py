@@ -1,4 +1,4 @@
-"""Id Utility"""
+"""Identifier Utility"""
 
 import uuid
 

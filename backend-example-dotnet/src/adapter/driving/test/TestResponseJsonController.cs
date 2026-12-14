@@ -98,6 +98,8 @@ namespace src.adapter.driving.test
             public string StringEmpty { get; set; } = string.Empty;
             public string StringTest { get; set; } = "test";
 
+            public string StringTestCn { get; set; } = "测试";
+
             public bool BoolTrue { get; set; } = true;
             public bool BoolFalse { get; set; } = false;
             //public Boolean BooleanTrue { get; set; }  // Boolean 与 bool 等价

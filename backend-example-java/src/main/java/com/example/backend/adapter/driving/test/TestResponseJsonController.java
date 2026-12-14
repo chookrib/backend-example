@@ -62,6 +62,7 @@ public class TestResponseJsonController {
         private String stringNull = null;
         private String stringEmpty = "";
         private String stringTest = "test";
+        private String stringTestCn = "测试";
 
         private boolean booleanTrue = true;
         private boolean booleanFalse = false;
@@ -120,11 +121,13 @@ public class TestResponseJsonController {
 
         // public Object getObjectNew() { return objectNew; }
 
-        public String getStringTest() { return stringTest; }
-
         public String getStringNull() { return stringNull; }
 
         public String getStringEmpty() { return stringEmpty; }
+
+        public String getStringTest() { return stringTest; }
+
+        public String getStringTestCn() { return stringTestCn; }
 
         public boolean isBooleanTrue() { return booleanTrue; }
 

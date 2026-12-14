@@ -23,10 +23,10 @@ def require_login_user_id(request: Request) -> str:
         raise NotLoginException()
     return user_id
 
+
 async def check_admin_permission(request: Request) -> None:
     """判断管理员权限"""
     user_id = require_login_user_id(request)
     user_dto = await user_query_handler.query_by_id(user_id)
     if user_dto is None or not user_dto.is_admin:
         raise NotLoginException()
-

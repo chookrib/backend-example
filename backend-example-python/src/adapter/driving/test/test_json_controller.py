@@ -9,6 +9,13 @@ from src.utility import json_utility
 logger = logging.getLogger(__name__)
 router = APIRouter()
 
+@router.get("/api/test/json/serialize")
+async def test_json_serialize(request: Request):
+    return Result.ok(data=json_utility.serialize({
+        "cn": "测试",
+        "中文": "中文"
+    }))
+
 @router.get("/api/test/json/basic")
 async def test_json_basic(request: Request):
     return Result.ok(data={

@@ -11,7 +11,11 @@ from src.utility.utility_exception import UtilityException
 def serialize(data: Any, message: str = "序列化 JSON 失败"):
     """序列化为 JSON 字符串"""
     try:
-        return json.dumps(data, separators=(',', ':'))
+        return json.dumps(
+            data,
+            separators=(',', ':'),  # 分隔符后面不加空格
+            ensure_ascii=False  # 中文不转义为 \uXXXX
+        )
     except Exception as ex:
         raise UtilityException(message) from ex
 
