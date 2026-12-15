@@ -5,7 +5,7 @@ from app.application.user.query.user_query_criteria import UserQueryCriteria
 
 
 class UserQueryHandler(ABC):
-    """用户查询Handler接口"""
+    """用户查询 Handler 接口"""
 
     @abstractmethod
     async def query_by_id(self, id: str) -> UserDto | None:

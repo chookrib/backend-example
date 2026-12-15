@@ -1,5 +1,6 @@
 from starlette.requests import Request
 
+from app.adapter.driving.no_permission_exception import NoPermissionException
 from app.adapter.driving.not_login_exception import NotLoginException
 from app.application.user.user_auth_service import UserAuthService
 from app.application.user.query.user_query_handler import UserQueryHandler
@@ -29,4 +30,4 @@ async def check_admin_permission(request: Request) -> None:
     user_id = require_login_user_id(request)
     user_dto = await user_query_handler.query_by_id(user_id)
     if user_dto is None or not user_dto.is_admin:
-        raise NotLoginException()
+        raise NoPermissionException()

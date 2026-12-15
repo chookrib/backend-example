@@ -1,5 +1,5 @@
 class TestIocClass3:
-    """IoC测试类3"""
+    """IoC 测试类 3"""
 
     def __init__(self):
         """不会引起循环依赖的构造函数"""

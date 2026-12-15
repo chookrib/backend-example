@@ -44,14 +44,14 @@ public class UserManageService {
             User user = User.create(
                     IdentifierUtility.generateUUIDv7(), username, password, nickname, mobile, isAdmin
             );
-            if (userRepository.existsByUsername(username)) {
+            if (userRepository.existsByUsername(user.getUsername())) {
                 throw new ApplicationException("用户名已存在");
             }
-            if (userRepository.existsByNickname(nickname)) {
+            if (userRepository.existsByNickname(user.getNickname())) {
                 throw new ApplicationException("昵称已存在");
             }
-            if (!ValueUtility.isBlank(mobile) && userRepository.existsByMobile(mobile)) {
-                throw new ApplicationException("手机号码已存在");
+            if (!ValueUtility.isBlank(user.getMobile()) && userRepository.existsByMobile(user.getMobile())) {
+                throw new ApplicationException("手机号已存在");
             }
             userRepository.insert(user);
             return user.getId();
@@ -68,15 +68,15 @@ public class UserManageService {
             String nicknameOld = user.getNickname();
             String mobileOld = user.getMobile();
             user.update(username, nickname, mobile, isAdmin);
-            if (!user.getUsername().equalsIgnoreCase(usernameOld) &&  userRepository.existsByUsername(username)) {
+            if (!user.getUsername().equalsIgnoreCase(usernameOld) &&  userRepository.existsByUsername(user.getUsername())) {
                 throw new ApplicationException("用户名已存在");
             }
-            if (!user.getNickname().equalsIgnoreCase(nicknameOld) && userRepository.existsByNickname(nickname)) {
+            if (!user.getNickname().equalsIgnoreCase(nicknameOld) && userRepository.existsByNickname(user.getNickname())) {
                 throw new ApplicationException("昵称已存在");
             }
-            if (!user.getMobile().equalsIgnoreCase(mobileOld) && !ValueUtility.isBlank(mobile) &&
-                    userRepository.existsByMobile(mobile)) {
-                throw new ApplicationException("手机号码已存在");
+            if (!user.getMobile().equalsIgnoreCase(mobileOld) && !ValueUtility.isBlank(user.getMobile()) &&
+                    userRepository.existsByMobile(user.getMobile())) {
+                throw new ApplicationException("手机号已存在");
             }
             userRepository.update(user);
         }

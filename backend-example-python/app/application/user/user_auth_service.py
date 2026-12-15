@@ -7,7 +7,7 @@ from app.utility import crypto_utility, value_utility
 
 
 class UserAuthService:
-    """用户认证Service"""
+    """用户认证 Service"""
 
     def __init__(self, user_repository: UserRepository):
         self.jwt_secret = value_utility.require_not_blank(

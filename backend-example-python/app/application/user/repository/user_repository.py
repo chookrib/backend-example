@@ -4,7 +4,7 @@ from app.domain.user.user import User
 
 
 class UserRepository(ABC):
-    """用户Repository接口"""
+    """用户 Repository 接口"""
 
     @abstractmethod
     async def init(self) -> None:
@@ -40,6 +40,8 @@ class UserRepository(ABC):
     async def find_by_username(self, username: str) -> User | None:
         """根据用户名查询，找不到返回 None"""
         pass
+
+    # ==================================================================================================================
 
     @abstractmethod
     async def exists_by_username(self, username: str) -> bool:

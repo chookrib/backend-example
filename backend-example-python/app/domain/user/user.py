@@ -49,7 +49,7 @@ class User(BaseModel):
         )
 
     @staticmethod
-    async def register(
+    def register(
             id: str,
             username: str,
             password: str,
@@ -96,7 +96,7 @@ class User(BaseModel):
         self.password = password_hash
         self.updated_at = updated_at
 
-    async def change_nickname(self, nickname: str) -> None:
+    def change_nickname(self, nickname: str) -> None:
         """修改昵称"""
         nickname = value_utility.require_not_blank(nickname, "昵称不能为空")
         updated_at = value_utility.get_current_datetime_ms()
@@ -104,7 +104,7 @@ class User(BaseModel):
         self.nickname = nickname
         self.updated_at =updated_at
 
-    async def change_mobile(self, mobile: str) -> None:
+    def change_mobile(self, mobile: str) -> None:
         """修改手机"""
         mobile = value_utility.require_not_blank(mobile, "手机不能为空")
         updated_at = value_utility.get_current_datetime_ms()
@@ -113,7 +113,7 @@ class User(BaseModel):
         self.updated_at = updated_at
 
     @staticmethod
-    async def create(
+    def create(
             id: str,
             username: str,
             password: str,
@@ -140,7 +140,7 @@ class User(BaseModel):
             updated_at=None
         )
 
-    async def update(self, username: str,
+    def update(self, username: str,
                      nickname: str,
                      mobile: str,
                      is_admin: bool

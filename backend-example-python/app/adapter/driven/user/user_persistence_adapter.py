@@ -119,7 +119,6 @@ class UserPersistenceAdapter(UserRepository, UserQueryHandler):
             return 0
         async with self.database_adapter.get_connection() as conn:
             cursor = await conn.execute(f"DELETE FROM {self.table_name} WHERE u_id = ?", (id,))
-            # await conn.execute(f"DELETE FROM {self.table_name} WHERE u_id = ?", (id))
             affected_rows = cursor.rowcount
             await conn.commit()
             return affected_rows
@@ -129,7 +128,9 @@ class UserPersistenceAdapter(UserRepository, UserQueryHandler):
             return None
         async with self.database_adapter.get_connection() as conn:
             conn.row_factory = aiosqlite.Row
-            async with conn.execute(f"SELECT * FROM {self.table_name} WHERE u_id = ?", (id,)) as cursor:
+            async with conn.execute(
+                    f"SELECT * FROM {self.table_name} WHERE u_id = ?", (id,)
+            ) as cursor:
                 row = await cursor.fetchone()
                 if row:
                     return self.to_entity(row)
@@ -141,22 +142,24 @@ class UserPersistenceAdapter(UserRepository, UserQueryHandler):
         placeholders = ",".join("?" for _ in ids)
         async with self.database_adapter.get_connection() as conn:
             conn.row_factory = aiosqlite.Row
-            async with conn.execute(f"SELECT * FROM {self.table_name} WHERE u_id IN ({placeholders})", ids) as cursor:
+            async with conn.execute(
+                    f"SELECT * FROM {self.table_name} WHERE u_id IN ({placeholders})", ids
+            ) as cursor:
                 rows = await cursor.fetchall()
                 return [self.to_entity(row) for row in rows]
 
     async def find_by_username(self, username: str) -> User | None:
         async with self.database_adapter.get_connection() as conn:
             conn.row_factory = aiosqlite.Row
-            async with conn.execute(f"SELECT * FROM {self.table_name} WHERE LOWER(u_username) = LOWER(?)",
-                                    (username,)) as cursor:
+            async with conn.execute(
+                    f"SELECT * FROM {self.table_name} WHERE LOWER(u_username) = LOWER(?)", (username,)
+            ) as cursor:
                 row = await cursor.fetchone()
                 if row:
                     return self.to_entity(row)
                 return None
 
     # ==================================================================================================================
-    # UserUniqueSpecification
 
     async def exists_by_username(self, username: str) -> bool:
         async with self.database_adapter.get_connection() as conn:

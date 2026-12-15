@@ -1,21 +1,24 @@
 import secrets
 
 from app.application.application_exception import ApplicationException
+from app.application.ext.sms_gateway import SmsGateway
 from app.application.sys.lock import lock_key_constants
 from app.application.sys.lock.lock_service import LockService
-from app.application.ext.sms_gateway import SmsGateway
-from app.domain.user.user import User
 from app.application.user.repository.user_repository import UserRepository
+from app.domain.user.user import User
 from app.utility import identifier_utility, value_utility
 
 
 class UserProfileService:
-    """用户资料Service"""
+    """用户资料 Service"""
 
-    def __init__(self, user_repository: UserRepository, user_unique_specification: UserUniquenessValidator,
-                 sms_gateway: SmsGateway, lock_service: LockService) -> None:
+    def __init__(
+            self,
+            user_repository: UserRepository,
+            sms_gateway: SmsGateway,
+            lock_service: LockService
+    ) -> None:
         self.user_repository = user_repository
-        self.user_unique_specification = user_unique_specification
         self.sms_gateway = sms_gateway
         self.lock_service = lock_service
         self.mobile_code: dict[str, str] = {}
@@ -23,18 +26,17 @@ class UserProfileService:
     async def register(self, username: str, password: str, nickname: str) -> str:
         """注册，仅演示使用，未防止恶意注册"""
         async with self.lock_service.lock_async(lock_key_constants.USER):
-            user = await User.register(
+            user = User.register(
                 id=identifier_utility.generate_uuid_v7(),
                 username=username,
                 password=password,
-                nickname=nickname,
-                user_unique_specification=self.user_unique_specification)
+                nickname=nickname)
 
-            if not await user_unique_specification.is_username_available(username):
-                raise DomainException("用户名已存在")
+            if await self.user_repository.exists_by_username(username):
+                raise ApplicationException("用户名已存在")
 
-            if not await user_unique_specification.is_nickname_available(nickname):
-                raise DomainException("昵称已存在")
+            if await self.user_repository.exists_by_nickname(nickname):
+                raise ApplicationException("昵称已存在")
 
             await self.user_repository.insert(user)
             return user.id
@@ -55,12 +57,12 @@ class UserProfileService:
             if user is None:
                 raise ApplicationException("用户不存在")
 
-            await user.change_nickname(nickname, self.user_unique_specification)
+            nickname_old = user.nickname
+            user.change_nickname(nickname)
 
-            if nickname.lower() != self.nickname.lower() and user_unique_specification is not None:
-                if not await user_unique_specification.is_nickname_available(nickname):
-                    raise DomainException("昵称已存在")
-
+            if (user.nickname.lower() != nickname_old.lower() and
+                    await self.user_repository.exists_by_nickname(nickname)):
+                raise ApplicationException("昵称已存在")
 
             await self.user_repository.update(user)
 
@@ -91,10 +93,13 @@ class UserProfileService:
         key = user.id + "_" + mobile
         if self.mobile_code.get(key, "") != code:
             raise ApplicationException("验证码错误")
-        await user.change_mobile(mobile, self.user_unique_specification)
 
-        if not await user_unique_specification.is_mobile_available(mobile):
-            raise DomainException("手机已存在")
+        if user.mobile.lower() == mobile.lower():
+            return
+
+        user.change_mobile(mobile)
+        if not value_utility.is_blank(user.mobile) and await self.user_repository.exists_by_mobile(mobile):
+            raise ApplicationException("手机号已存在")
 
         await self.user_repository.update(user)
         self.mobile_code.pop(key, None)

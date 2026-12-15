@@ -425,8 +425,15 @@ def ttl_to_minute(ttl: str | None) -> int:
         raise UtilityException("TTL 配置错误，时长应为正整数") from ex
 
     unit = match.group(2)
-    if unit == "d":
-        return num * 24 * 60
-    if unit == "h":
-        return num * 60
-    return num
+    match unit:
+        case "d":
+            minutes = num * 24 * 60
+        case "h":
+            minutes = num * 60
+        case _:
+            minutes = num
+
+    if minutes > 365 * 24 * 60:
+        raise UtilityException("TTL 配置错误，时长不能超过一年")
+
+    return minutes

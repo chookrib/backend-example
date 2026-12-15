@@ -57,7 +57,7 @@ public class UserProfileService {
      * 修改密码
      */
     public void changePassword(String userId, String oldPassword, String newPassword) {
-        User user = userRepository.findById(userId).orElseThrow(() ->new ApplicationException("用户不存在"));
+        User user = userRepository.findById(userId).orElseThrow(() -> new ApplicationException("用户不存在"));
         user.changePassword(oldPassword, newPassword);
         userRepository.update(user);
     }
@@ -67,10 +67,11 @@ public class UserProfileService {
      */
     public void changeNickname(String userId, String nickname) {
         try (LockHandle lock = lockService.lock(LockKeyConstants.USER)) {
-            User user = userRepository.findById(userId).orElseThrow(() ->new ApplicationException("用户不存在"));
+            User user = userRepository.findById(userId).orElseThrow(() -> new ApplicationException("用户不存在"));
             String nicknameOld = user.getNickname();
             user.changeNickname(nickname);
-            if (!user.getNickname().equalsIgnoreCase(nicknameOld) && userRepository.existsByNickname(nickname)) {
+            if (!user.getNickname().equalsIgnoreCase(nicknameOld)
+                    && userRepository.existsByNickname(user.getNickname())) {
                 throw new ApplicationException("昵称已存在");
             }
             userRepository.update(user);
@@ -83,7 +84,7 @@ public class UserProfileService {
      * 发送手机验证码
      */
     public void sendMobileCode(String userId) {
-        User user = userRepository.findById(userId).orElseThrow(() ->new ApplicationException("用户不存在"));
+        User user = userRepository.findById(userId).orElseThrow(() -> new ApplicationException("用户不存在"));
         if (ValueUtility.isBlank(user.getMobile())) {
             throw new ApplicationException("用户未绑定手机，无法发送验证码");
         }
@@ -97,21 +98,20 @@ public class UserProfileService {
      * 绑定手机
      */
     public void bindMobile(String userId, String mobile, String code) {
-        code = ValueUtility.requireNotBlank(code,"验证码不能为空");
-
-        User user = userRepository.findById(userId).orElseThrow(() ->new ApplicationException("用户不存在"));
+        code = ValueUtility.requireNotBlank(code, "验证码不能为空");
+        User user = userRepository.findById(userId).orElseThrow(() -> new ApplicationException("用户不存在"));
         String key = user.getId() + "_" + mobile;
         if (!mobileCodeMap.getOrDefault(key, "").equals(code)) {
             throw new ApplicationException("验证码错误");
         }
 
-        if(user.getMobile().equalsIgnoreCase(mobile))
-        {
+        if (user.getMobile().equalsIgnoreCase(mobile)) {
             return;
         }
 
         user.changeMobile(mobile);
-        if (!ValueUtility.isBlank(user.getMobile()) && userRepository.existsByMobile(mobile)) {
+        if (!ValueUtility.isBlank(user.getMobile())
+                && userRepository.existsByMobile(user.getMobile())) {
             throw new ApplicationException("手机号已存在");
         }
 
