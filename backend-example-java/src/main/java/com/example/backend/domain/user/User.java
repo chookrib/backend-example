@@ -119,7 +119,7 @@ public class User {
         if (!isPasswordMatch(oldPassword)) {
             throw new DomainException("密码错误");
         }
-        String passwordHash = CryptoUtility.md5Encode(password);
+        String passwordHash = CryptoUtility.md5Encode(newPassword);
         LocalDateTime updatedAt = ValueUtility.getCurrentDateTimeMs();
 
         this.password = passwordHash;
@@ -131,7 +131,7 @@ public class User {
      */
     public void changeNickname(String nickname) {
         nickname = ValueUtility.requireNotBlank(nickname, "昵称不能为空");
-        LocalDateTime updatedAt = ValueUtility.getCurrentDateTimeMs();
+        LocalDateTime updatedAt = ValueUtility.getCurrentDateTimeSec();
 
         this.nickname = nickname;
         this.updatedAt = updatedAt;

@@ -6,6 +6,7 @@ import com.example.backend.application.ApplicationException;
 import com.example.backend.application.sys.lock.LockException;
 import com.example.backend.domain.DomainException;
 import com.example.backend.utility.UtilityException;
+import com.example.backend.utility.ValueUtility;
 import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -37,6 +38,15 @@ public class ControllerExceptionHandler {
     }
 
     /**
+     * NoPermissionException 异常处理器
+     */
+    @ExceptionHandler(value = NoPermissionException.class)
+    @ResponseBody
+    public Result noPermissionExceptionHandler(NotLoginException ex) {
+        return Result.error(ResultCodeConstants.ERROR_DEFAULT, "无权限");
+    }
+
+    /**
      * LockException 异常处理器
      */
     @ExceptionHandler(value = LockException.class)
@@ -60,7 +70,7 @@ public class ControllerExceptionHandler {
     @ExceptionHandler(value = Exception.class)
     @ResponseBody
     public Result exceptionHandler(HttpServletResponse response, Exception ex) {
-        String message = ex.getMessage();        // 仅异常信息
+        String message = ValueUtility.emptyIfNull(ex.getMessage());        // 仅异常信息
         // String message = ex.toString();       // 异常类名: 异常信息
 
         // 从堆栈中获取异常信息

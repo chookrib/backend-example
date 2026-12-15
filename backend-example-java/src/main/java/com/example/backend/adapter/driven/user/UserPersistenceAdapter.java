@@ -91,7 +91,7 @@ public class UserPersistenceAdapter implements UserRepository, UserQueryHandler 
                     rs.getString("u_nickname"),
                     rs.getString("u_mobile"),
                     rs.getBoolean("u_is_admin"),
-                    ValueUtility.toDateTimeOrNull(rs.getString("u_created_at")),
+                    ValueUtility.toDateTimeOrThrow(rs.getString("u_created_at")),
                     ValueUtility.toDateTimeOrNull(rs.getString("u_updated_at"))
             );
         } catch (Exception ex) {
@@ -100,8 +100,8 @@ public class UserPersistenceAdapter implements UserRepository, UserQueryHandler 
     }
 
     @Override
-    public void insert(User entity) {
-        databaseAdapter.getJdbcTemplate().update("""
+    public int insert(User entity) {
+        return databaseAdapter.getJdbcTemplate().update("""
                         INSERT INTO %s (
                             u_id,
                             u_username,
@@ -127,8 +127,8 @@ public class UserPersistenceAdapter implements UserRepository, UserQueryHandler 
     }
 
     @Override
-    public void update(User entity) {
-        databaseAdapter.getJdbcTemplate().update("""
+    public int update(User entity) {
+        return databaseAdapter.getJdbcTemplate().update("""
                         UPDATE %s
                             SET
                                 u_username = ?,
@@ -153,11 +153,11 @@ public class UserPersistenceAdapter implements UserRepository, UserQueryHandler 
     }
 
     @Override
-    public void deleteById(String id) {
+    public int deleteById(String id) {
         if (ValueUtility.isBlank(id)) {
-            return;
+            return 0;
         }
-        databaseAdapter.getJdbcTemplate().update(
+        return databaseAdapter.getJdbcTemplate().update(
                 "DELETE FROM %s WHERE u_id = ?".formatted(tableName), id
         );
     }
@@ -209,7 +209,7 @@ public class UserPersistenceAdapter implements UserRepository, UserQueryHandler 
     }
 
     @Override
-    public User findByUsername(String username) {
+    public Optional<User> findByUsername(String username) {
         // SqlRowSet sqlRowSet = databaseAdapter.getJdbcTemplate().queryForRowSet(
         //         "SELECT * FROM %s WHERE LOWER(u_username) = LOWER(?)".formatted(tableName), username
         // );
@@ -223,7 +223,7 @@ public class UserPersistenceAdapter implements UserRepository, UserQueryHandler 
                 },
                 username
         );
-        return DataAccessUtils.singleResult(list);
+        return Optional.ofNullable(DataAccessUtils.singleResult(list));
     }
 
     // =================================================================================================================
@@ -234,7 +234,7 @@ public class UserPersistenceAdapter implements UserRepository, UserQueryHandler 
                 "SELECT COUNT(*) FROM %s WHERE LOWER(u_username) = LOWER(?)".formatted(tableName),
                 Integer.class, username
         );
-        return count == null || count == 0;
+        return count != null && count > 0;
     }
 
     @Override
@@ -243,7 +243,7 @@ public class UserPersistenceAdapter implements UserRepository, UserQueryHandler 
                 "SELECT COUNT(*) FROM %s WHERE LOWER(u_nickname) = LOWER(?)".formatted(tableName),
                 Integer.class, nickname
         );
-        return count == null || count == 0;
+        return count != null && count > 0;
     }
 
     @Override
@@ -252,7 +252,7 @@ public class UserPersistenceAdapter implements UserRepository, UserQueryHandler 
                 "SELECT COUNT(*) FROM %s WHERE LOWER(u_mobile) = LOWER(?)".formatted(tableName),
                 Integer.class, mobile
         );
-        return count == null || count == 0;
+        return count != null && count > 0;
     }
 
     // =================================================================================================================
@@ -285,7 +285,7 @@ public class UserPersistenceAdapter implements UserRepository, UserQueryHandler 
                     rs.getString("u_nickname"),
                     rs.getString("u_mobile"),
                     rs.getBoolean("u_is_admin"),
-                    ValueUtility.toDateTimeOrNull(rs.getString("u_created_at")),
+                    ValueUtility.toDateTimeOrThrow(rs.getString("u_created_at")),
                     ValueUtility.toDateTimeOrNull(rs.getString("u_updated_at"))
             );
         } catch (Exception ex) {

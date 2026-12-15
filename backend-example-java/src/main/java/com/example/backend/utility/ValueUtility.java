@@ -583,7 +583,7 @@ public class ValueUtility {
     // =================================================================================================================
 
     /**
-     * TTL 字符换算成分钟
+     * TTL 字符换算成分钟，不能超过一年
      */
     public static int ttlToMinute(String ttl) {
         ttl = emptyIfNull(ttl);
@@ -598,14 +598,21 @@ public class ValueUtility {
         } catch (Exception ex) {
             throw new UtilityException("TTL 配置错误，时长应为正整数", ex);
         }
-        String unit = matcher.group(2);
-        if ("d".equals(unit)) {
-            return num * 24 * 60;
+        if (num < 1) {
+            throw new UtilityException("TTL 配置错误，时长应为正整数（不能为 0）");
         }
-        if ("h".equals(unit)) {
-            return num * 60;
+
+        long minutes = switch (matcher.group(2)) {
+            case "d" -> num * 24L * 60L;
+            case "h" -> num * 60L;
+            default -> num;
+        };
+
+        if (minutes > 365L * 24L * 60L) {
+            throw new UtilityException("TTL 配置错误，时长不能超过一年");
         }
-        return num;
+
+        return (int) minutes;
     }
 
     // =================================================================================================================

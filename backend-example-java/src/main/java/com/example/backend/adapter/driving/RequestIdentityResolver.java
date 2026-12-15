@@ -64,7 +64,7 @@ public class RequestIdentityResolver {
         if (user.isPresent() && user.get().getIsAdmin()) {
             return;
         } else {
-            throw new NotLoginException();
+            throw new NoPermissionException();
         }
     }
 }

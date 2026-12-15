@@ -97,7 +97,7 @@ public class UserProfileService {
      * 绑定手机
      */
     public void bindMobile(String userId, String mobile, String code) {
-        code = ValueUtility.requireNotBlank("验证码不能为空");
+        code = ValueUtility.requireNotBlank(code,"验证码不能为空");
 
         User user = userRepository.findById(userId).orElseThrow(() ->new ApplicationException("用户不存在"));
         String key = user.getId() + "_" + mobile;

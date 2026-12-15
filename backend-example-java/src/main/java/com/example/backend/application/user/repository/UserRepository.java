@@ -13,17 +13,17 @@ public interface UserRepository {
     /**
      * 插入
      */
-    void insert(User entity);
+    int insert(User entity);
 
     /**
      * 更新
      */
-    void update(User entity);
+    int update(User entity);
 
     /**
      * 根据 id 删除
      */
-    void deleteById(String id);
+    int deleteById(String id);
 
     /**
      * 根据 id 查询，找不到返回 null
@@ -38,22 +38,22 @@ public interface UserRepository {
     /**
      * 根据用户名查询，找不到返回 null
      */
-    User findByUsername(String username);
+    Optional<User> findByUsername(String username);
 
     // =================================================================================================================
 
     /**
-     * 用户名是否可用
+     * 用户名是否存在
      */
     boolean existsByUsername(String username);
 
     /**
-     * 昵称是否可用
+     * 昵称是否存在
      */
     boolean existsByNickname(String nickname);
 
     /**
-     * 手机号是否可用
+     * 手机号是否存在
      */
     boolean existsByMobile(String mobile);
 }

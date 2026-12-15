@@ -8,6 +8,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -18,6 +19,7 @@ public class JsonExtractor {
     private final JsonNode rootNode;
 
     public JsonExtractor(String jsonString) {
+        jsonString = ValueUtility.emptyIfNull(jsonString);
         this.rootNode = JsonUtility.deserialize(jsonString);
     }
 
@@ -93,14 +95,7 @@ public class JsonExtractor {
      * 获取字符串值，失败返回 null
      */
     public String getStringOrNull(String name) {
-        JsonNode node = getNode(name);
-        if (node.isMissingNode() || node.isNull()) {
-            return null;
-        }
-        if (node.isValueNode()) {
-            return node.asText();
-        }
-        return node.toString();
+        return getStringOrNull(Collections.singletonList(name));
     }
 
     /**
@@ -137,9 +132,10 @@ public class JsonExtractor {
             return null;
         }
         if (node.isValueNode()) {
-            return node.asText();
+            return node.asText();   // 返回转为字符串的节点值
+        } else {
+            return node.toString(); // 返回完整节点字符串
         }
-        return node.toString();
     }
 
     /**
@@ -176,15 +172,7 @@ public class JsonExtractor {
      * 获取字符串列表
      */
     public List<String> getStringList(String name) {
-        JsonNode node = getNode(name);
-        List<String> list = new ArrayList<>();
-        if (node.isMissingNode() || !node.isArray()) {
-            return list;
-        }
-        for (JsonNode n : node) {
-            list.add(n.asText().trim());
-        }
-        return list;
+        return getStringList(Collections.singletonList(name));
     }
 
     /**
@@ -197,7 +185,13 @@ public class JsonExtractor {
             return list;
         }
         for (JsonNode n : node) {
-            list.add(n.asText().trim());
+            if (n.isMissingNode() || n.isNull()) {
+                list.add("");
+            } else if (n.isValueNode()) {
+                list.add(n.asText());   // 返回转为字符串的节点值
+            } else {
+                list.add(n.toString()); // 返回完整节点字符串
+            }
         }
         return list;
     }

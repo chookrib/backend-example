@@ -44,14 +44,21 @@ public class UserDto {
     }
 
     public UserDto(
-            String id, String username, String nickname, String mobile, boolean isAdmin,
-            LocalDateTime createdAt, LocalDateTime updatedAt) {
-        this.id = ValueUtility.requireNotBlank(id);
-        this.username = ValueUtility.emptyIfNull(username);
-        this.nickname = ValueUtility.emptyIfNull(nickname);
-        this.mobile = ValueUtility.emptyIfNull(mobile);
+            String id, String username, String nickname, String mobile, boolean isAdmin, LocalDateTime createdAt,
+            LocalDateTime updatedAt
+    ) {
+        id = ValueUtility.requireNotBlank(id);
+        username = ValueUtility.emptyIfNull(username);
+        nickname = ValueUtility.emptyIfNull(nickname);
+        mobile = ValueUtility.emptyIfNull(mobile);
+        createdAt = ValueUtility.requireNonNull(createdAt);
+
+        this.id = id;
+        this.username = username;
+        this.nickname = nickname;
+        this.mobile = mobile;
         this.isAdmin = isAdmin;
-        this.createdAt = ValueUtility.requireNonNull(createdAt);
+        this.createdAt = createdAt;
         this.updatedAt = updatedAt;
     }
 }

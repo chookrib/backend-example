@@ -4,6 +4,8 @@ import com.example.backend.adapter.driving.Result;
 import com.example.backend.utility.JsonExtractor;
 import com.example.backend.utility.JsonUtility;
 import com.example.backend.utility.ValueUtility;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.MissingNode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -11,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * JSON 测试 Controller
@@ -19,6 +22,16 @@ import java.util.List;
 public class TestJsonController {
 
     private static final Logger logger = LoggerFactory.getLogger(TestJsonController.class);
+
+    @RequestMapping(value = "/api/test/json/deserialize", method = RequestMethod.GET)
+    public Result testJsonDeserialize() {
+        JsonNode jsonNode1 = JsonUtility.deserialize("");
+        // JsonNode jsonNodeNull = JsonUtility.deserialize(null);   // argument "content" is null
+        return Result.okData(Map.of(
+                "blankIsMissingNode", jsonNode1 instanceof MissingNode, // true
+                "blankIsNull", jsonNode1 == null    // false
+        ));
+    }
 
     @RequestMapping(value = "/api/test/json/basic", method = RequestMethod.GET)
     public Result testJsonBasic() {
