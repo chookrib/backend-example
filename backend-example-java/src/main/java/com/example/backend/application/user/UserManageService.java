@@ -1,12 +1,13 @@
 package com.example.backend.application.user;
 
-import com.example.backend.utility.IdentifierUtility;
+import com.example.backend.application.ApplicationException;
 import com.example.backend.application.sys.lock.LockHandle;
 import com.example.backend.application.sys.lock.LockKeyConstants;
 import com.example.backend.application.sys.lock.LockService;
+import com.example.backend.application.user.repository.UserRepository;
 import com.example.backend.domain.user.User;
-import com.example.backend.domain.user.UserRepository;
-import com.example.backend.domain.user.UserUniquenessValidator;
+import com.example.backend.utility.IdentifierUtility;
+import com.example.backend.utility.ValueUtility;
 import org.springframework.stereotype.Component;
 
 /**
@@ -16,16 +17,13 @@ import org.springframework.stereotype.Component;
 public class UserManageService {
 
     private final UserRepository userRepository;
-    private final UserUniquenessValidator userUniquenessValidator;
     private final LockService lockService;
 
     public UserManageService(
             UserRepository userRepository,
-            UserUniquenessValidator userUniquenessValidator,
             LockService lockService
     ) {
         this.userRepository = userRepository;
-        this.userUniquenessValidator = userUniquenessValidator;
         this.lockService = lockService;
     }
 
@@ -44,9 +42,17 @@ public class UserManageService {
     public String createUser(String username, String password, String nickname, String mobile, boolean isAdmin) {
         try (LockHandle lock = lockService.lock(LockKeyConstants.USER)) {
             User user = User.create(
-                    IdentifierUtility.generateUUIDv7(), username, password, nickname, mobile, isAdmin,
-                    this.userUniquenessValidator
+                    IdentifierUtility.generateUUIDv7(), username, password, nickname, mobile, isAdmin
             );
+            if (userRepository.existsByUsername(username)) {
+                throw new ApplicationException("用户名已存在");
+            }
+            if (userRepository.existsByNickname(nickname)) {
+                throw new ApplicationException("昵称已存在");
+            }
+            if (!ValueUtility.isBlank(mobile) && userRepository.existsByMobile(mobile)) {
+                throw new ApplicationException("手机号码已存在");
+            }
             userRepository.insert(user);
             return user.getId();
         }
@@ -58,7 +64,20 @@ public class UserManageService {
     public void updateUser(String id, String username, String nickname, String mobile, boolean isAdmin) {
         try (LockHandle lock = lockService.lock(LockKeyConstants.USER)) {
             User user = userRepository.findByIdOrThrow(id);
-            user.update(username, nickname, mobile, isAdmin, userUniquenessValidator);
+            String usernameOld = user.getUsername();
+            String nicknameOld = user.getNickname();
+            String mobileOld = user.getMobile();
+            user.update(username, nickname, mobile, isAdmin);
+            if (!user.getUsername().equals(usernameOld) &&  userRepository.existsByUsername(username)) {
+                throw new ApplicationException("用户名已存在");
+            }
+            if (!user.getNickname().equals(nicknameOld) && userRepository.existsByNickname(nickname)) {
+                throw new ApplicationException("昵称已存在");
+            }
+            if (!user.getMobile().equals(mobileOld) && !ValueUtility.isBlank(mobile) &&
+                    userRepository.existsByMobile(mobile)) {
+                throw new ApplicationException("手机号码已存在");
+            }
             userRepository.update(user);
         }
     }

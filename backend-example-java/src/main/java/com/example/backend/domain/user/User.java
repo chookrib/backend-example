@@ -46,14 +46,21 @@ public class User {
     public static User reconstitute(
             String id, String username, String password, String nickname, String mobile, boolean isAdmin,
             LocalDateTime createdAt, LocalDateTime updatedAt) {
+        id = ValueUtility.requireNotBlank(id);
+        username = ValueUtility.emptyIfNull(username);
+        password = ValueUtility.emptyIfNull(password);
+        nickname = ValueUtility.emptyIfNull(nickname);
+        mobile = ValueUtility.emptyIfNull(mobile);
+        createdAt = ValueUtility.requireNonNull(createdAt);
+
         User user = new User();
-        user.id = ValueUtility.requireNotBlank(id);
-        user.username = ValueUtility.emptyIfNull(username);
-        user.password = ValueUtility.emptyIfNull(password);
-        user.nickname = ValueUtility.emptyIfNull(nickname);
-        user.mobile = ValueUtility.emptyIfNull(mobile);
+        user.id = id;
+        user.username = username;
+        user.password = password;
+        user.nickname = nickname;
+        user.mobile = mobile;
         user.isAdmin = isAdmin;
-        user.createdAt = ValueUtility.requireNonNull(createdAt);
+        user.createdAt = createdAt;
         user.updatedAt = updatedAt;
         return user;
     }
@@ -68,6 +75,9 @@ public class User {
         password = ValueUtility.requireNotBlank(password, "密码不能为空");
         nickname = ValueUtility.requireNotBlank(nickname, "昵称不能为空");
 
+        String passwordHashed = CryptoUtility.md5Encode(password);
+        LocalDateTime createdAt = ValueUtility.getCurrentDateTimeMs();
+
         if (userUniquenessValidator != null) {
             if (!userUniquenessValidator.isUsernameAvailable(username)) {
                 throw new DomainException("用户名已存在");
@@ -80,11 +90,11 @@ public class User {
         User user = new User();
         user.id = id;
         user.username = username;
-        user.password = CryptoUtility.md5Encode(password);
+        user.password = passwordHashed;
         user.nickname = nickname;
         user.mobile = "";
         user.isAdmin = false;
-        user.createdAt = ValueUtility.getCurrentDateTimeMs();
+        user.createdAt = createdAt;
         user.updatedAt = null;
         return user;
     }

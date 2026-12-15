@@ -1,6 +1,6 @@
 package com.example.backend.adapter.driven.ext;
 
-import com.example.backend.domain.ext.SmsGateway;
+import com.example.backend.application.ext.SmsGateway;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;

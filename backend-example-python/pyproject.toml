@@ -24,3 +24,9 @@ dev = [
 
 [tool.uv]
 index-url = "https://mirrors.aliyun.com/pypi/simple/"
+
+[tool.mypy]
+mypy_path = "src"
+packages = ["app"]
+explicit_package_bases = true
+namespace_packages = true

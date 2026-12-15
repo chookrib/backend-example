@@ -1,8 +1,8 @@
 package com.example.backend.adapter.driving;
 
 import com.example.backend.application.user.UserAuthService;
-import com.example.backend.application.user.UserDto;
-import com.example.backend.application.user.UserQueryHandler;
+import com.example.backend.application.user.query.UserDto;
+import com.example.backend.application.user.query.UserQueryHandler;
 import com.example.backend.utility.ValueUtility;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.stereotype.Component;

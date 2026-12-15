@@ -2,7 +2,7 @@ package com.example.backend.application.user;
 
 import com.example.backend.application.ApplicationException;
 import com.example.backend.domain.user.User;
-import com.example.backend.domain.user.UserRepository;
+import com.example.backend.application.user.repository.UserRepository;
 import com.example.backend.utility.CryptoUtility;
 import com.example.backend.utility.ValueUtility;
 import org.springframework.beans.factory.annotation.Value;

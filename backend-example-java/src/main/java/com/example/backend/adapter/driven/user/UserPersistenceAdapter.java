@@ -2,13 +2,12 @@ package com.example.backend.adapter.driven.user;
 
 import com.example.backend.adapter.driven.DatabaseAdapter;
 import com.example.backend.adapter.driven.PersistenceException;
-import com.example.backend.application.user.UserDto;
-import com.example.backend.application.user.UserQueryCriteria;
-import com.example.backend.application.user.UserQueryHandler;
-import com.example.backend.application.user.UserQuerySortFields;
+import com.example.backend.application.user.query.UserDto;
+import com.example.backend.application.user.query.UserQueryCriteria;
+import com.example.backend.application.user.query.UserQueryHandler;
+import com.example.backend.application.user.query.UserQuerySortFields;
+import com.example.backend.application.user.repository.UserRepository;
 import com.example.backend.domain.user.User;
-import com.example.backend.domain.user.UserRepository;
-import com.example.backend.domain.user.UserUniquenessValidator;
 import com.example.backend.utility.CryptoUtility;
 import com.example.backend.utility.ValueUtility;
 import org.springframework.dao.support.DataAccessUtils;
@@ -23,7 +22,7 @@ import java.util.*;
  * 用户持久化 Adapter
  */
 @Component
-public class UserPersistenceAdapter implements UserRepository, UserUniquenessValidator, UserQueryHandler {
+public class UserPersistenceAdapter implements UserRepository, UserQueryHandler {
 
     private final DatabaseAdapter databaseAdapter;
     private final String tableName;
@@ -156,7 +155,7 @@ public class UserPersistenceAdapter implements UserRepository, UserUniquenessVal
     @Override
     public void deleteById(String id) {
         if (ValueUtility.isBlank(id)) {
-            return;
+            throw new PersistenceException("根据 Id 删除用户时必须提供 Id 参数");
         }
         databaseAdapter.getJdbcTemplate().update(
                 "DELETE FROM %s WHERE u_id = ?".formatted(tableName), id
@@ -166,7 +165,7 @@ public class UserPersistenceAdapter implements UserRepository, UserUniquenessVal
     @Override
     public Optional<User> findById(String id) {
         if (ValueUtility.isBlank(id)) {
-            return Optional.empty();
+            throw new PersistenceException("根据 Id 查找用户时必须提供 Id 参数");
         }
         // SqlRowSet sqlRowSet = databaseAdapter.getJdbcTemplate().queryForRowSet(
         //         "SELECT * FROM %s WHERE u_id = ?".formatted(tableName), id
@@ -187,7 +186,9 @@ public class UserPersistenceAdapter implements UserRepository, UserUniquenessVal
 
     @Override
     public User findByIdOrThrow(String id) {
-        return findById(id).orElseThrow(() -> new PersistenceException("用户 %s 不存在".formatted(id)));
+        return findById(id).orElseThrow(
+                () -> new PersistenceException("无法找到 Id 为 %s 的用户".formatted(id))
+        );
     }
 
     @Override
@@ -217,7 +218,7 @@ public class UserPersistenceAdapter implements UserRepository, UserUniquenessVal
     @Override
     public User findByUsername(String username) {
         if (ValueUtility.isBlank(username)) {
-            return null;
+            throw new PersistenceException("查找用户时必须指定用户名");
         }
         // SqlRowSet sqlRowSet = databaseAdapter.getJdbcTemplate().queryForRowSet(
         //         "SELECT * FROM %s WHERE LOWER(u_username) = LOWER(?)".formatted(tableName), username
@@ -236,12 +237,11 @@ public class UserPersistenceAdapter implements UserRepository, UserUniquenessVal
     }
 
     // =================================================================================================================
-    // UserUniqueSpecification
 
     @Override
-    public boolean isUsernameAvailable(String username) {
+    public boolean existsByUsername(String username) {
         if (ValueUtility.isBlank(username)) {
-            throw new PersistenceException("无法检查 username 为空字符串时是否可用");
+            throw new PersistenceException("无法检查用户名为空的用户是否存在");
         }
         Integer count = databaseAdapter.getJdbcTemplate().queryForObject(
                 "SELECT COUNT(*) FROM %s WHERE LOWER(u_username) = LOWER(?)".formatted(tableName),
@@ -251,9 +251,9 @@ public class UserPersistenceAdapter implements UserRepository, UserUniquenessVal
     }
 
     @Override
-    public boolean isNicknameAvailable(String nickname) {
+    public boolean existsByNickname(String nickname) {
         if (ValueUtility.isBlank(nickname)) {
-            throw new PersistenceException("无法检查 nickname 为空字符串时是否可用");
+            throw new PersistenceException("无法检查昵称为空的用户是否存在");
         }
         Integer count = databaseAdapter.getJdbcTemplate().queryForObject(
                 "SELECT COUNT(*) FROM %s WHERE LOWER(u_nickname) = LOWER(?)".formatted(tableName),
@@ -263,9 +263,9 @@ public class UserPersistenceAdapter implements UserRepository, UserUniquenessVal
     }
 
     @Override
-    public boolean isMobileAvailable(String mobile) {
+    public boolean existsByMobile(String mobile) {
         if (ValueUtility.isBlank(mobile)) {
-            throw new PersistenceException("无法检查 mobile 为空字符串时是否可用");
+            throw new PersistenceException("无法检查手机号码为空的用户是否存在");
         }
         Integer count = databaseAdapter.getJdbcTemplate().queryForObject(
                 "SELECT COUNT(*) FROM %s WHERE LOWER(u_mobile) = LOWER(?)".formatted(tableName),
