@@ -100,7 +100,7 @@ public class UserProfileService {
     public void bindMobile(String userId, String mobile, String code) {
         code = ValueUtility.requireNotBlank(code, "验证码不能为空");
         User user = userRepository.findById(userId).orElseThrow(() -> new ApplicationException("用户不存在"));
-        String key = user.getId() + "_" + mobile;
+        String key = user.getId() + "_" + user.getMobile();
         if (!mobileCodeMap.getOrDefault(key, "").equals(code)) {
             throw new ApplicationException("验证码错误");
         }

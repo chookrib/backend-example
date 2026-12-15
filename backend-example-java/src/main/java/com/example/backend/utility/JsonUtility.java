@@ -46,6 +46,8 @@ public class JsonUtility {
      */
     public static JsonNode deserialize(String data, String message) {
         try {
+            // OBJECT_MAPPER.readTree(null) 报错
+            // OBJECT_MAPPER.readTree("") 返回 MissingNode，
             return OBJECT_MAPPER.readTree(data);
         } catch (JsonProcessingException ex) {
             throw new UtilityException(message, ex);

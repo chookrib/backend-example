@@ -75,7 +75,7 @@ class UserManageService:
                 raise ApplicationException("昵称已存在")
 
             if (user.mobile.lower() != mobile_old.lower() and not value_utility.is_blank(user.mobile) and
-                    await self.user_repository.exists_by_nickname(user.mobile)):
+                    await self.user_repository.exists_by_mobile(user.mobile)):
                 raise ApplicationException("手机号已存在")
 
             await self.user_repository.update(user)

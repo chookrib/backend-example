@@ -90,7 +90,7 @@ class UserProfileService:
         if user is None:
             raise ApplicationException("用户不存在")
 
-        key = user.id + "_" + mobile
+        key = user.id + "_" + user.mobile
         if self.mobile_code.get(key, "") != code:
             raise ApplicationException("验证码错误")
 

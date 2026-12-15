@@ -216,7 +216,8 @@ def to_decimal_allow_blank_or_throw(value, message: str | None = None) -> Decima
 
 def get_current_datetime_ms() -> datetime:
     """获取当前时间，精度到毫秒"""
-    return datetime.now().replace(microsecond=(datetime.now().microsecond // 1000) * 1000)
+    now = datetime.now()
+    return now.replace(microsecond=(now.microsecond // 1000) * 1000)
 
 
 def get_current_datetime_sec() -> datetime:
@@ -423,6 +424,8 @@ def ttl_to_minute(ttl: str | None) -> int:
         num = int(match.group(1))
     except Exception as ex:
         raise UtilityException("TTL 配置错误，时长应为正整数") from ex
+    if num < 1:
+        raise UtilityException("TTL 配置错误，时长应为正整数（不能为 0）")
 
     unit = match.group(2)
     match unit:

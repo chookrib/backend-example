@@ -18,12 +18,21 @@ class JsonExtractor:
             return None
 
         node = self.root_node
+
+        # for name in names:
+        #     if not hasattr(node, "get"):
+        #         return None
+        #     node = node.get(name)
+        #     if node is None:
+        #         return None
+
         for name in names:
-            if not hasattr(node, "get"):
+            if not isinstance(node, dict):
                 return None
-            node = node.get(name)
-            if node is None:
+            if name not in node:
                 return None
+            node = node[name]
+
         return node
 
     def get_node_or_throw(self, name_arg: str | list[str], message: str | None = None):

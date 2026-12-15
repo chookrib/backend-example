@@ -6,6 +6,7 @@ import com.example.backend.utility.JsonUtility;
 import com.example.backend.utility.ValueUtility;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.MissingNode;
+import com.fasterxml.jackson.databind.node.NullNode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -13,7 +14,6 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
-import java.util.Map;
 
 /**
  * JSON 测试 Controller
@@ -23,24 +23,35 @@ public class TestJsonController {
 
     private static final Logger logger = LoggerFactory.getLogger(TestJsonController.class);
 
-    @RequestMapping(value = "/api/test/json/deserialize", method = RequestMethod.GET)
-    public Result testJsonDeserialize() {
-        JsonNode jsonNode1 = JsonUtility.deserialize("");
-        // JsonNode jsonNodeNull = JsonUtility.deserialize(null);   // argument "content" is null
-        return Result.okData(Map.of(
-                "blankIsMissingNode", jsonNode1 instanceof MissingNode, // true
-                "blankIsNull", jsonNode1 == null    // false
-        ));
+    @RequestMapping(value = "/api/test/json/serialize", method = RequestMethod.GET)
+    public Result testJsonSerialize() {
+        return Result.okData(
+                ValueUtility.LinkedHashMapBuilder.of()
+                        .put("serializeNull", JsonUtility.serialize(null))
+                        .put("serializeBlank", JsonUtility.serialize(""))
+                        .put("serializeStrEn", JsonUtility.serialize("Test"))
+                        .put("serializeStrCn", JsonUtility.serialize("测试"))
+                        .build()
+        );
     }
 
-    @RequestMapping(value = "/api/test/json/basic", method = RequestMethod.GET)
-    public Result testJsonBasic() {
+    @RequestMapping(value = "/api/test/json/deserialize", method = RequestMethod.GET)
+    public Result testJsonDeserialize() {
         return Result.okData(
-                new ValueUtility.LinkedHashMapBuilder<String, Object>()
-                        .put("serializeEmpty", JsonUtility.serialize(""))
-                        .put("serializeNull", JsonUtility.serialize(null))
-                        .put("deserializeEmpty", JsonUtility.deserialize(""))
-                        .put("deserializeNull", JsonUtility.deserialize("null"))
+                ValueUtility.LinkedHashMapBuilder.of()
+                        // .put("deserializeNull", JsonUtility.deserialize(null))  // argument "content" is null
+                        .put("deserializeBlank", JsonUtility.deserialize(""))
+                        .put("deserializeBlankClass", JsonUtility.deserialize("").getClass())   // com.fasterxml.jackson.databind.node.MissingNode
+                        .build()
+        );
+    }
+
+    @RequestMapping(value = "/api/test/json/as-text", method = RequestMethod.GET)
+    public Result testJsonAsText() {
+        return Result.okData(
+                ValueUtility.LinkedHashMapBuilder.<String, Object>of()
+                        .put("missingNodeAsText", MissingNode.getInstance().asText())   // ""
+                        .put("nullNodeAsText", NullNode.getInstance().asText())         // "null"
                         .build()
         );
     }
@@ -63,7 +74,7 @@ public class TestJsonController {
         JsonExtractor jsonExtractor = new JsonExtractor(jsonString);
 
         return Result.okData(
-                new ValueUtility.LinkedHashMapBuilder<String, Object>()
+                ValueUtility.LinkedHashMapBuilder.<String, Object>of()
                         .put("test1", jsonExtractor.getStringOrEmpty("1"))
                         .put("test2", jsonExtractor.getStringOrEmpty(List.of("1", "1_1")))
                         .put("test3", jsonExtractor.getStringOrEmpty(List.of("1", "1_1", "1_1_1")))

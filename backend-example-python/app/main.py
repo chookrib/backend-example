@@ -9,10 +9,11 @@ from fastapi.concurrency import asynccontextmanager
 from fastapi.responses import JSONResponse
 
 from app.adapter.adapter_exception import AdapterException
-from app.application.application_exception import ApplicationException
-from app.domain.domain_exception import DomainException
+from app.adapter.driving.no_permission_exception import NoPermissionException
 from app.adapter.driving.result import Result
 from app.application.application_config import application_config
+from app.application.application_exception import ApplicationException
+from app.domain.domain_exception import DomainException
 from app.utility import json_utility
 from app.utility.utility_exception import UtilityException
 
@@ -104,6 +105,16 @@ async def not_login_exception_handler(request: Request, ex: NotLoginException):
         content=Result.error(
             code=result_code_constants.ERROR_NOT_LOGIN,
             message=f"未登录",
+        ).to_dict()
+    )
+
+
+@app.exception_handler(NoPermissionException)
+async def no_permission_exception_handler(request: Request, ex: NoPermissionException):
+    return JSONResponse(
+        content=Result.error(
+            code=result_code_constants.ERROR_DEFAULT,
+            message=f"无权限",
         ).to_dict()
     )
 

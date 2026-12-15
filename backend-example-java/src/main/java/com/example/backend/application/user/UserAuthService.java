@@ -20,9 +20,6 @@ import java.util.Optional;
 @Component
 public class UserAuthService {
 
-    // access-token-ttl 业务上限：30 天，防止配置笔误产生超长期凭证（无状态 JWT 签发后无法撤销）
-    private static final int ACCESS_TOKEN_TTL_MAX_MINUTE = 30 * 24 * 60;
-
     private final UserRepository userRepository;
     private final String accessTokenJwtSecret;
     private final int accessTokenTtlMinute;
@@ -37,9 +34,6 @@ public class UserAuthService {
             this.accessTokenTtlMinute = ValueUtility.ttlToMinute(accessTokenTtl);
         } catch (Exception ex) {
             throw new ApplicationException("app.access-token-ttl 配置错误: " + ex.getMessage(), ex);
-        }
-        if (this.accessTokenTtlMinute > ACCESS_TOKEN_TTL_MAX_MINUTE) {
-            throw new ApplicationException("app.access-token-ttl 超出业务上限（30 天）");
         }
     }
 

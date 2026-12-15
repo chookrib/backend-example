@@ -8,7 +8,7 @@ from app.utility import value_utility
 from app.utility.utility_exception import UtilityException
 
 
-def serialize(data: Any, message: str = "序列化 JSON 失败"):
+def serialize(data: Any, message: str = "序列化 JSON 失败") -> str:
     """序列化为 JSON 字符串"""
     try:
         return json.dumps(
@@ -20,9 +20,13 @@ def serialize(data: Any, message: str = "序列化 JSON 失败"):
         raise UtilityException(message) from ex
 
 
-def deserialize(data: str, message: str = "反序列化 JSON 失败"):
+def deserialize(data: str, message: str = "反序列化 JSON 失败") -> Any:
     """反序列化 JSON 字符串"""
+    if value_utility.is_blank(data):
+        return None
     try:
+        # json.loads(None) 报错
+        # json.loads("") 报错
         return json.loads(data)
     except Exception as ex:
         raise UtilityException(message) from ex

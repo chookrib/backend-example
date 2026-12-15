@@ -74,8 +74,8 @@ def get_sort_options(json_node) -> dict[str, bool]:
         if not isinstance(n, dict):
             continue
 
-        field = n.get("field", "")
-        order = n.get("order", "")
+        field = n.get("field") or ""
+        order = n.get("order") or ""
 
         if value_utility.is_blank(field):
             raise ControllerException("排序字段不能为空")

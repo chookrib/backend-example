@@ -11,18 +11,20 @@ router = APIRouter()
 
 @router.get("/api/test/json/serialize")
 async def test_json_serialize(request: Request):
-    return Result.ok(data=json_utility.serialize({
-        "cn": "测试",
-        "中文": "中文"
-    }))
-
-@router.get("/api/test/json/basic")
-async def test_json_basic(request: Request):
     return Result.ok(data={
-        "serializeEmpty": json_utility.serialize(""),
-        "serializeNull": json_utility.serialize(None),
-        "deserializeEmpty": json_utility.deserialize(""),
-        "deserializeNull": json_utility.deserialize("null")
+        "serializeNone": json_utility.serialize(None),
+        "serializeStringBlank": json_utility.serialize(""),
+        "serializeStringEnglish": json_utility.serialize("Test"),
+        "serializeStringChinese": json_utility.serialize("测试"),
+    })
+
+@router.get("/api/test/json/deserialize")
+async def test_json_deserialize(request: Request):
+    return Result.ok(data={
+        # "deserializeNone": json_utility.deserialize(None),  # 反序列化 JSON 失败
+        "deserializeStringBlank": json_utility.deserialize(""), # None
+        "deserializeStringBlankType": type(json_utility.deserialize("")).__name__,
+        "deserializeStringNull": json_utility.deserialize("null"),  # None
     })
 
 @router.get("/api/test/json/extractor")
