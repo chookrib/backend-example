@@ -53,7 +53,7 @@ async def lifespan(app: FastAPI):
 
     # 服务初始化
     from app.ioc_container import ioc_container
-    from app.domain.user.user_repository import UserRepository
+    from app.application.user.repository.user_repository import UserRepository
     user_repository = ioc_container.resolve(UserRepository)
     await user_repository.init()
 

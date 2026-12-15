@@ -158,7 +158,7 @@ ioc_container.register(cls=TestLockService)
 
 # ======================================================================================================================
 # 注册 Driven Adapter - Gateway
-from app.domain.ext.sms_gateway import SmsGateway
+from app.application.ext.sms_gateway import SmsGateway
 from app.adapter.driven.ext.sms_gateway_adapter import SmsGatewayAdapter
 
 ioc_container.register(cls=SmsGateway, provider_cls=SmsGatewayAdapter)
@@ -166,14 +166,12 @@ ioc_container.register(cls=SmsGateway, provider_cls=SmsGatewayAdapter)
 # ======================================================================================================================
 # 注册 Driven Adapter - Persistence
 from app.adapter.driven.database_adapter import DatabaseAdapter
-from app.domain.user.user_repository import UserRepository
-from app.domain.user.user_uniqueness_validator import UserUniquenessValidator
-from app.application.user.user_query_handler import UserQueryHandler
+from app.application.user.repository.user_repository import UserRepository
+from app.application.user.query.user_query_handler import UserQueryHandler
 from app.adapter.driven.user.user_persistence_adapter import UserPersistenceAdapter
 
 ioc_container.register(cls=DatabaseAdapter)
 ioc_container.register(cls=UserRepository, provider_cls=UserPersistenceAdapter)
-ioc_container.register(cls=UserUniquenessValidator, provider_cls=UserPersistenceAdapter)
 ioc_container.register(cls=UserQueryHandler, provider_cls=UserPersistenceAdapter)
 
 # ======================================================================================================================

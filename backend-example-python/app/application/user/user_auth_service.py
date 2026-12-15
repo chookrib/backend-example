@@ -2,7 +2,7 @@ from datetime import datetime, timedelta
 
 from app.application.application_config import application_config
 from app.application.application_exception import ApplicationException
-from app.domain.user.user_repository import UserRepository
+from app.application.user.repository.user_repository import UserRepository
 from app.utility import crypto_utility, value_utility
 
 

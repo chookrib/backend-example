@@ -131,7 +131,7 @@ public class User {
      */
     public void changeNickname(String nickname) {
         nickname = ValueUtility.requireNotBlank(nickname, "昵称不能为空");
-        LocalDateTime updatedAt = ValueUtility.getCurrentDateTimeSec();
+        LocalDateTime updatedAt = ValueUtility.getCurrentDateTimeMs();
 
         this.nickname = nickname;
         this.updatedAt = updatedAt;

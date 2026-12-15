@@ -1,6 +1,6 @@
 import logging
 
-from app.domain.ext.sms_gateway import SmsGateway
+from app.application.ext.sms_gateway import SmsGateway
 
 logger = logging.getLogger(__name__)
 

@@ -4,17 +4,16 @@ import aiosqlite
 
 from app.adapter.driven.database_adapter import DatabaseAdapter
 from app.adapter.driven.persistence_exception import PersistenceException
-from app.application.user import user_query_sort_fields
-from app.application.user.user_dto import UserDto
-from app.application.user.user_query_criteria import UserQueryCriteria
-from app.application.user.user_query_handler import UserQueryHandler
+from app.application.user.query import user_query_sort_fields
+from app.application.user.query.user_dto import UserDto
+from app.application.user.query.user_query_criteria import UserQueryCriteria
+from app.application.user.query.user_query_handler import UserQueryHandler
+from app.application.user.repository.user_repository import UserRepository
 from app.domain.user.user import User
-from app.domain.user.user_repository import UserRepository
-from app.domain.user.user_uniqueness_validator import UserUniquenessValidator
 from app.utility import crypto_utility, value_utility
 
 
-class UserPersistenceAdapter(UserRepository, UserUniquenessValidator, UserQueryHandler):
+class UserPersistenceAdapter(UserRepository, UserQueryHandler):
     """用户持久化 Adapter"""
 
     def __init__(self, database_adapter: DatabaseAdapter):
@@ -60,17 +59,16 @@ class UserPersistenceAdapter(UserRepository, UserUniquenessValidator, UserQueryH
                 nickname=row_dict.get("u_nickname", ""),
                 mobile=row_dict.get("u_mobile", ""),
                 # is_admin=bool(row_dict.get("u_is_admin", False)),
-                is_admin = value_utility.to_bool_or_throw(row_dict.get("u_is_admin")),
+                is_admin=value_utility.to_bool_or_throw(row_dict.get("u_is_admin")),
                 created_at=value_utility.to_datetime_or_throw(row_dict.get("u_created_at")),
                 updated_at=value_utility.to_datetime_or_none(row_dict.get("u_updated_at"))
             )
         except Exception as ex:
-            raise PersistenceException("重建 User 失败") from ex
+            raise PersistenceException("User 数据映射失败") from ex
 
-
-    async def insert(self, entity: User) -> None:
+    async def insert(self, entity: User) -> int:
         async with self.database_adapter.get_connection() as conn:
-            await conn.execute(f"""
+            cursor = await conn.execute(f"""
                 INSERT INTO {self.table_name} (
                     u_id, u_username, u_password, u_nickname, u_mobile, u_is_admin, u_created_at, u_updated_at
                 ) VALUES (
@@ -86,11 +84,13 @@ class UserPersistenceAdapter(UserRepository, UserUniquenessValidator, UserQueryH
                 value_utility.format_datetime(entity.created_at),
                 value_utility.format_datetime(entity.updated_at) if entity.updated_at is not None else ""
             ))
+            affected_rows = cursor.rowcount
             await conn.commit()
+            return affected_rows
 
-    async def update(self, entity: User) -> None:
+    async def update(self, entity: User) -> int:
         async with self.database_adapter.get_connection() as conn:
-            await conn.execute(f"""
+            cursor = await conn.execute(f"""
                 UPDATE {self.table_name}
                     SET u_username   = ?,
                         u_password   = ?,
@@ -110,15 +110,19 @@ class UserPersistenceAdapter(UserRepository, UserUniquenessValidator, UserQueryH
                 value_utility.format_datetime(entity.updated_at) if entity.updated_at is not None else "",
                 entity.id
             ))
+            affected_rows = cursor.rowcount
             await conn.commit()
+            return affected_rows
 
-    async def delete_by_id(self, id: str) -> None:
+    async def delete_by_id(self, id: str) -> int:
         if value_utility.is_blank(id):
-            return None
+            return 0
         async with self.database_adapter.get_connection() as conn:
-            await conn.execute(f"DELETE FROM {self.table_name} WHERE u_id = ?", (id,))
-            # await conn.execute(f"DELETE FROM {self.table_name} WHERE u_id = ?", [id])
+            cursor = await conn.execute(f"DELETE FROM {self.table_name} WHERE u_id = ?", (id,))
+            # await conn.execute(f"DELETE FROM {self.table_name} WHERE u_id = ?", (id))
+            affected_rows = cursor.rowcount
             await conn.commit()
+            return affected_rows
 
     async def find_by_id(self, id: str) -> User | None:
         if value_utility.is_blank(id):
@@ -131,12 +135,6 @@ class UserPersistenceAdapter(UserRepository, UserUniquenessValidator, UserQueryH
                     return self.to_entity(row)
                 return None
 
-    async def find_by_id_or_throw(self, id: str) -> User:
-        entity = await self.find_by_id(id)
-        if not entity:
-            raise PersistenceException(f"用户 {id} 不存在")
-        return entity
-
     async def find_by_ids(self, ids: list[str]) -> list[User]:
         if not ids or len(ids) == 0:
             return []
@@ -148,8 +146,6 @@ class UserPersistenceAdapter(UserRepository, UserUniquenessValidator, UserQueryH
                 return [self.to_entity(row) for row in rows]
 
     async def find_by_username(self, username: str) -> User | None:
-        if value_utility.is_blank(username):
-            return None
         async with self.database_adapter.get_connection() as conn:
             conn.row_factory = aiosqlite.Row
             async with conn.execute(f"SELECT * FROM {self.table_name} WHERE LOWER(u_username) = LOWER(?)",
@@ -162,38 +158,32 @@ class UserPersistenceAdapter(UserRepository, UserUniquenessValidator, UserQueryH
     # ==================================================================================================================
     # UserUniqueSpecification
 
-    async def is_username_available(self, username: str) -> bool:
-        if value_utility.is_blank(username):
-            raise PersistenceException("无法检查 username 为空字符串时是否可用")
+    async def exists_by_username(self, username: str) -> bool:
         async with self.database_adapter.get_connection() as conn:
             conn.row_factory = aiosqlite.Row
             async with conn.execute(f"SELECT * FROM {self.table_name} WHERE LOWER(u_username) = LOWER(?)",
                                     (username,)) as cursor:
                 row = await cursor.fetchone()
                 # print(row)
-                return row is None
+                return row is not None
 
-    async def is_nickname_available(self, nickname: str) -> bool:
-        if value_utility.is_blank(nickname):
-            raise PersistenceException("无法检查 nickname 为空字符串时是否可用")
+    async def exists_by_nickname(self, nickname: str) -> bool:
         async with self.database_adapter.get_connection() as conn:
             conn.row_factory = aiosqlite.Row
             async with conn.execute(f"SELECT * FROM {self.table_name} WHERE LOWER(u_nickname) = LOWER(?)",
                                     (nickname,)) as cursor:
                 row = await cursor.fetchone()
                 # print(row)
-                return row is None
+                return row is not None
 
-    async def is_mobile_available(self, mobile: str) -> bool:
-        if value_utility.is_blank(mobile):
-            raise PersistenceException("无法检查 mobile 为空字符串时是否可用")
+    async def exists_by_mobile(self, mobile: str) -> bool:
         async with self.database_adapter.get_connection() as conn:
             conn.row_factory = aiosqlite.Row
             async with conn.execute(f"SELECT * FROM {self.table_name} WHERE LOWER(u_mobile) = LOWER(?)",
                                     (mobile,)) as cursor:
                 row = await cursor.fetchone()
                 # print(row)
-                return row is None
+                return row is not None
 
     # ==================================================================================================================
     # UserQueryHandler
@@ -214,7 +204,7 @@ class UserPersistenceAdapter(UserRepository, UserUniquenessValidator, UserQueryH
                 updated_at=value_utility.to_datetime_or_none(row_dict.get("u_updated_at"))
             )
         except Exception as ex:
-            raise PersistenceException("重建 UserDto 失败") from ex
+            raise PersistenceException("UserDto 数据映射失败") from ex
 
     def build_query_criteria_sql(self, criteria: UserQueryCriteria) -> tuple[str, list]:
         """构造查询 SQL"""
@@ -234,13 +224,13 @@ class UserPersistenceAdapter(UserRepository, UserUniquenessValidator, UserQueryH
         user_query_sort_fields.USERNAME: "u_username"
     }
 
-    def build_query_sort_sql(self, sort_options: dict[str, str] | None = None) -> str:
+    def build_query_sort_sql(self, sort_options: dict[str, bool] | None = None) -> str:
         """构造排序 SQL"""
         sqls = []
         if sort_options is not None:
             for key, value in sort_options.items():
                 if key in self.SORT_FIELD_MAP:
-                    sqls.append(f"{self.SORT_FIELD_MAP[key]} {value}")
+                    sqls.append(f"{self.SORT_FIELD_MAP[key]} {"ASC" if value else "DESC"}")
 
         if not sqls:
             sqls.append("u_created_at DESC")
@@ -259,12 +249,6 @@ class UserPersistenceAdapter(UserRepository, UserUniquenessValidator, UserQueryH
                     return self.to_dto(row)
                 return None
 
-    async def query_by_id_or_throw(self, id: str) -> UserDto:
-        dto = await self.query_by_id(id)
-        if not dto:
-            raise PersistenceException(f"用户 {id} 不存在")
-        return dto
-
     async def query_count(self, criteria: UserQueryCriteria) -> int:
         criteria_sql, params = self.build_query_criteria_sql(criteria)
         async with self.database_adapter.get_connection() as conn:
@@ -273,8 +257,9 @@ class UserPersistenceAdapter(UserRepository, UserUniquenessValidator, UserQueryH
                 row = await cursor.fetchone()
                 return row[0] if row else 0
 
-    async def query(self, criteria: UserQueryCriteria, sort_options: dict[str, str] | None = None) -> list[
-        UserDto]:
+    async def query(
+            self, criteria: UserQueryCriteria, sort_options: dict[str, bool] | None = None
+    ) -> list[UserDto]:
         criteria_sql, params = self.build_query_criteria_sql(criteria)
         sort_sql = self.build_query_sort_sql(sort_options)
         async with self.database_adapter.get_connection() as conn:
@@ -283,9 +268,10 @@ class UserPersistenceAdapter(UserRepository, UserUniquenessValidator, UserQueryH
                 rows = await cursor.fetchall()
                 return [self.to_dto(row) for row in rows]
 
-    async def query_page(self, page_num: int, page_size: int, criteria: UserQueryCriteria,
-                            sort_options: dict[str, str] | None = None) \
-            -> list[UserDto]:
+    async def query_page(
+            self, page_num: int, page_size: int, criteria: UserQueryCriteria,
+            sort_options: dict[str, bool] | None = None
+    ) -> list[UserDto]:
         criteria_sql, params = self.build_query_criteria_sql(criteria)
         sort_sql = self.build_query_sort_sql(sort_options)
         offset = (page_num - 1) * page_size

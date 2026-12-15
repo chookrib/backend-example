@@ -3,18 +3,19 @@ import logging
 from fastapi import APIRouter, Request
 
 from app.adapter.driving import request_identity_resolver, request_value_resolver
+from app.adapter.driving.controller_exception import ControllerException
 from app.adapter.driving.result import Result
 from app.application.user.user_manage_service import UserManageService
-from app.application.user.user_query_criteria import UserQueryCriteria
-from app.application.user.user_query_handler import UserQueryHandler
+from app.application.user.query.user_query_criteria import UserQueryCriteria
+from app.application.user.query.user_query_handler import UserQueryHandler
 from app.ioc_container import ioc_container
 from app.utility import value_utility
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
 
-user_manage_service = ioc_container.resolve(UserManageService)
-user_query_handler = ioc_container.resolve(UserQueryHandler)
+user_manage_service: UserManageService = ioc_container.resolve(UserManageService)
+user_query_handler: UserQueryHandler = ioc_container.resolve(UserQueryHandler)
 
 
 @router.post("/api/admin/user/list")
@@ -51,7 +52,10 @@ async def user_get(request: Request):
     await request_identity_resolver.check_admin_permission(request)
 
     id = value_utility.require_not_blank(request.query_params.get("id"), "缺少 Id 参数")
-    user_dto = await user_query_handler.query_by_id_or_throw(id)
+    user_dto = await user_query_handler.query_by_id(id)
+    if user_dto is None:
+        raise ControllerException("用户不存在")
+
     # return Result.ok(data=user_dto.to_json())
     return Result.ok(data={"item": user_dto})
 

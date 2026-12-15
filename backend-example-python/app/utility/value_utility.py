@@ -1,19 +1,21 @@
 import re
 from datetime import datetime, date, time
 from decimal import Decimal, ROUND_HALF_UP
-from typing import Any
+from typing import TypeVar
 
 from app.utility.utility_exception import UtilityException
 
+T = TypeVar('T')
 
-def require_non_none(value: Any, message: str = "值不能为 None") -> Any:
+
+def require_non_none(value: T | None, message: str = "值不能为 None") -> T:
     """当值为 None 时抛出指定消息异常，否则返回值"""
     if value is None:
         raise UtilityException(message)
     return value
 
 
-def default_if_none(value: Any, default_value: Any) -> Any:
+def default_if_none(value: T | None, default_value: T) -> T:
     """当值为 None 时返回默认值，否则返回值，此方法不判断提供的默认值是否为 null"""
     return default_value if value is None else value
 

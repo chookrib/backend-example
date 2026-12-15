@@ -2,7 +2,7 @@ from starlette.requests import Request
 
 from app.adapter.driving.not_login_exception import NotLoginException
 from app.application.user.user_auth_service import UserAuthService
-from app.application.user.user_query_handler import UserQueryHandler
+from app.application.user.query.user_query_handler import UserQueryHandler
 from app.ioc_container import ioc_container
 from app.utility import value_utility
 

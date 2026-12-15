@@ -12,28 +12,23 @@ class UserRepository(ABC):
         pass
 
     @abstractmethod
-    async def insert(self, entity: User) -> None:
+    async def insert(self, entity: User) -> int:
         """插入"""
         pass
 
     @abstractmethod
-    async def update(self, entity: User) -> None:
+    async def update(self, entity: User) -> int:
         """更新"""
         pass
 
     @abstractmethod
-    async def delete_by_id(self, id: str) -> None:
+    async def delete_by_id(self, id: str) -> int:
         """根据 id 删除"""
         pass
 
     @abstractmethod
     async def find_by_id(self, id: str) -> User | None:
         """根据 id 查询，找不到返回 None"""
-        pass
-
-    @abstractmethod
-    async def find_by_id_or_throw(self, id: str) -> User:
-        """根据 id 查询，找不到抛出异常"""
         pass
 
     @abstractmethod
@@ -45,3 +40,19 @@ class UserRepository(ABC):
     async def find_by_username(self, username: str) -> User | None:
         """根据用户名查询，找不到返回 None"""
         pass
+
+    @abstractmethod
+    async def exists_by_username(self, username: str) -> bool:
+        """用户名是否存在"""
+        pass
+
+    @abstractmethod
+    async def exists_by_nickname(self, nickname: str) -> bool:
+        """昵称是否存在"""
+        pass
+
+    @abstractmethod
+    async def exists_by_mobile(self, mobile: str) -> bool:
+        """手机号是否存在"""
+        pass
+

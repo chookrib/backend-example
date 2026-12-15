@@ -42,7 +42,7 @@ public class ControllerExceptionHandler {
      */
     @ExceptionHandler(value = NoPermissionException.class)
     @ResponseBody
-    public Result noPermissionExceptionHandler(NotLoginException ex) {
+    public Result noPermissionExceptionHandler(NoPermissionException ex) {
         return Result.error(ResultCodeConstants.ERROR_DEFAULT, "无权限");
     }
 

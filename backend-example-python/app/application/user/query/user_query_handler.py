@@ -1,0 +1,30 @@
+from abc import ABC, abstractmethod
+
+from app.application.user.query.user_dto import UserDto
+from app.application.user.query.user_query_criteria import UserQueryCriteria
+
+
+class UserQueryHandler(ABC):
+    """用户查询Handler接口"""
+
+    @abstractmethod
+    async def query_by_id(self, id: str) -> UserDto | None:
+        """根据 id 查询，找不到返回 None"""
+        pass
+
+    @abstractmethod
+    async def query_count(self, criteria: UserQueryCriteria) -> int:
+        """查询记录数"""
+        pass
+
+    @abstractmethod
+    async def query(self, criteria: UserQueryCriteria, sort_options: dict[str, bool] | None = None) -> list[UserDto]:
+        """查询"""
+        pass
+
+    @abstractmethod
+    async def query_page(
+            self, page_num: int, page_size: int, criteria: UserQueryCriteria, sort_options: dict[str, bool] | None = None
+    ) -> list[UserDto]:
+        """分页查询"""
+        pass

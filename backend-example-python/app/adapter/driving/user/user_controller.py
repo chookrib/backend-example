@@ -7,15 +7,15 @@ from app.adapter.driving.controller_exception import ControllerException
 from app.adapter.driving.result import Result
 from app.application.user.user_auth_service import UserAuthService
 from app.application.user.user_profile_service import UserProfileService
-from app.application.user.user_query_handler import UserQueryHandler
+from app.application.user.query.user_query_handler import UserQueryHandler
 from app.ioc_container import ioc_container
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
 
-user_auth_service = ioc_container.resolve(UserAuthService)
-user_profile_service = ioc_container.resolve(UserProfileService)
-user_query_handler = ioc_container.resolve(UserQueryHandler)
+user_auth_service: UserAuthService = ioc_container.resolve(UserAuthService)
+user_profile_service: UserProfileService = ioc_container.resolve(UserProfileService)
+user_query_handler: UserQueryHandler = ioc_container.resolve(UserQueryHandler)
 
 
 @router.post("/api/user/register")
@@ -49,7 +49,10 @@ async def login(request: Request):
 async def profile(request: Request):
     """取用户资料"""
     user_id = request_identity_resolver.require_login_user_id(request)
-    user_dto = await user_query_handler.query_by_id_or_throw(user_id)
+    user_dto = await user_query_handler.query_by_id(user_id)
+    if user_dto is None:
+        raise ControllerException("用户不存在")
+
     # return Result.ok(data=user_dto.to_json())
     return Result.ok(data={"profile": user_dto})
 

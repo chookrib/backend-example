@@ -13,7 +13,7 @@ router = APIRouter()
 from app.ioc_container import ioc_container
 from app.application.test.test_lock_service import TestLockService
 
-test_lock_service = ioc_container.resolve(TestLockService)
+test_lock_service: TestLockService = ioc_container.resolve(TestLockService)
 
 
 @router.get("/api/test/lock/set-count")

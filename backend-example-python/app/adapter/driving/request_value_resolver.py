@@ -59,9 +59,12 @@ def normalize_paging(page_num: int, page_size: int, total_count: int) -> tuple[i
 
 # =======================================================================================================================
 
-def get_sort_options(json_node) -> dict[str, str]:
+ORDER_ASC = ["asc", "ascending"]
+ORDER_DESC = ["desc", "descending"]
+
+def get_sort_options(json_node) -> dict[str, bool]:
     """取排序参数"""
-    sort_options: dict[str, str] = {}
+    sort_options: dict[str, bool] = {}
 
     # 检查节点是否为空或不是数组
     if json_node is None or not isinstance(json_node, list):
@@ -77,9 +80,11 @@ def get_sort_options(json_node) -> dict[str, str]:
         if value_utility.is_blank(field):
             raise ControllerException("排序字段不能为空")
 
-        if order is None or order.lower() not in ("asc", "desc"):
-            raise ControllerException("排序方向只能为 asc 或 desc")
-
-        sort_options[field] = order.upper()
+        if order.lower() in ORDER_ASC:
+            sort_options[field] = True
+        elif order.lower() in ORDER_DESC:
+            sort_options[field] = False
+        else:
+            raise ControllerException("排序方向值无效")
 
     return sort_options

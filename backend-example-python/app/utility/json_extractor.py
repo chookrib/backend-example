@@ -126,8 +126,9 @@ class JsonExtractor:
     def get_datetime_or_throw(self, name_arg: str | list[str], message: str | None = None) -> datetime:
         return value_utility.to_datetime_or_throw(self.get_string_or_empty(name_arg), message)
 
-    def get_datetime_allow_blank_or_throw(self, name_arg: str | list[str],
-                                          message: str | None = None) -> datetime | None:
+    def get_datetime_allow_blank_or_throw(
+            self, name_arg: str | list[str], message: str | None = None
+    ) -> datetime | None:
         return value_utility.to_datetime_allow_blank_or_throw(self.get_string_or_empty(name_arg), message)
 
     # =================================================================================================================
@@ -138,8 +139,9 @@ class JsonExtractor:
     def get_date_or_throw(self, name_arg: str | list[str], message: str | None = None) -> date:
         return value_utility.to_date_or_throw(self.get_string_or_empty(name_arg), message)
 
-    def get_date_allow_blank_or_throw(self, name_arg: str | list[str],
-                                      message: str | None = None) -> date | None:
+    def get_date_allow_blank_or_throw(
+            self, name_arg: str | list[str], message: str | None = None
+    ) -> date | None:
         return value_utility.to_date_allow_blank_or_throw(self.get_string_or_empty(name_arg), message)
 
     # =================================================================================================================
@@ -150,6 +152,7 @@ class JsonExtractor:
     def get_time_or_throw(self, name_arg: str | list[str], message: str | None = None) -> time:
         return value_utility.to_time_or_throw(self.get_string_or_empty(name_arg), message)
 
-    def get_time_allow_blank_or_throw(self, name_arg: str | list[str],
-                                      message: str | None = None) -> time | None:
+    def get_time_allow_blank_or_throw(
+            self, name_arg: str | list[str], message: str | None = None
+    ) -> time | None:
         return value_utility.to_time_allow_blank_or_throw(self.get_string_or_empty(name_arg), message)
