@@ -95,7 +95,7 @@ public class UserPersistenceAdapter implements UserRepository, UserQueryHandler 
                     ValueUtility.toDateTimeOrNull(rs.getString("u_updated_at"))
             );
         } catch (Exception ex) {
-            throw new PersistenceException("重建 User 失败", ex);
+            throw new PersistenceException("User 数据映射失败", ex);
         }
     }
 
@@ -155,7 +155,7 @@ public class UserPersistenceAdapter implements UserRepository, UserQueryHandler 
     @Override
     public void deleteById(String id) {
         if (ValueUtility.isBlank(id)) {
-            throw new PersistenceException("根据 Id 删除用户时必须提供 Id 参数");
+            return;
         }
         databaseAdapter.getJdbcTemplate().update(
                 "DELETE FROM %s WHERE u_id = ?".formatted(tableName), id
@@ -165,7 +165,7 @@ public class UserPersistenceAdapter implements UserRepository, UserQueryHandler 
     @Override
     public Optional<User> findById(String id) {
         if (ValueUtility.isBlank(id)) {
-            throw new PersistenceException("根据 Id 查找用户时必须提供 Id 参数");
+            return Optional.empty();
         }
         // SqlRowSet sqlRowSet = databaseAdapter.getJdbcTemplate().queryForRowSet(
         //         "SELECT * FROM %s WHERE u_id = ?".formatted(tableName), id
@@ -182,13 +182,6 @@ public class UserPersistenceAdapter implements UserRepository, UserQueryHandler 
                 id
         );
         return Optional.ofNullable(DataAccessUtils.singleResult(list));
-    }
-
-    @Override
-    public User findByIdOrThrow(String id) {
-        return findById(id).orElseThrow(
-                () -> new PersistenceException("无法找到 Id 为 %s 的用户".formatted(id))
-        );
     }
 
     @Override
@@ -217,9 +210,6 @@ public class UserPersistenceAdapter implements UserRepository, UserQueryHandler 
 
     @Override
     public User findByUsername(String username) {
-        if (ValueUtility.isBlank(username)) {
-            throw new PersistenceException("查找用户时必须指定用户名");
-        }
         // SqlRowSet sqlRowSet = databaseAdapter.getJdbcTemplate().queryForRowSet(
         //         "SELECT * FROM %s WHERE LOWER(u_username) = LOWER(?)".formatted(tableName), username
         // );
@@ -240,9 +230,6 @@ public class UserPersistenceAdapter implements UserRepository, UserQueryHandler 
 
     @Override
     public boolean existsByUsername(String username) {
-        if (ValueUtility.isBlank(username)) {
-            throw new PersistenceException("无法检查用户名为空的用户是否存在");
-        }
         Integer count = databaseAdapter.getJdbcTemplate().queryForObject(
                 "SELECT COUNT(*) FROM %s WHERE LOWER(u_username) = LOWER(?)".formatted(tableName),
                 Integer.class, username
@@ -252,9 +239,6 @@ public class UserPersistenceAdapter implements UserRepository, UserQueryHandler 
 
     @Override
     public boolean existsByNickname(String nickname) {
-        if (ValueUtility.isBlank(nickname)) {
-            throw new PersistenceException("无法检查昵称为空的用户是否存在");
-        }
         Integer count = databaseAdapter.getJdbcTemplate().queryForObject(
                 "SELECT COUNT(*) FROM %s WHERE LOWER(u_nickname) = LOWER(?)".formatted(tableName),
                 Integer.class, nickname
@@ -264,9 +248,6 @@ public class UserPersistenceAdapter implements UserRepository, UserQueryHandler 
 
     @Override
     public boolean existsByMobile(String mobile) {
-        if (ValueUtility.isBlank(mobile)) {
-            throw new PersistenceException("无法检查手机号码为空的用户是否存在");
-        }
         Integer count = databaseAdapter.getJdbcTemplate().queryForObject(
                 "SELECT COUNT(*) FROM %s WHERE LOWER(u_mobile) = LOWER(?)".formatted(tableName),
                 Integer.class, mobile
@@ -308,7 +289,7 @@ public class UserPersistenceAdapter implements UserRepository, UserQueryHandler 
                     ValueUtility.toDateTimeOrNull(rs.getString("u_updated_at"))
             );
         } catch (Exception ex) {
-            throw new PersistenceException("重建 UserDto 失败", ex);
+            throw new PersistenceException("UserDto 数据映射失败", ex);
         }
     }
 
@@ -338,13 +319,13 @@ public class UserPersistenceAdapter implements UserRepository, UserQueryHandler 
     /**
      * 构造排序 SQL
      */
-    private String buildQuerySortSql(LinkedHashMap<String, String> sortOptions) {
+    private String buildQuerySortSql(LinkedHashMap<String, Boolean> sortOptions) {
         List<String> sqls = new ArrayList<>();
 
         if (sortOptions != null) {
             sortOptions.forEach((key, value) -> {
                 if (SORT_FIELD_MAP.containsKey(key)) {
-                    sqls.add("%s %s".formatted(SORT_FIELD_MAP.get(key), value));
+                    sqls.add("%s %s".formatted(SORT_FIELD_MAP.get(key), value ? "ASC" : "DESC"));
                 }
             });
         }
@@ -380,11 +361,6 @@ public class UserPersistenceAdapter implements UserRepository, UserQueryHandler 
     }
 
     @Override
-    public UserDto queryByIdOrThrow(String id) {
-        return queryById(id).orElseThrow(() -> new PersistenceException("用户 %s 不存在".formatted(id)));
-    }
-
-    @Override
     public int queryCount(UserQueryCriteria criteria) {
         Map<String, Object> params = new HashMap<>();
         String criteriaSql = buildQueryCriteriaSql(criteria, params);
@@ -395,7 +371,7 @@ public class UserPersistenceAdapter implements UserRepository, UserQueryHandler 
     }
 
     @Override
-    public List<UserDto> query(UserQueryCriteria criteria, LinkedHashMap<String, String> sortOptions) {
+    public List<UserDto> query(UserQueryCriteria criteria, LinkedHashMap<String, Boolean> sortOptions) {
         Map<String, Object> params = new HashMap<>();
         String criteriaSql = buildQueryCriteriaSql(criteria, params);
         String sortSql = buildQuerySortSql(sortOptions);
@@ -419,7 +395,7 @@ public class UserPersistenceAdapter implements UserRepository, UserQueryHandler 
 
     @Override
     public List<UserDto> queryPage(
-            int pageNum, int pageSize, UserQueryCriteria criteria, LinkedHashMap<String, String> sortOptions
+            int pageNum, int pageSize, UserQueryCriteria criteria, LinkedHashMap<String, Boolean> sortOptions
     ) {
         Map<String, Object> params = new HashMap<>();
         String criteriaSql = buildQueryCriteriaSql(criteria, params);

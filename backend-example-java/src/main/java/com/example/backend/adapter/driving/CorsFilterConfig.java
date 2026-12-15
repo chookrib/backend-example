@@ -8,6 +8,7 @@
 //
 // /**
 //  * 跨域配置
+//  * 如果前置网关已配置跨域，应用中再配置跨域会出错
 //  */
 // @Configuration
 // public class CorsFilterConfig {

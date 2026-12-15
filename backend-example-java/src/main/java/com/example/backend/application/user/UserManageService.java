@@ -31,7 +31,7 @@ public class UserManageService {
      * 设置用户管理员状态
      */
     public void setAdmin(String id, boolean isAdmin) {
-        User user = userRepository.findByIdOrThrow(id);
+        User user = userRepository.findById(id).orElseThrow(() ->new ApplicationException("用户不存在"));
         user.setAdmin(isAdmin);
         userRepository.update(user);
     }
@@ -63,18 +63,18 @@ public class UserManageService {
      */
     public void updateUser(String id, String username, String nickname, String mobile, boolean isAdmin) {
         try (LockHandle lock = lockService.lock(LockKeyConstants.USER)) {
-            User user = userRepository.findByIdOrThrow(id);
+            User user = userRepository.findById(id).orElseThrow(() ->new ApplicationException("用户不存在"));
             String usernameOld = user.getUsername();
             String nicknameOld = user.getNickname();
             String mobileOld = user.getMobile();
             user.update(username, nickname, mobile, isAdmin);
-            if (!user.getUsername().equals(usernameOld) &&  userRepository.existsByUsername(username)) {
+            if (!user.getUsername().equalsIgnoreCase(usernameOld) &&  userRepository.existsByUsername(username)) {
                 throw new ApplicationException("用户名已存在");
             }
-            if (!user.getNickname().equals(nicknameOld) && userRepository.existsByNickname(nickname)) {
+            if (!user.getNickname().equalsIgnoreCase(nicknameOld) && userRepository.existsByNickname(nickname)) {
                 throw new ApplicationException("昵称已存在");
             }
-            if (!user.getMobile().equals(mobileOld) && !ValueUtility.isBlank(mobile) &&
+            if (!user.getMobile().equalsIgnoreCase(mobileOld) && !ValueUtility.isBlank(mobile) &&
                     userRepository.existsByMobile(mobile)) {
                 throw new ApplicationException("手机号码已存在");
             }
@@ -86,6 +86,7 @@ public class UserManageService {
      * 删除用户
      */
     public void deleteUser(String id) {
+        User user = userRepository.findById(id).orElseThrow(() ->new ApplicationException("用户不存在"));
         userRepository.deleteById(id);
     }
 }

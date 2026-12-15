@@ -15,11 +15,6 @@ public interface UserQueryHandler {
     Optional<UserDto> queryById(String id);
 
     /**
-     * 根据 id 查询，找不到抛出异常
-     */
-    UserDto queryByIdOrThrow(String id);
-
-    /**
      * 查询记录数
      */
     int queryCount(UserQueryCriteria criteria);
@@ -27,10 +22,10 @@ public interface UserQueryHandler {
     /**
      * 查询
      */
-    List<UserDto> query(UserQueryCriteria criteria, LinkedHashMap<String, String> sortOptions);
+    List<UserDto> query(UserQueryCriteria criteria, LinkedHashMap<String, Boolean> sortOptions);
 
     /**
      * 分页查询
      */
-    List<UserDto> queryPage(int pageNum, int pageSize, UserQueryCriteria criteria, LinkedHashMap<String, String> sortOptions);
+    List<UserDto> queryPage(int pageNum, int pageSize, UserQueryCriteria criteria, LinkedHashMap<String, Boolean> sortOptions);
 }

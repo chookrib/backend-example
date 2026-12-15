@@ -1,12 +1,13 @@
 package com.example.backend.adapter.driving.user;
 
+import com.example.backend.adapter.driving.ControllerException;
 import com.example.backend.adapter.driving.RequestIdentityResolver;
 import com.example.backend.adapter.driving.RequestValueResolver;
 import com.example.backend.adapter.driving.Result;
+import com.example.backend.application.user.UserManageService;
 import com.example.backend.application.user.query.UserDto;
 import com.example.backend.application.user.query.UserQueryCriteria;
 import com.example.backend.application.user.query.UserQueryHandler;
-import com.example.backend.application.user.UserManageService;
 import com.example.backend.utility.JsonExtractor;
 import com.example.backend.utility.ValueUtility;
 import jakarta.servlet.http.HttpServletRequest;
@@ -57,7 +58,7 @@ public class UserManageController {
         UserQueryCriteria criteria = new UserQueryCriteria();
         criteria.setKeyword(jsonExtractor.getStringOrEmpty(List.of("criteria", "keyword")));
 
-        LinkedHashMap<String, String> sortOptions = RequestValueResolver.getSortOptions(
+        LinkedHashMap<String, Boolean> sortOptions = RequestValueResolver.getSortOptions(
                 jsonExtractor.getNode("sort")
         );
 
@@ -77,10 +78,10 @@ public class UserManageController {
     public Result userGet(HttpServletRequest request) {
         requestIdentityResolver.checkAdminPermission();
 
-        String id = ValueUtility.requireNotBlank(request.getParameter("id"), "缺少 Id 参数");
-        UserDto userDto = userQueryHandler.queryByIdOrThrow(id);
+        String id = ValueUtility.emptyIfNull(request.getParameter("id"));
+        UserDto user = userQueryHandler.queryById(id).orElseThrow(() -> new ControllerException("用户不存在"));
         return Result.okData(Map.of(
-                "item", userDto
+                "item", user
         ));
     }
 

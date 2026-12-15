@@ -69,33 +69,26 @@ public class User {
      * 注册
      */
     public static User register(
-            String id, String username, String password, String nickname, UserUniquenessValidator userUniquenessValidator) {
+            String id, String username, String password, String nickname) {
         id = ValueUtility.requireNotBlank(id, "用户 Id 不能为空");
         username = ValueUtility.requireNotBlank(username, "用户名不能为空");
         password = ValueUtility.requireNotBlank(password, "密码不能为空");
         nickname = ValueUtility.requireNotBlank(nickname, "昵称不能为空");
-
-        String passwordHashed = CryptoUtility.md5Encode(password);
+        String passwordHash = CryptoUtility.md5Encode(password);
+        String mobile = "";
+        boolean isAdmin = false;
         LocalDateTime createdAt = ValueUtility.getCurrentDateTimeMs();
-
-        if (userUniquenessValidator != null) {
-            if (!userUniquenessValidator.isUsernameAvailable(username)) {
-                throw new DomainException("用户名已存在");
-            }
-            if (!userUniquenessValidator.isNicknameAvailable(nickname)) {
-                throw new DomainException("昵称已存在");
-            }
-        }
+        LocalDateTime updatedAt = null;
 
         User user = new User();
         user.id = id;
         user.username = username;
-        user.password = passwordHashed;
+        user.password = passwordHash;
         user.nickname = nickname;
-        user.mobile = "";
-        user.isAdmin = false;
+        user.mobile = mobile;
+        user.isAdmin = isAdmin;
         user.createdAt = createdAt;
-        user.updatedAt = null;
+        user.updatedAt = updatedAt;
         return user;
     }
 
@@ -123,80 +116,62 @@ public class User {
     public void changePassword(String oldPassword, String newPassword) {
         oldPassword = ValueUtility.requireNotBlank(oldPassword, "旧密码不能为空");
         newPassword = ValueUtility.requireNotBlank(newPassword, "新密码不能为空");
-
         if (!isPasswordMatch(oldPassword)) {
             throw new DomainException("密码错误");
         }
+        String passwordHash = CryptoUtility.md5Encode(password);
+        LocalDateTime updatedAt = ValueUtility.getCurrentDateTimeMs();
 
-        this.password = CryptoUtility.md5Encode(newPassword);
-        this.updatedAt = ValueUtility.getCurrentDateTimeMs();
+        this.password = passwordHash;
+        this.updatedAt = updatedAt;
     }
 
     /**
      * 修改昵称
      */
-    public void changeNickname(String nickname, UserUniquenessValidator userUniquenessValidator) {
+    public void changeNickname(String nickname) {
         nickname = ValueUtility.requireNotBlank(nickname, "昵称不能为空");
-
-        if (!nickname.equalsIgnoreCase(this.nickname) && userUniquenessValidator != null) {
-            if (!userUniquenessValidator.isNicknameAvailable(nickname)) {
-                throw new DomainException("昵称已存在");
-            }
-        }
+        LocalDateTime updatedAt = ValueUtility.getCurrentDateTimeMs();
 
         this.nickname = nickname;
-        this.updatedAt = ValueUtility.getCurrentDateTimeMs();
+        this.updatedAt = updatedAt;
     }
 
     /**
      * 修改手机
      */
-    public void changeMobile(String mobile, UserUniquenessValidator userUniquenessValidator) {
-        mobile = ValueUtility.requireNotBlank(mobile, "手机不能为空");
-
-        if (!mobile.equalsIgnoreCase(this.mobile) && userUniquenessValidator != null) {
-            if (!userUniquenessValidator.isMobileAvailable(mobile)) {
-                throw new DomainException("手机已存在");
-            }
-        }
+    public void changeMobile(String mobile) {
+        mobile = ValueUtility.emptyIfNull(mobile);
+        LocalDateTime updatedAt = ValueUtility.getCurrentDateTimeMs();
 
         this.mobile = mobile;
-        this.updatedAt = ValueUtility.getCurrentDateTimeMs();
+        this.updatedAt = updatedAt;
     }
 
     /**
      * 创建用户
      */
     public static User create(
-            String id, String username, String password, String nickname, String mobile, boolean isAdmin,
-            UserUniquenessValidator userUniquenessValidator) {
+            String id, String username, String password, String nickname, String mobile, boolean isAdmin
+        ) {
         id = ValueUtility.requireNotBlank(id, "用户 Id 不能为空");
         username = ValueUtility.requireNotBlank(username, "用户名不能为空");
         password = ValueUtility.requireNotBlank(password, "密码不能为空");
+        String passwordHashed = CryptoUtility.md5Encode(password);
         nickname = ValueUtility.requireNotBlank(nickname, "昵称不能为空");
         mobile = ValueUtility.emptyIfNull(mobile);
-
-        if (userUniquenessValidator != null) {
-            if (!userUniquenessValidator.isUsernameAvailable(username)) {
-                throw new DomainException("用户名已存在");
-            }
-            if (!userUniquenessValidator.isNicknameAvailable(nickname)) {
-                throw new DomainException("昵称已存在");
-            }
-            if (!ValueUtility.isBlank(mobile) && !userUniquenessValidator.isMobileAvailable(mobile)) {
-                throw new DomainException("手机已存在");
-            }
-        }
+        LocalDateTime createdAt = ValueUtility.getCurrentDateTimeMs();
+        LocalDateTime updatedAt = null;
 
         User user = new User();
         user.id = id;
         user.username = username;
-        user.password = CryptoUtility.md5Encode(password);
+        user.password = passwordHashed;
         user.nickname = nickname;
         user.mobile = mobile;
         user.isAdmin = isAdmin;
-        user.createdAt = ValueUtility.getCurrentDateTimeMs();
-        user.updatedAt = null;
+        user.createdAt = createdAt;
+        user.updatedAt = updatedAt;
         return user;
     }
 
@@ -204,30 +179,17 @@ public class User {
      * 修改用户
      */
     public void update(
-            String username, String nickname, String mobile, boolean isAdmin,
-            UserUniquenessValidator userUniquenessValidator
+            String username, String nickname, String mobile, boolean isAdmin
     ) {
         username = ValueUtility.requireNotBlank(username, "用户名不能为空");
         nickname = ValueUtility.requireNotBlank(nickname, "昵称不能为空");
         mobile = ValueUtility.emptyIfNull(mobile);
-
-        if (userUniquenessValidator != null) {
-            if (!username.equalsIgnoreCase(this.username) && !userUniquenessValidator.isUsernameAvailable(username)) {
-                throw new DomainException("用户名已存在");
-            }
-            if (!nickname.equalsIgnoreCase(this.nickname) && !userUniquenessValidator.isNicknameAvailable(nickname)) {
-                throw new DomainException("昵称已存在");
-            }
-            if (!ValueUtility.isBlank(mobile) && !mobile.equalsIgnoreCase(this.mobile) &&
-                    !userUniquenessValidator.isMobileAvailable(mobile)) {
-                throw new DomainException("手机已存在");
-            }
-        }
+        LocalDateTime updatedAt = ValueUtility.getCurrentDateTimeMs();
 
         this.username = username;
         this.nickname = nickname;
         this.mobile = mobile;
         this.isAdmin = isAdmin;
-        this.updatedAt = ValueUtility.getCurrentDateTimeMs();
+        this.updatedAt = updatedAt;
     }
 }

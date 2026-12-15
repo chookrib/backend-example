@@ -5,8 +5,8 @@ import com.example.backend.adapter.driving.RequestIdentityResolver;
 import com.example.backend.adapter.driving.RequestValueResolver;
 import com.example.backend.adapter.driving.Result;
 import com.example.backend.application.user.UserAuthService;
-import com.example.backend.application.user.query.UserDto;
 import com.example.backend.application.user.UserProfileService;
+import com.example.backend.application.user.query.UserDto;
 import com.example.backend.application.user.query.UserQueryHandler;
 import com.example.backend.utility.JsonExtractor;
 import org.slf4j.Logger;
@@ -84,9 +84,9 @@ public class UserController {
     @RequestMapping(value = "/api/user/profile", method = RequestMethod.GET)
     public Result profile() {
         String userId = requestIdentityResolver.requireLoginUserId();
-        UserDto userDto = userQueryHandler.queryByIdOrThrow(userId);
+        UserDto user = userQueryHandler.queryById(userId).orElseThrow(() -> new ControllerException("用户不存在"));
         return Result.okData(Map.of(
-                "profile", userDto
+                "profile", user
         ));
     }
 

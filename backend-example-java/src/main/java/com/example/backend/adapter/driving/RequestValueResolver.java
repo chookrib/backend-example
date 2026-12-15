@@ -5,6 +5,7 @@ import com.example.backend.utility.ValueUtility;
 import com.fasterxml.jackson.databind.JsonNode;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 
 /**
  * 请求 Value Resolver
@@ -79,11 +80,14 @@ public final class RequestValueResolver {
 
     // =================================================================================================================
 
+    private static final List<String> ORDER_ASC = List.of("asc", "ascending");
+    private static final List<String> ORDER_DESC = List.of("desc", "descending");
+
     /**
      * 取排序参数，返回值为有序 Map
      */
-    public static LinkedHashMap<String, String> getSortOptions(JsonNode jsonNode) {
-        LinkedHashMap<String, String> map = new LinkedHashMap<>();
+    public static LinkedHashMap<String, Boolean> getSortOptions(JsonNode jsonNode) {
+        LinkedHashMap<String, Boolean> map = new LinkedHashMap<>();
         if (jsonNode == null || jsonNode.isMissingNode() || !jsonNode.isArray()) {
             return map;
         }
@@ -94,11 +98,13 @@ public final class RequestValueResolver {
             if (ValueUtility.isBlank(field)) {
                 throw new ControllerException("排序字段不能为空");
             }
-            if (!order.equalsIgnoreCase("asc") && !order.equalsIgnoreCase("desc")) {
-                throw new ControllerException("排序方向只能为 asc 或 desc");
+            if (ORDER_ASC.contains(order.toLowerCase())) {
+                map.put(field, true);
+            } else if (ORDER_DESC.contains(order.toLowerCase())) {
+                map.put(field, false);
+            } else {
+                throw new ControllerException("排序方向值无效");
             }
-
-            map.put(field, order.toUpperCase());
         }
         return map;
     }
