@@ -623,6 +623,12 @@ public class ValueUtility {
     public static class LinkedHashMapBuilder<K, V> {
         private final Map<K, V> map = new LinkedHashMap<>();
 
+        private LinkedHashMapBuilder() { }
+
+        public static <K, V> LinkedHashMapBuilder<K, V> of() {
+            return new LinkedHashMapBuilder<>();
+        }
+
         /**
          * 返回自身以便链式调用
          */
