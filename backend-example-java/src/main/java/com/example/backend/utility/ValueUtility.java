@@ -47,6 +47,27 @@ public class ValueUtility {
         return (value != null) ? value : defaultValue;
     }
 
+
+    /**
+     * 从列表中按索引取元素，列表为 null 或索引越界时返回 null
+     */
+    public static <T> T getListValueOrNull(List<T> list, int index) {
+        if (list == null || index < 0 || index >= list.size()) {
+            return null;
+        }
+        return list.get(index);
+    }
+
+    /**
+     * 从列表中按索引取元素，列表为 null 或索引越界时返回默认值
+     */
+    public static <T> T getListValueOrDefault(List<T> list, int index, T defaultValue) {
+        if (list == null || index < 0 || index >= list.size()) {
+            return defaultValue;
+        }
+        return list.get(index);
+    }
+
     // =================================================================================================================
 
     /**

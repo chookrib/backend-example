@@ -114,36 +114,36 @@ class UserPersistenceAdapter(UserRepository, UserQueryHandler):
             await conn.commit()
             return affected_rows
 
-    async def delete_by_id(self, id: str) -> int:
-        if value_utility.is_blank(id):
+    async def delete_by_id(self, entity_id: str) -> int:
+        if value_utility.is_blank(entity_id):
             return 0
         async with self.database_adapter.get_connection() as conn:
-            cursor = await conn.execute(f"DELETE FROM {self.table_name} WHERE u_id = ?", (id,))
+            cursor = await conn.execute(f"DELETE FROM {self.table_name} WHERE u_id = ?", (entity_id,))
             affected_rows = cursor.rowcount
             await conn.commit()
             return affected_rows
 
-    async def find_by_id(self, id: str) -> User | None:
-        if value_utility.is_blank(id):
+    async def find_by_id(self, entity_id: str) -> User | None:
+        if value_utility.is_blank(entity_id):
             return None
         async with self.database_adapter.get_connection() as conn:
             conn.row_factory = aiosqlite.Row
             async with conn.execute(
-                    f"SELECT * FROM {self.table_name} WHERE u_id = ?", (id,)
+                    f"SELECT * FROM {self.table_name} WHERE u_id = ?", (entity_id,)
             ) as cursor:
                 row = await cursor.fetchone()
                 if row:
                     return self.to_entity(row)
                 return None
 
-    async def find_by_ids(self, ids: list[str]) -> list[User]:
-        if not ids or len(ids) == 0:
+    async def find_by_ids(self, entity_ids: list[str]) -> list[User]:
+        if not entity_ids or len(entity_ids) == 0:
             return []
-        placeholders = ",".join("?" for _ in ids)
+        placeholders = ",".join("?" for _ in entity_ids)
         async with self.database_adapter.get_connection() as conn:
             conn.row_factory = aiosqlite.Row
             async with conn.execute(
-                    f"SELECT * FROM {self.table_name} WHERE u_id IN ({placeholders})", ids
+                    f"SELECT * FROM {self.table_name} WHERE u_id IN ({placeholders})", entity_ids
             ) as cursor:
                 rows = await cursor.fetchall()
                 return [self.to_entity(row) for row in rows]

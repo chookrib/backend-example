@@ -78,13 +78,15 @@ def get_sort_options(json_node) -> dict[str, bool]:
         order = n.get("order") or ""
 
         if value_utility.is_blank(field):
-            raise ControllerException("排序字段不能为空")
+            continue    # 忽略空排序项
+            # raise ControllerException("排序字段不能为空")
 
         if order.lower() in ORDER_ASC:
             sort_options[field] = True
         elif order.lower() in ORDER_DESC:
             sort_options[field] = False
         else:
-            raise ControllerException("排序方向值无效")
+            continue    # 忽略无效方向值，退回默认排序
+            # raise ControllerException("排序方向值无效")
 
     return sort_options

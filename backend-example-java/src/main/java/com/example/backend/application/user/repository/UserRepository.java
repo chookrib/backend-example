@@ -23,17 +23,17 @@ public interface UserRepository {
     /**
      * 根据 id 删除
      */
-    int deleteById(String id);
+    int deleteById(String entityId);
 
     /**
      * 根据 id 查询，找不到返回 null
      */
-    Optional<User> findById(String id);
+    Optional<User> findById(String entityId);
 
     /**
      * 根据 id 集合查询
      */
-    List<User> findByIds(List<String> ids);
+    List<User> findByIds(List<String> entityIds);
 
     /**
      * 根据用户名查询，找不到返回 null

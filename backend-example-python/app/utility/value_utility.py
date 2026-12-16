@@ -20,6 +20,26 @@ def default_if_none(value: T | None, default_value: T) -> T:
     return default_value if value is None else value
 
 
+def get_list_value_or_none(lst: list[T] | None, index: int) -> T | None:
+    """从列表中按索引取元素，列表为 None 或索引越界时返回 None"""
+    if lst is None:
+        return None
+    try:
+        return lst[index]
+    except (IndexError, TypeError):
+        return None
+
+
+def get_list_value_or_default(lst: list[T] | None, index: int, default: T) -> T:
+    """从列表中按索引取元素，列表为 None 或索引越界时返回默认值"""
+    if lst is None:
+        return default
+    try:
+        return lst[index]
+    except (IndexError, TypeError):
+        return default
+
+
 # =======================================================================================================================
 
 def is_blank(value: str | None) -> bool:

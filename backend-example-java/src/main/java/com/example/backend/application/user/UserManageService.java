@@ -68,10 +68,12 @@ public class UserManageService {
             String nicknameOld = user.getNickname();
             String mobileOld = user.getMobile();
             user.update(username, nickname, mobile, isAdmin);
-            if (!user.getUsername().equalsIgnoreCase(usernameOld) &&  userRepository.existsByUsername(user.getUsername())) {
+            if (!user.getUsername().equalsIgnoreCase(usernameOld)
+                    &&  userRepository.existsByUsername(user.getUsername())) {
                 throw new ApplicationException("用户名已存在");
             }
-            if (!user.getNickname().equalsIgnoreCase(nicknameOld) && userRepository.existsByNickname(user.getNickname())) {
+            if (!user.getNickname().equalsIgnoreCase(nicknameOld)
+                    && userRepository.existsByNickname(user.getNickname())) {
                 throw new ApplicationException("昵称已存在");
             }
             if (!user.getMobile().equalsIgnoreCase(mobileOld) && !ValueUtility.isBlank(user.getMobile()) &&

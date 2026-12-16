@@ -45,9 +45,12 @@ public class JsonUtility {
      * 反序列化 JSON 字符串为 JsonNode，失败抛出指定消息异常
      */
     public static JsonNode deserialize(String data, String message) {
+        if (ValueUtility.isBlank(data)) {
+            throw new UtilityException(message);
+        }
         try {
             // OBJECT_MAPPER.readTree(null) 报错
-            // OBJECT_MAPPER.readTree("") 返回 MissingNode，
+            // OBJECT_MAPPER.readTree("") 不报错返回 MissingNode，在入口处判空并抛出异常
             return OBJECT_MAPPER.readTree(data);
         } catch (JsonProcessingException ex) {
             throw new UtilityException(message, ex);

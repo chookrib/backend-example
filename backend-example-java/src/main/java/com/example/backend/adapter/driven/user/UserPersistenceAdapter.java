@@ -153,22 +153,22 @@ public class UserPersistenceAdapter implements UserRepository, UserQueryHandler 
     }
 
     @Override
-    public int deleteById(String id) {
-        if (ValueUtility.isBlank(id)) {
+    public int deleteById(String entityId) {
+        if (ValueUtility.isBlank(entityId)) {
             return 0;
         }
         return databaseAdapter.getJdbcTemplate().update(
-                "DELETE FROM %s WHERE u_id = ?".formatted(tableName), id
+                "DELETE FROM %s WHERE u_id = ?".formatted(tableName), entityId
         );
     }
 
     @Override
-    public Optional<User> findById(String id) {
-        if (ValueUtility.isBlank(id)) {
+    public Optional<User> findById(String entityId) {
+        if (ValueUtility.isBlank(entityId)) {
             return Optional.empty();
         }
         // SqlRowSet sqlRowSet = databaseAdapter.getJdbcTemplate().queryForRowSet(
-        //         "SELECT * FROM %s WHERE u_id = ?".formatted(tableName), id
+        //         "SELECT * FROM %s WHERE u_id = ?".formatted(tableName), entityId
         // );
         // if (sqlRowSet.next()) {
         //     return toEntity(sqlRowSet);
@@ -179,19 +179,19 @@ public class UserPersistenceAdapter implements UserRepository, UserQueryHandler 
                 (rs, rowNum) -> {
                     return toEntity(rs);
                 },
-                id
+                entityId
         );
         return Optional.ofNullable(DataAccessUtils.singleResult(list));
     }
 
     @Override
-    public List<User> findByIds(List<String> ids) {
-        if (ids == null || ids.isEmpty()) {
+    public List<User> findByIds(List<String> entityIds) {
+        if (entityIds == null || entityIds.isEmpty()) {
             return new ArrayList<>();
         }
 
         Map<String, Object> params = new HashMap<>();
-        params.put("ids", ids);
+        params.put("ids", entityIds);
         // SqlRowSet sqlRowSet = databaseAdapter.getNamedParameterJdbcTemplate().queryForRowSet(
         //         "SELECT * FROM %s WHERE u_id IN (:ids)".formatted(tableName), params
         // );

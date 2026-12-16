@@ -96,14 +96,16 @@ public final class RequestValueResolver {
             String order = n.path("order").asText();
 
             if (ValueUtility.isBlank(field)) {
-                throw new ControllerException("排序字段不能为空");
+                continue;   // 忽略空排序项
+                // throw new ControllerException("排序字段不能为空");
             }
             if (ORDER_ASC.contains(order.toLowerCase())) {
                 map.put(field, true);
             } else if (ORDER_DESC.contains(order.toLowerCase())) {
                 map.put(field, false);
             } else {
-                throw new ControllerException("排序方向值无效");
+                continue;   // 忽略无效方向值，退回默认排序
+                // throw new ControllerException("排序方向值无效");
             }
         }
         return map;
