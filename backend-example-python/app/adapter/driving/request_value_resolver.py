@@ -74,8 +74,8 @@ def get_sort_options(json_node) -> dict[str, bool]:
         if not isinstance(n, dict):
             continue
 
-        field = n.get("field") or ""
-        order = n.get("order") or ""
+        field = "" if n.get("field") is None else str(n.get("field"))
+        order = "" if n.get("order") is None else str(n.get("order"))
 
         if value_utility.is_blank(field):
             continue    # 忽略空排序项

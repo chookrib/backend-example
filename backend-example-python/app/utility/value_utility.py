@@ -53,14 +53,14 @@ def require_not_blank(value: str | None, message: str = "值不能为空字符�
     """当值为 null 或空字符串（包括仅含空格的字符串）时抛出指定消息异常，否则返回值"""
     if value is None or is_blank(value):
         raise UtilityException(message)
-    return value
+    return str(value)
 
 
 def empty_if_none(value: str | None) -> str:
-    """当值为 null 时返回空字符串 ""，否则返回值"""
+    """当值为 null 时返回空字符串 ""，否则返回字符串值"""
     if value is None or is_blank(value):
         return ""
-    return value
+    return str(value)
 
 
 # ======================================================================================================================

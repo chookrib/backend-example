@@ -12,6 +12,13 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 
 
+@router.get("/api/test/value/string")
+def test_value_string():
+    return Result.ok(data={
+        "str(None)": str(None),  # "None"
+    })
+
+
 @router.get("/api/test/value/bounds")
 def test_value_bounds():
     return Result.ok(data={

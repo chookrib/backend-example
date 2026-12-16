@@ -57,7 +57,7 @@ class JsonExtractor:
         else:
             try:
                 return json_utility.serialize(node)
-            except:
+            except Exception as ex:
                 return None
 
     def get_string_or_empty(self, name_arg: str | list[str]) -> str:

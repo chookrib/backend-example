@@ -11,6 +11,7 @@ router = APIRouter()
 @router.get("/api/test/response/json/dict")
 def test_response_json_dict():
     """测试响应，dict 响应为 json"""
+    # 此处可验证 json_utility.py custom_jsonable_encoder() 转换效果
     return Result.ok(data=test_data())
 
 
