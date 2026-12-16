@@ -50,7 +50,7 @@ def is_blank(value: str | None) -> bool:
 
 
 def require_not_blank(value: str | None, message: str = "值不能为空字符串") -> str:
-    """当值为 null 或空字符串（包括仅含空格的字符串）时抛出指定消息异常，否则返回值"""
+    """当值为 null 或空字符串（包括仅含空格的字符串）时抛出指定消息异常，否则返回字符串值"""
     if value is None or is_blank(value):
         raise UtilityException(message)
     return str(value)

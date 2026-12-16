@@ -157,11 +157,11 @@ from app.application.test.test_lock_service import TestLockService
 ioc_container.register(cls=TestLockService)
 
 # ======================================================================================================================
-# 注册 Driven Adapter - Gateway
-from app.application.ext.sms_gateway import SmsGateway
-from app.adapter.driven.ext.sms_gateway_adapter import SmsGatewayAdapter
+# 注册 Driven Adapter - Client
+from app.application.ext.sms_client import SmsClient
+from app.adapter.driven.ext.sms_client_adapter import SmsClientAdapter
 
-ioc_container.register(cls=SmsGateway, provider_cls=SmsGatewayAdapter)
+ioc_container.register(cls=SmsClient, provider_cls=SmsClientAdapter)
 
 # ======================================================================================================================
 # 注册 Driven Adapter - Persistence

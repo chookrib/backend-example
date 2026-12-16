@@ -1,7 +1,7 @@
 from app.adapter.adapter_exception import AdapterException
 
 
-class GatewayException(AdapterException):
-    """Gateway Exception"""
+class ClientException(AdapterException):
+    """Client Exception"""
 
     pass

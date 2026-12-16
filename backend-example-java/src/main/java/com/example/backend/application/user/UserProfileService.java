@@ -1,7 +1,7 @@
 package com.example.backend.application.user;
 
 import com.example.backend.application.ApplicationException;
-import com.example.backend.application.ext.SmsGateway;
+import com.example.backend.application.ext.SmsClient;
 import com.example.backend.application.sys.lock.LockHandle;
 import com.example.backend.application.sys.lock.LockKeyConstants;
 import com.example.backend.application.sys.lock.LockService;
@@ -21,18 +21,18 @@ import java.util.concurrent.ConcurrentHashMap;
 public class UserProfileService {
 
     private final UserRepository userRepository;
-    private final SmsGateway smsGateway;
+    private final SmsClient smsClient;
     private final LockService lockService;
 
     private final ConcurrentHashMap<String, String> mobileCodeMap = new ConcurrentHashMap<>();    // 手机验证码缓存，无过期策略，仅供演示使用
 
     public UserProfileService(
             UserRepository userRepository,
-            SmsGateway smsGateway,
+            SmsClient smsClient,
             LockService lockService
     ) {
         this.userRepository = userRepository;
-        this.smsGateway = smsGateway;
+        this.smsClient = smsClient;
         this.lockService = lockService;
     }
 
@@ -91,7 +91,7 @@ public class UserProfileService {
 
         String code = "%06d".formatted(SECURE_RANDOM.nextInt(1_000_000));
         mobileCodeMap.put(user.getId() + "_" + user.getMobile(), code);
-        smsGateway.sendCode(user.getMobile(), code);
+        smsClient.sendCode(user.getMobile(), code);
     }
 
     /**

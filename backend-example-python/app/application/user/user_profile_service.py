@@ -1,7 +1,7 @@
 import secrets
 
 from app.application.application_exception import ApplicationException
-from app.application.ext.sms_gateway import SmsGateway
+from app.application.ext.sms_client import SmsClient
 from app.application.sys.lock import lock_key_constants
 from app.application.sys.lock.lock_service import LockService
 from app.application.user.repository.user_repository import UserRepository
@@ -15,11 +15,11 @@ class UserProfileService:
     def __init__(
             self,
             user_repository: UserRepository,
-            sms_gateway: SmsGateway,
+            sms_client: SmsClient,
             lock_service: LockService
     ) -> None:
         self.user_repository = user_repository
-        self.sms_gateway = sms_gateway
+        self.sms_client = sms_client
         self.lock_service = lock_service
         self.mobile_code: dict[str, str] = {}
 
@@ -77,10 +77,10 @@ class UserProfileService:
 
         code = f"{secrets.randbelow(1_000_000):06d}"
         self.mobile_code[user.id + "_" + user.mobile] = code
-        await self.sms_gateway.send_code(user.mobile, code)
+        await self.sms_client.send_code(user.mobile, code)
 
         # import asyncio
-        # asyncio.create_task(self.sms_gateway.send_code(mobile, code))
+        # asyncio.create_task(self.sms_client.send_code(mobile, code))
 
     async def bind_mobile(self, user_id: str, mobile: str, code: str) -> None:
         """绑定手机"""
