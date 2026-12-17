@@ -66,9 +66,9 @@ class UserPersistenceAdapter(UserRepository, UserQueryHandler):
         except Exception as ex:
             raise PersistenceException("User 数据映射失败") from ex
 
-    async def insert(self, entity: User) -> int:
+    async def insert(self, entity: User) -> None:
         async with self.database_adapter.get_connection() as conn:
-            cursor = await conn.execute(f"""
+            await conn.execute(f"""
                 INSERT INTO {self.table_name} (
                     u_id, u_username, u_password, u_nickname, u_mobile, u_is_admin, u_created_at, u_updated_at
                 ) VALUES (
@@ -84,13 +84,11 @@ class UserPersistenceAdapter(UserRepository, UserQueryHandler):
                 value_utility.format_datetime(entity.created_at),
                 value_utility.format_datetime(entity.updated_at) if entity.updated_at is not None else ""
             ))
-            affected_rows = cursor.rowcount
             await conn.commit()
-            return affected_rows
 
-    async def update(self, entity: User) -> int:
+    async def update(self, entity: User) -> None:
         async with self.database_adapter.get_connection() as conn:
-            cursor = await conn.execute(f"""
+            await conn.execute(f"""
                 UPDATE {self.table_name}
                     SET u_username   = ?,
                         u_password   = ?,
@@ -110,40 +108,36 @@ class UserPersistenceAdapter(UserRepository, UserQueryHandler):
                 value_utility.format_datetime(entity.updated_at) if entity.updated_at is not None else "",
                 entity.id
             ))
-            affected_rows = cursor.rowcount
             await conn.commit()
-            return affected_rows
 
-    async def delete_by_id(self, entity_id: str) -> int:
-        if value_utility.is_blank(entity_id):
-            return 0
+    async def delete_by_id(self, id: str) -> None:
+        if value_utility.is_blank(id):
+            return
         async with self.database_adapter.get_connection() as conn:
-            cursor = await conn.execute(f"DELETE FROM {self.table_name} WHERE u_id = ?", (entity_id,))
-            affected_rows = cursor.rowcount
+            await conn.execute(f"DELETE FROM {self.table_name} WHERE u_id = ?", (id,))
             await conn.commit()
-            return affected_rows
 
-    async def find_by_id(self, entity_id: str) -> User | None:
-        if value_utility.is_blank(entity_id):
+    async def find_by_id(self, id: str) -> User | None:
+        if value_utility.is_blank(id):
             return None
         async with self.database_adapter.get_connection() as conn:
             conn.row_factory = aiosqlite.Row
             async with conn.execute(
-                    f"SELECT * FROM {self.table_name} WHERE u_id = ?", (entity_id,)
+                    f"SELECT * FROM {self.table_name} WHERE u_id = ?", (id,)
             ) as cursor:
                 row = await cursor.fetchone()
                 if row:
                     return self.to_entity(row)
                 return None
 
-    async def find_by_ids(self, entity_ids: list[str]) -> list[User]:
-        if not entity_ids or len(entity_ids) == 0:
+    async def find_by_ids(self, ids: list[str]) -> list[User]:
+        if not ids or len(ids) == 0:
             return []
-        placeholders = ",".join("?" for _ in entity_ids)
+        placeholders = ",".join("?" for _ in ids)
         async with self.database_adapter.get_connection() as conn:
             conn.row_factory = aiosqlite.Row
             async with conn.execute(
-                    f"SELECT * FROM {self.table_name} WHERE u_id IN ({placeholders})", entity_ids
+                    f"SELECT * FROM {self.table_name} WHERE u_id IN ({placeholders})", ids
             ) as cursor:
                 rows = await cursor.fetchall()
                 return [self.to_entity(row) for row in rows]

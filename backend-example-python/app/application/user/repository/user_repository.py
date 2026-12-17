@@ -12,27 +12,27 @@ class UserRepository(ABC):
         pass
 
     @abstractmethod
-    async def insert(self, entity: User) -> int:
+    async def insert(self, entity: User) -> None:
         """插入"""
         pass
 
     @abstractmethod
-    async def update(self, entity: User) -> int:
+    async def update(self, entity: User) -> None:
         """更新"""
         pass
 
     @abstractmethod
-    async def delete_by_id(self, entity_id: str) -> int:
+    async def delete_by_id(self, id: str) -> None:
         """根据 id 删除"""
         pass
 
     @abstractmethod
-    async def find_by_id(self, entity_id: str) -> User | None:
+    async def find_by_id(self, id: str) -> User | None:
         """根据 id 查询，找不到返回 None"""
         pass
 
     @abstractmethod
-    async def find_by_ids(self, entity_ids: list[str]) -> list[User]:
+    async def find_by_ids(self, ids: list[str]) -> list[User]:
         """根据 id 集合查询"""
         pass
 

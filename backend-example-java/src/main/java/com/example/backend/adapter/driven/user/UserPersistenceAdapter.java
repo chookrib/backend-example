@@ -100,8 +100,8 @@ public class UserPersistenceAdapter implements UserRepository, UserQueryHandler 
     }
 
     @Override
-    public int insert(User entity) {
-        return databaseAdapter.getJdbcTemplate().update("""
+    public void insert(User entity) {
+        databaseAdapter.getJdbcTemplate().update("""
                         INSERT INTO %s (
                             u_id,
                             u_username,
@@ -127,8 +127,8 @@ public class UserPersistenceAdapter implements UserRepository, UserQueryHandler 
     }
 
     @Override
-    public int update(User entity) {
-        return databaseAdapter.getJdbcTemplate().update("""
+    public void update(User entity) {
+        databaseAdapter.getJdbcTemplate().update("""
                         UPDATE %s
                             SET
                                 u_username = ?,
@@ -153,22 +153,22 @@ public class UserPersistenceAdapter implements UserRepository, UserQueryHandler 
     }
 
     @Override
-    public int deleteById(String entityId) {
-        if (ValueUtility.isBlank(entityId)) {
-            return 0;
+    public void deleteById(String id) {
+        if (ValueUtility.isBlank(id)) {
+            return;
         }
-        return databaseAdapter.getJdbcTemplate().update(
-                "DELETE FROM %s WHERE u_id = ?".formatted(tableName), entityId
+        databaseAdapter.getJdbcTemplate().update(
+                "DELETE FROM %s WHERE u_id = ?".formatted(tableName), id
         );
     }
 
     @Override
-    public Optional<User> findById(String entityId) {
-        if (ValueUtility.isBlank(entityId)) {
+    public Optional<User> findById(String id) {
+        if (ValueUtility.isBlank(id)) {
             return Optional.empty();
         }
         // SqlRowSet sqlRowSet = databaseAdapter.getJdbcTemplate().queryForRowSet(
-        //         "SELECT * FROM %s WHERE u_id = ?".formatted(tableName), entityId
+        //         "SELECT * FROM %s WHERE u_id = ?".formatted(tableName), id
         // );
         // if (sqlRowSet.next()) {
         //     return toEntity(sqlRowSet);
@@ -179,19 +179,19 @@ public class UserPersistenceAdapter implements UserRepository, UserQueryHandler 
                 (rs, rowNum) -> {
                     return toEntity(rs);
                 },
-                entityId
+                id
         );
         return Optional.ofNullable(DataAccessUtils.singleResult(list));
     }
 
     @Override
-    public List<User> findByIds(List<String> entityIds) {
-        if (entityIds == null || entityIds.isEmpty()) {
+    public List<User> findByIds(List<String> ids) {
+        if (ids == null || ids.isEmpty()) {
             return new ArrayList<>();
         }
 
         Map<String, Object> params = new HashMap<>();
-        params.put("ids", entityIds);
+        params.put("ids", ids);
         // SqlRowSet sqlRowSet = databaseAdapter.getNamedParameterJdbcTemplate().queryForRowSet(
         //         "SELECT * FROM %s WHERE u_id IN (:ids)".formatted(tableName), params
         // );

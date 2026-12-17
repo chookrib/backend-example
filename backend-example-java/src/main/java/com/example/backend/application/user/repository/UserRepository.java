@@ -13,27 +13,27 @@ public interface UserRepository {
     /**
      * 插入
      */
-    int insert(User entity);
+    void insert(User entity);
 
     /**
      * 更新
      */
-    int update(User entity);
+    void update(User entity);
 
     /**
      * 根据 id 删除
      */
-    int deleteById(String entityId);
+    void deleteById(String id);
 
     /**
      * 根据 id 查询，找不到返回 null
      */
-    Optional<User> findById(String entityId);
+    Optional<User> findById(String id);
 
     /**
      * 根据 id 集合查询
      */
-    List<User> findByIds(List<String> entityIds);
+    List<User> findByIds(List<String> ids);
 
     /**
      * 根据用户名查询，找不到返回 null

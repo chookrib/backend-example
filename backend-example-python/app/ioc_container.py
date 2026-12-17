@@ -132,7 +132,7 @@ class IocContainer:
 
 
 # 实例化容器
-ioc_container = IocContainer()
+ioc_container: IocContainer = IocContainer()
 
 # 注册接口有顺序要求，接口的实现类构造函数参数中依赖的接口必须先注册
 # 注册非接口类没有顺序要求，会自动递归注册

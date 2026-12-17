@@ -38,4 +38,4 @@ class ApplicationConfig(BaseSettings):
         return self.APP_ENV.lower() == "dev"
 
 
-application_config = ApplicationConfig()
+application_config: ApplicationConfig = ApplicationConfig()
