@@ -1,9 +1,11 @@
+from app.application.application_config import application_config
+
+...
+
 # ======================================================================================================================
 # 日志格式设置
 import logging
 import sys
-
-from app.application.application_config import application_config
 
 logging.basicConfig(
     level=logging.INFO,  # 默认日志级别 WARNING
@@ -288,10 +290,11 @@ async def catch_all_exceptions_middleware(request: Request,
 from app.adapter.driving import well_known_controller
 from app.adapter.driving.test import test_response_json_controller, test_value_controller, test_request_controller, \
     test_identifier_controller, test_lock_controller, test_json_controller, test_exception_controller, \
-    test_response_code_controller, test_crypto_controller
+    test_response_code_controller, test_crypto_controller, test_ioc_controller
 from app.adapter.driving.user import user_manage_controller, user_controller
 
 app.include_router(well_known_controller.router)
+app.include_router(test_ioc_controller.router)
 app.include_router(test_crypto_controller.router)
 app.include_router(test_exception_controller.router)
 app.include_router(test_identifier_controller.router)
