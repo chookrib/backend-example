@@ -1,12 +1,13 @@
 import inspect
 import logging
-from typing import TypeVar, Any, cast, overload
+from typing import Any
 
 from app.application.application_config import application_config
 
 logger = logging.getLogger(__name__)
 
-T = TypeVar("T")
+
+# T = TypeVar("T")
 
 
 class IocContainer:
@@ -16,24 +17,13 @@ class IocContainer:
         # 使用 object 或 Any 都可以，这里用 object 更严谨，但配合 cast 使用
         self._instances: dict[type, object] = {}
 
-    # # ==================================================================================================================
-    # # Overload 1: 注册具体类 (cls 是具体类，provider_cls 为空或同类型)
-    # # 此时 T 绑定为具体类本身
-    # # ==================================================================================================================
     # @overload
     # def register(self, cls: type[T], provider_cls: None = None) -> T:
     #     ...
-    #
-    # # ==================================================================================================================
-    # # Overload 2: 注册抽象接口/基类 (cls 是抽象类，provider_cls 是其具体子类)
-    # # 此时返回类型应该是 provider_cls 的类型，但为了简化，我们通常希望调用者能拿到 T (即 cls 的类型)
-    # # 注意：在 Python 类型系统中，如果 A 继承 B，B 的实例可以赋值给 B。
-    # # 所以即使 provider_cls 是 AsyncioLockService，它也是 LockService 的子类，可以返回为 LockService (T)
-    # # 关键是如何让 mypy 接受传入抽象类作为 cls
-    # # ==================================================================================================================
     # @overload
-    # def register(self, cls: type[T], provider_cls: type[U]) -> T:
+    # def register(self, cls: type[Any], provider_cls: type[T]) -> T:
     #     ...
+    # def register(self, cls: type[Any], provider_cls: type[Any] | None = None) -> Any:
 
     def register(self, cls: type, provider_cls: type | None = None) -> Any:
         """
@@ -174,10 +164,10 @@ class IocContainer:
     # @overload
     # def resolve(self, cls: type[T]) -> T:
     #     ...
-    #
     # @overload
     # def resolve(self, cls: ABCMeta) -> Any:
     #     ...
+    # def resolve(self, cls: type[Any]) -> Any:
 
     def resolve(self, cls: type) -> Any:
         """根据类型获取实例。返回 Any，调用者需自行断言类型。"""
@@ -188,8 +178,12 @@ class IocContainer:
         return self._instances[cls]
 
 
+# ======================================================================================================================
+
 # 实例化容器
 ioc_container: IocContainer = IocContainer()
+
+# ======================================================================================================================
 
 # 注册接口有顺序要求，接口的实现类构造函数参数中依赖的接口必须先注册
 # 注册非接口类没有顺序要求，会自动递归注册

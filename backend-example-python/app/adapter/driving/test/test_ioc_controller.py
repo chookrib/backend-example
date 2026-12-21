@@ -13,4 +13,5 @@ router = APIRouter()
 async def test_ioc(request: Request) -> Result:
     """查看 IoC 容器中注册实例"""
 
-    return Result.ok(data={key.__name__:"" for key, value in ioc_container._instances})
+    # return Result.ok(data={k.__name__:v.__class__.__name__ for k, v in ioc_container._instances.items()})
+    return Result.ok(data={k.__name__:type(v).__name__ for k, v in ioc_container._instances.items()})
