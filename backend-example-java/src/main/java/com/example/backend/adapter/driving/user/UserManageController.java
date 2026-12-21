@@ -52,8 +52,8 @@ public class UserManageController {
         requestIdentityResolver.checkAdminPermission();
 
         JsonExtractor jsonExtractor = RequestValueResolver.buildJsonExtractor(requestBody);
-        int pageNum = RequestValueResolver.normalizePageNum(jsonExtractor.getStringOrEmpty("pageNum"));
-        int pageSize = RequestValueResolver.normalizePageSize(jsonExtractor.getStringOrEmpty("pageSize"));
+        int pageNum = RequestValueResolver.normalizePageNum(jsonExtractor.getStringOrEmpty(List.of("pagination", "pageNum")));
+        int pageSize = RequestValueResolver.normalizePageSize(jsonExtractor.getStringOrEmpty(List.of("pagination", "pageSize")));
 
         UserQueryCriteria criteria = new UserQueryCriteria();
         criteria.setKeyword(jsonExtractor.getStringOrEmpty(List.of("criteria", "keyword")));
@@ -63,11 +63,11 @@ public class UserManageController {
         );
 
         int totalCount = userQueryHandler.queryCount(criteria);
-        RequestValueResolver.Paging paging = RequestValueResolver.normalizePaging(pageNum, pageSize, totalCount);
-        List<UserDto> list = userQueryHandler.queryPage(paging.pageNum(), paging.pageSize(), criteria, sortOptions);
+        RequestValueResolver.Pagination pagination = RequestValueResolver.normalizePagination(pageNum, pageSize, totalCount);
+        List<UserDto> list = userQueryHandler.queryPage(pagination.pageNum(), pagination.pageSize(), criteria, sortOptions);
         return Result.okData(Map.of(
-                "list", list,
-                "paging", paging
+                "userList", list,
+                "pagination", pagination
         ));
     }
 
@@ -81,7 +81,7 @@ public class UserManageController {
         String id = ValueUtility.emptyIfNull(request.getParameter("id"));
         UserDto user = userQueryHandler.queryById(id).orElseThrow(() -> new ControllerException("用户不存在"));
         return Result.okData(Map.of(
-                "item", user
+                "user", user
         ));
     }
 

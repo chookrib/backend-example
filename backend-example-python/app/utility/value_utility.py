@@ -315,10 +315,10 @@ def to_date_or_none(value) -> date | None:
     """转 date ，失败返回 None"""
     if value is None:
         return None
+    if isinstance(value, datetime):     # datetime 继承自 date 需先判断
+        return value.date()
     if isinstance(value, date):
         return value
-    if isinstance(value, datetime):
-        return value.date()
 
     d = str(value).strip()
     # try:

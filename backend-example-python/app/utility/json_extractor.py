@@ -13,7 +13,14 @@ class JsonExtractor:
 
     def get_node(self, name_arg: str | list[str]):
         """获取节点，失败返回 None，支持单级路径和多级路径"""
-        names = [name_arg] if isinstance(name_arg, str) else name_arg
+        names:list[str] = []
+        if isinstance(name_arg, str) and not value_utility.is_blank(name_arg):
+            names = [name_arg]
+        elif isinstance(name_arg, list):
+            names = [str(s) for s in name_arg if not value_utility.is_blank(s)]
+        else:
+            return None
+
         if len(names) == 0:
             return None
 

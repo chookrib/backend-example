@@ -38,21 +38,21 @@ def normalize_page_size(page_size: str) -> int:
     return ps if ps >= 1 and ps <= 100 else DEFAULT_PAGE_SIZE
 
 
-def normalize_paging(page_num: int, page_size: int, total_count: int) -> tuple[int, int, int]:
+def normalize_pagination(page_num: int, page_size: int, total_count: int) -> tuple[int, int, int]:
     """验证并修正分页参数"""
     if page_size < 1:
         page_size = 1
     if total_count < 0:
         total_count = 0
 
-    max_page_num = total_count // page_size
-    if total_count % page_size > 0:
-        max_page_num += 1
+    max_page_num = (total_count + page_size - 1) // page_size   # 向上取整
+    if max_page_num < 1:
+        max_page_num = 1
 
-    if page_num > max_page_num:
-        page_num = max_page_num
     if page_num < 1:
         page_num = 1
+    elif page_num > max_page_num:
+        page_num = max_page_num
 
     return page_num, page_size, total_count  # 与入参顺序一致
 

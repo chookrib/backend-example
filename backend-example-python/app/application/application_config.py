@@ -25,7 +25,7 @@ class ApplicationConfig(BaseSettings):
     APP_SQLITE_PATH: str = ""
 
     @model_validator(mode="after")
-    def validate_config(self):
+    def model_validator(self):
         if value_utility.is_blank(self.APP_NAME):
             raise ApplicationException("未配置 APP_NAME")
         if value_utility.is_blank(self.APP_ENV):

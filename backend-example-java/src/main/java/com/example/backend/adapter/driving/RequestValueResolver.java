@@ -53,29 +53,28 @@ public final class RequestValueResolver {
     /**
      * 分页参数
      */
-    public record Paging(int pageNum, int pageSize, int totalCount) { }
+    public record Pagination(int pageNum, int pageSize, int totalCount) { }
 
     /**
      * 验证并修正分页参数
      */
-    public static Paging normalizePaging(int pageNum, int pageSize, int totalCount) {
+    public static Pagination normalizePagination(int pageNum, int pageSize, int totalCount) {
         if (pageSize < 1) {
             pageSize = 1;
         }
         if (totalCount < 0) {
             totalCount = 0;
         }
-        int maxPageNum = totalCount / pageSize;
-        if (totalCount % pageSize > 0) {
-            maxPageNum++;
-        }
-        if (pageNum > maxPageNum) {
-            pageNum = maxPageNum;
+        int maxPageNum = (totalCount + pageSize - 1) / pageSize;    // 向上取整
+        if (maxPageNum < 1) {
+            maxPageNum = 1;
         }
         if (pageNum < 1) {
             pageNum = 1;
+        } else if (pageNum > maxPageNum) {
+            pageNum = maxPageNum;
         }
-        return new Paging(pageNum, pageSize, totalCount);
+        return new Pagination(pageNum, pageSize, totalCount);
     }
 
     // =================================================================================================================

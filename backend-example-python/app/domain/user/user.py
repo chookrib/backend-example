@@ -106,7 +106,7 @@ class User(BaseModel):
 
     def change_mobile(self, mobile: str) -> None:
         """修改手机"""
-        mobile = value_utility.require_not_blank(mobile, "手机不能为空")
+        mobile = value_utility.empty_if_none(mobile)
         updated_at = value_utility.get_current_datetime_ms()
 
         self.mobile = mobile

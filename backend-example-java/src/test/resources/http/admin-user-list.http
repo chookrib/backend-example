@@ -4,10 +4,12 @@ Content-Type: application/json
 Access-Token: {{accessToken}}
 
 {
-  "pageNum": 1,
-  "pageSize": 10,
   "criteria": {
     "keyword": ""
+  },
+  "pagination": {
+    "pageNum": 1,
+    "pageSize": 10
   },
   "sort": [
     {

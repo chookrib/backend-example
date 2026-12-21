@@ -41,7 +41,9 @@ public class UserAuthService {
      * 登录，返回 AccessToken
      */
     public String login(String username, String password) {
-        User user = userRepository.findByUsername(username).orElseThrow(() -> new ApplicationException("用户不存在"));
+        User user = userRepository.findByUsername(username).orElseThrow(
+                () -> new ApplicationException("用户不存在")
+        );
         if (!user.isPasswordMatch(password)) {
             throw new ApplicationException("密码错误");
         }

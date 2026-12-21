@@ -16,12 +16,16 @@ start_time: datetime = datetime.now()
 @router.get("/.well-known/metadata")
 def metadata():
     """应用信息，显示非涉密信息"""
-    commit_info = subprocess.check_output(
-        ["git", "log", "-1", "--pretty=format:%h", "--date=iso"],
-        # ["git", "log", "-1", "--pretty=format:%h%d%n%cd"],
-        # ["git", "rev-parse", "--short", "HEAD"],
-        encoding="utf-8"
-    ).strip()
+    try:
+        commit_info = subprocess.check_output(
+            ["git", "log", "-1", "--pretty=format:%h", "--date=iso"],
+            # ["git", "log", "-1", "--pretty=format:%h%d%n%cd"],
+            # ["git", "rev-parse", "--short", "HEAD"],
+            encoding="utf-8"
+        ).strip()
+    except Exception as ex:
+        commit_info = ""
+
     content = ("Git-Commit-Id-Abbrev: " + commit_info + os.linesep +
                "Start-Time: " + value_utility.format_datetime(start_time))
     return Response(content=content, media_type="text/plain")
@@ -30,10 +34,13 @@ def metadata():
 @router.get("/.well-known/metadata.json")
 def metadata_json():
     """应用信息，显示非涉密信息，JSON格式"""
-    commit_info = subprocess.check_output(
-        ["git", "log", "-1", "--pretty=format:%h", "--date=iso"],
-        encoding="utf-8"
-    ).strip()
+    try:
+        commit_info = subprocess.check_output(
+            ["git", "log", "-1", "--pretty=format:%h", "--date=iso"],
+            encoding="utf-8"
+        ).strip()
+    except Exception as ex:
+        commit_info = ""
 
     return {
         "gitCommitIdAbbrev": commit_info,

@@ -1,23 +1,10 @@
-import logging
-import os
-import sys
-from typing import Any, cast
-
-from fastapi import FastAPI, Request
-from fastapi import encoders
-from fastapi.concurrency import asynccontextmanager
-from fastapi.responses import JSONResponse
-
-from app.adapter.adapter_exception import AdapterException
-from app.adapter.driving.no_permission_exception import NoPermissionException
-from app.adapter.driving.result import Result
 from app.application.application_config import application_config
-from app.application.application_exception import ApplicationException
-from app.domain.domain_exception import DomainException
-from app.utility import json_utility
-from app.utility.utility_exception import UtilityException
 
-# 设置日志格式
+# ======================================================================================================================
+# 日志格式设置
+import logging
+import sys
+
 logging.basicConfig(
     level=logging.INFO,  # 默认日志级别 WARNING
     format="%(asctime)s - %(levelname)s - %(filename)s:%(lineno)d - %(message)s",
@@ -47,6 +34,13 @@ for logger_name in [
     )
     uvicorn_logger.addHandler(uvicorn_logger_handler)
 
+# ======================================================================================================================
+# FastAPI 生命周期、配置及启动
+
+
+from fastapi.concurrency import asynccontextmanager
+from fastapi import FastAPI
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -67,6 +61,7 @@ async def lifespan(app: FastAPI):
             + "\n".join(f"    {key} = {value}" for key, value in application_config.__dict__.items())
             # + "\033[0m"
         )
+        import os
         # 打印 os.environ
         print(
             # "\033[31m" +
@@ -86,6 +81,14 @@ async def lifespan(app: FastAPI):
     await ioc_container.resolve(DatabaseAdapter).close()
 
 
+# 替换 FastAPI 默认 jsonable_encoder
+import fastapi.encoders as encoders
+from typing import Any, cast
+from app.utility import json_utility
+
+# encoders.jsonable_encoder = json_utility.custom_jsonable_encoder  # type: ignore
+encoders.jsonable_encoder = cast(Any, json_utility.custom_jsonable_encoder)
+
 # 创建 FastAPI 实例
 app = FastAPI(
     debug=application_config.is_app_env_dev(),
@@ -94,63 +97,6 @@ app = FastAPI(
     openapi_url=None,  # OpenAPI 文档的路径 /openapi.json
     lifespan=lifespan,
 )
-
-# 未登录异常处理
-from app.adapter.driving.not_login_exception import NotLoginException
-
-
-@app.exception_handler(NotLoginException)
-async def not_login_exception_handler(request: Request, ex: NotLoginException):
-    return JSONResponse(
-        content=Result.error(
-            code=result_code_constants.ERROR_NOT_LOGIN,
-            message=f"未登录",
-        ).to_dict()
-    )
-
-
-@app.exception_handler(NoPermissionException)
-async def no_permission_exception_handler(request: Request, ex: NoPermissionException):
-    return JSONResponse(
-        content=Result.error(
-            code=result_code_constants.ERROR_DEFAULT,
-            message=f"无权限",
-        ).to_dict()
-    )
-
-
-from app.application.sys.lock.lock_exception import LockException
-
-
-@app.exception_handler(LockException)
-async def lock_exception_handler(request: Request, ex: LockException):
-    logger.error(f"捕捉到 LockException 异常: {str(ex)}", exc_info=True)
-    return JSONResponse(
-        content=Result.error(
-            code=result_code_constants.ERROR_DEFAULT,
-            message=f"系统繁忙，请稍后再试"
-        ).to_dict()
-    )
-
-
-# FastAPI请求验证错误处理
-# @app.exception_handler(RequestValidationError)
-# async def request_validation_error_handler(request: Request, ex: RequestValidationError):
-#     return JSONResponse(
-#         content=Result.error(
-#             code=result_codes.ERROR_DEFAULT,
-#             message=f"RequestValidationError: {str(ex)}",
-#         ).to_dict()
-#     )
-
-# @app.exception_handler(JSONDecodeError)
-# async def json_decode_error_handler(request: Request, ex: JSONDecodeError):
-#     return JSONResponse(
-#         content=Result.error(
-#             code=result_codes.ERROR_DEFAULT,
-#             message=f"JSONDecodeError: {str(ex)}",
-#         ).to_dict()
-#     )
 
 # 配置 FastAPI CORS
 # app.add_middleware(
@@ -161,36 +107,105 @@ async def lock_exception_handler(request: Request, ex: LockException):
 #     allow_headers=["*"],
 # )
 
-# 中间件里的异常不会被 @app.exception_handler 处理，但是会被最后的 catch_all_exceptions_middleware 处理
-# @app.middleware("http")
-# async def access_token_middleware(request: Request, call_next):
-#     path = request.url.path
-#
-#     if not path.startswith("/api/"):
-#         return await call_next(request)
-#
-#     if path in ("/api/user/login", "/api/user/register"):
-#         return await call_next(request)
-#
-#     access_token = request.headers.get("Access-Token", "")
-#
-#     from src.ioc_container import ioc_container
-#     from src.application.user.user_auth_service import UserAuthService
-#     user_auth_service = ioc_container.resolve(UserAuthService)
-#
-#     user_id = user_auth_service.get_login_user_id(access_token)
-#     if value_utility.is_empty_string(user_id):
-#         raise NotLoginException()
-#         return JSONResponse(
-#             content=Result.error(
-#                 code=result_codes.ERROR_NOT_LOGIN,
-#                 message="未登录1",
-#             ).to_dict()
+# ======================================================================================================================
+# 异常处理，异常返回的 JSONResponse 不走 FastAPI 的 encoders.jsonable_encoder，需显示处理
+
+from fastapi import Request
+from fastapi.responses import JSONResponse
+from app.adapter.driving.result import Result
+from app.adapter.driving import result_code_constants
+
+from app.adapter.driving.not_login_exception import NotLoginException
+
+
+@app.exception_handler(NotLoginException)
+async def not_login_exception_handler(request: Request, ex: NotLoginException):
+    return JSONResponse(
+        content=
+        json_utility.custom_jsonable_encoder(
+            Result.error(
+                code=result_code_constants.ERROR_NOT_LOGIN,
+                message=f"未登录"
+            )
+        )
+    )
+
+
+from app.adapter.driving.no_permission_exception import NoPermissionException
+
+
+@app.exception_handler(NoPermissionException)
+async def no_permission_exception_handler(request: Request, ex: NoPermissionException):
+    return JSONResponse(
+        content=
+        json_utility.custom_jsonable_encoder(
+            Result.error(
+                code=result_code_constants.ERROR_DEFAULT,
+                message=f"无权限"
+            )
+        )
+    )
+
+
+from app.application.sys.lock.lock_exception import LockException
+
+
+@app.exception_handler(LockException)
+async def lock_exception_handler(request: Request, ex: LockException):
+    logger.error(f"捕捉到 LockException 异常: {str(ex)}", exc_info=True)
+    return JSONResponse(
+        content=
+        json_utility.custom_jsonable_encoder(
+            Result.error(
+                code=result_code_constants.ERROR_DEFAULT,
+                message=f"系统繁忙，请稍后再试"
+            )
+        )
+    )
+
+
+# FastAPI请求验证错误处理
+# @app.exception_handler(RequestValidationError)
+# async def request_validation_error_handler(request: Request, ex: RequestValidationError):
+#     return JSONResponse(
+#         content=
+#         json_utility.custom_jsonable_encoder(
+#             Result.error(
+#             code=result_code_constants.ERROR_DEFAULT,
+#             message=f"RequestValidationError: {str(ex)}"
+#             )
 #         )
-#
-#     # request.state.user_id = user_id
-#     response = await call_next(request)
-#     return response
+#     )
+
+# @app.exception_handler(JSONDecodeError)
+# async def json_decode_error_handler(request: Request, ex: JSONDecodeError):
+#     return JSONResponse(
+#         content=
+#         json_utility.custom_jsonable_encoder(
+#             Result.error(
+#                 code=result_code_constants.ERROR_DEFAULT,
+#                 message=f"JSONDecodeError: {str(ex)}"
+#             )
+#         )
+#     )
+
+# 中间件里的异常不会被 @app.exception_handler 处理，但是会被最后的 catch_all_exceptions_middleware 处理
+# @app.exception_handler(Exception)
+# async def exception_handler(request: Request, e: Exception):
+#     return JSONResponse(
+#         content=
+#         json_utility.custom_jsonable_encoder(
+#             Result.error(
+#                 code=result_code_constants.ERROR_DEFAULT,
+#                 message=f"Exception: {str(e)}"
+#             )
+#         )
+#     )
+
+from app.adapter.adapter_exception import AdapterException
+from app.application.application_exception import ApplicationException
+from app.domain.domain_exception import DomainException
+from app.utility.utility_exception import UtilityException
 
 
 # 兜底异常处理，最后注册的中间件在最外层，请求先经过它，响应最后经过它，会捕捉前面 middleware 抛出的异常
@@ -200,10 +215,13 @@ async def catch_all_exceptions_middleware(request: Request, call_next):
         response = await call_next(request)
         # if response.status_code == 404:
         #     return JSONResponse(
-        #         content=Result.error(
-        #             code=result_codes.ERROR_DEFAULT,
-        #             message=f"HTTP 404: {request.url.path}"
-        #         ).to_dict()
+        #         content=
+        #         json_utility.custom_jsonable_encoder(
+        #             Result.error(
+        #                 code=result_code_constants.ERROR_DEFAULT,
+        #                 message=f"HTTP 404: {request.url.path}"
+        #             )
+        #         )
         #     )
         # elif response.status_code == 500:
         #     # print(response)
@@ -212,20 +230,26 @@ async def catch_all_exceptions_middleware(request: Request, call_next):
         #     async for chunk in response.body_iterator:
         #         body += chunk
         #     return JSONResponse(
-        #         content=Result.error(
-        #             code=result_codes.ERROR_DEFAULT,
-        #             message=f"HTTP 500: {body.decode(errors='ignore')}"
-        #         ).to_dict()
+        #         content=
+        #         json_utility.custom_jsonable_encoder(
+        #             Result.error(
+        #                 code=result_code_constants.ERROR_DEFAULT,
+        #                 message=f"HTTP 500: {body.decode(errors='ignore')}"
+        #             )
+        #         )
         #     )
         return response
     except Exception as ex:
         if isinstance(ex, (AdapterException, ApplicationException, DomainException, UtilityException)):
             # 自定义异常返回异常信息
             return JSONResponse(
-                content=Result.error(
-                    code=result_code_constants.ERROR_DEFAULT,
-                    message=f"{str(ex)}"
-                ).to_dict()
+                content=
+                json_utility.custom_jsonable_encoder(
+                    Result.error(
+                        code=result_code_constants.ERROR_DEFAULT,
+                        message=f"{str(ex)}"
+                    )
+                )
             )
         else:
             # 非自定义异常记录日志
@@ -234,27 +258,31 @@ async def catch_all_exceptions_middleware(request: Request, call_next):
             if application_config.is_app_env_dev():
                 # 开发环境非自定义异常显示具体信息
                 return JSONResponse(
-                    content=Result.error(
-                        code=result_code_constants.ERROR_DEFAULT,
-                        message=f"{str(ex)}"
-                    ).to_dict()
+                    content=
+                    json_utility.custom_jsonable_encoder(
+                        Result.error(
+                            code=result_code_constants.ERROR_DEFAULT,
+                            message=f"{str(ex)}"
+                        )
+                    )
                 )
             else:
                 # 生产环境非自定义异常显示统一出错信息
                 return JSONResponse(
-                    content=Result.error(
-                        code=result_code_constants.ERROR_DEFAULT,
-                        message=f"系统发生错误"
-                    ).to_dict()
+                    content=
+                    json_utility.custom_jsonable_encoder(
+                        Result.error(
+                            code=result_code_constants.ERROR_DEFAULT,
+                            message=f"系统发生错误"
+                        )
+                    )
                 )
 
 
-# 替换 FastAPI 默认 jsonable_encoder
-# encoders.jsonable_encoder = json_utility.custom_jsonable_encoder  # type: ignore
-encoders.jsonable_encoder = cast(Any, json_utility.custom_jsonable_encoder)
+# ======================================================================================================================
+# 注册路由，注意具体路径在前，通配符在后
 
-# 注册路由
-from app.adapter.driving import well_known_controller, result_code_constants
+from app.adapter.driving import well_known_controller
 from app.adapter.driving.test import test_response_json_controller, test_value_controller, test_request_controller, \
     test_identifier_controller, test_lock_controller, test_json_controller, test_exception_controller, \
     test_response_code_controller, test_crypto_controller
@@ -272,6 +300,8 @@ app.include_router(test_response_json_controller.router)
 app.include_router(test_value_controller.router)
 app.include_router(user_controller.router)
 app.include_router(user_manage_controller.router)
+
+# ======================================================================================================================
 
 if __name__ == "__main__":
     # 启动服务器

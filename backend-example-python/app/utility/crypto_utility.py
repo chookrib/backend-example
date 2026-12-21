@@ -21,7 +21,7 @@ def jwt_decode(token: str, secret: str) -> dict[str, Any]:
     try:
         payload = jwt.decode(token=token, key=secret, algorithms=["HS256"])
     except Exception as ex:
-        raise UtilityException(f"JWT 解码失败") from ex
+        raise UtilityException("JWT 解码失败") from ex
     # jwt.decode 时会判断 exp 是否过期
     # if "exp" not in payload or datetime.fromtimestamp(payload["exp"]) < datetime.now():
     #     raise UtilityException("JWT 已过期")

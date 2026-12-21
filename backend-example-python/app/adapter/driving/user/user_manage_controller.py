@@ -24,8 +24,8 @@ async def user_list(request: Request):
     await request_identity_resolver.check_admin_permission(request)
 
     json_extractor = await request_value_resolver.build_json_extractor(request)
-    page_num = request_value_resolver.normalize_page_num(json_extractor.get_string_or_empty("pageNum"))
-    page_size = request_value_resolver.normalize_page_size(json_extractor.get_string_or_empty("pageSize"))
+    page_num = request_value_resolver.normalize_page_num(json_extractor.get_string_or_empty(["pagination", "pageNum"]))
+    page_size = request_value_resolver.normalize_page_size(json_extractor.get_string_or_empty(["pagination", "pageSize"]))
 
     criteria = UserQueryCriteria()
     criteria.keyword = json_extractor.get_string_or_empty(["criteria", "keyword"])
@@ -33,12 +33,12 @@ async def user_list(request: Request):
     sort_options = request_value_resolver.get_sort_options(json_extractor.get_node("sort"))
 
     total_count = await user_query_handler.query_count(criteria)
-    page_num, page_size, total_count = request_value_resolver.normalize_paging(page_num, page_size, total_count)
+    page_num, page_size, total_count = request_value_resolver.normalize_pagination(page_num, page_size, total_count)
     list = await user_query_handler.query_page(page_num, page_size, criteria, sort_options)
     return Result.ok(data={
         # "list": [user.to_json() for user in list],
-        "list": list,
-        "paging": {
+        "userList": list,
+        "pagination": {
             "pageNum": page_num,
             "pageSize": page_size,
             "totalCount": total_count
@@ -57,7 +57,7 @@ async def user_get(request: Request):
         raise ControllerException("用户不存在")
 
     # return Result.ok(data=user_dto.to_json())
-    return Result.ok(data={"item": user_dto})
+    return Result.ok(data={"user": user_dto})
 
 
 @router.post("/api/admin/user/create")
