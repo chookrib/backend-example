@@ -17,6 +17,6 @@ class UserDto(BaseModel):
     updated_at: datetime | None
 
     @model_validator(mode='after')
-    def model_validator(self):
+    def model_validator(self) -> "UserDto":
         self.id = value_utility.require_not_blank(self.id)
         return self

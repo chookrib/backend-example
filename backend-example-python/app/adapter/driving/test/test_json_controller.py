@@ -10,7 +10,7 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 
 @router.get("/api/test/json/serialize")
-async def test_json_serialize(request: Request):
+async def test_json_serialize(request: Request) -> Result:
     return Result.ok(data={
         "serializeNone": json_utility.serialize(None),
         "serializeStringBlank": json_utility.serialize(""),
@@ -19,7 +19,7 @@ async def test_json_serialize(request: Request):
     })
 
 @router.get("/api/test/json/deserialize")
-async def test_json_deserialize(request: Request):
+async def test_json_deserialize(request: Request) -> Result:
     return Result.ok(data={
         # "deserializeNone": json_utility.deserialize(None),  # 反序列化 JSON 失败
         "deserializeStringBlank": json_utility.deserialize(""), # None
@@ -28,7 +28,7 @@ async def test_json_deserialize(request: Request):
     })
 
 @router.get("/api/test/json/extractor")
-async def test_json_extractor(request: Request):
+async def test_json_extractor(request: Request) -> Result:
     json_string = """
                 {
                     "1": {

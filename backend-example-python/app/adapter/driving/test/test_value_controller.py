@@ -13,14 +13,14 @@ router = APIRouter()
 
 
 @router.get("/api/test/value/string")
-def test_value_string():
+def test_value_string() -> Result:
     return Result.ok(data={
         "str(None)": str(None),  # "None"
     })
 
 
 @router.get("/api/test/value/bounds")
-def test_value_bounds():
+def test_value_bounds() -> Result:
     return Result.ok(data={
         "sys.float_info.min": sys.float_info.min,
         "sys.float_info.max": sys.float_info.max,
@@ -34,7 +34,7 @@ def test_value_bounds():
 
 
 @router.get("/api/test/value/to-decimal")
-def test_value_to_decimal():
+def test_value_to_decimal() -> Result:
     """测试 Decimal 转换"""
     decimal_dict = {
         "d0": Decimal("0"),
@@ -64,7 +64,7 @@ def format_time(value: time | None) -> str | None:
 
 
 @router.get("/api/test/value/to-datetime")
-def test_value_to_datetime():
+def test_value_to_datetime() -> Result:
     """测试日期时间转换"""
     datetime_dict = {
         "yyyy": format_datetime(value_utility.to_datetime_or_none("2026")),

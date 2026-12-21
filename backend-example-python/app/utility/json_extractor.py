@@ -1,5 +1,6 @@
 from datetime import datetime, date, time
 from decimal import Decimal
+from typing import Any
 
 from app.utility import json_utility, value_utility
 from app.utility.utility_exception import UtilityException
@@ -11,9 +12,9 @@ class JsonExtractor:
     def __init__(self, json_string: str):
         self.root_node = json_utility.deserialize(json_string)
 
-    def get_node(self, name_arg: str | list[str]):
+    def get_node(self, name_arg: str | list[str]) -> Any:
         """获取节点，失败返回 None，支持单级路径和多级路径"""
-        names:list[str] = []
+        names: list[str] = []
         if isinstance(name_arg, str) and not value_utility.is_blank(name_arg):
             names = [name_arg]
         elif isinstance(name_arg, list):
@@ -42,7 +43,7 @@ class JsonExtractor:
 
         return node
 
-    def get_node_or_throw(self, name_arg: str | list[str], message: str | None = None):
+    def get_node_or_throw(self, name_arg: str | list[str], message: str | None = None) -> Any:
         """获取节点，失败抛出指定消息异常，支持单级路径和多级路径"""
         node = self.get_node(name_arg)
         if node is None:

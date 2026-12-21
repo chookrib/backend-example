@@ -19,10 +19,13 @@ class UserAuthService:
             raise ApplicationException(f"APP_ACCESS_TOKEN_TTL 配置错误") from ex
         self.user_repository = user_repository
 
-    async def login(self, username, password) -> str:
+    async def login(self, username: str, password: str) -> str:
         """登录，返回 AccessToken"""
         user = await self.user_repository.find_by_username(username)
-        if user is None or not user.is_password_match(password):
+        if user is None:
+            raise ApplicationException("用户不存在")
+
+        if not user.is_password_match(password):
             raise ApplicationException("密码错误")
 
         return crypto_utility.jwt_encode(
@@ -35,6 +38,6 @@ class UserAuthService:
         """根据 AccessToken 获取登录用户 Id"""
         try:
             payload = crypto_utility.jwt_decode(access_token, self.jwt_secret)
-            return payload.get("id", "")
+            return value_utility.empty_if_none(payload.get("id"))
         except Exception as ex:
             return ""

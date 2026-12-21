@@ -1,9 +1,9 @@
-from app.application.application_config import application_config
-
 # ======================================================================================================================
 # 日志格式设置
 import logging
 import sys
+
+from app.application.application_config import application_config
 
 logging.basicConfig(
     level=logging.INFO,  # 默认日志级别 WARNING
@@ -37,19 +37,19 @@ for logger_name in [
 # ======================================================================================================================
 # FastAPI 生命周期、配置及启动
 
-
+from typing import AsyncIterator
 from fastapi.concurrency import asynccontextmanager
 from fastapi import FastAPI
 
 
 @asynccontextmanager
-async def lifespan(app: FastAPI):
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     """自定义 FastAPI 生命周期管理器"""
 
     # 服务初始化
     from app.ioc_container import ioc_container
     from app.application.user.repository.user_repository import UserRepository
-    user_repository = ioc_container.resolve(UserRepository)
+    user_repository: UserRepository = ioc_container.resolve(UserRepository)
     await user_repository.init()
 
     # 仅在开发环境打印配置，不记录日志
@@ -119,7 +119,7 @@ from app.adapter.driving.not_login_exception import NotLoginException
 
 
 @app.exception_handler(NotLoginException)
-async def not_login_exception_handler(request: Request, ex: NotLoginException):
+async def not_login_exception_handler(request: Request, ex: NotLoginException) -> JSONResponse:
     return JSONResponse(
         content=
         json_utility.custom_jsonable_encoder(
@@ -135,7 +135,7 @@ from app.adapter.driving.no_permission_exception import NoPermissionException
 
 
 @app.exception_handler(NoPermissionException)
-async def no_permission_exception_handler(request: Request, ex: NoPermissionException):
+async def no_permission_exception_handler(request: Request, ex: NoPermissionException) -> JSONResponse:
     return JSONResponse(
         content=
         json_utility.custom_jsonable_encoder(
@@ -151,7 +151,7 @@ from app.application.sys.lock.lock_exception import LockException
 
 
 @app.exception_handler(LockException)
-async def lock_exception_handler(request: Request, ex: LockException):
+async def lock_exception_handler(request: Request, ex: LockException) -> JSONResponse:
     logger.error(f"捕捉到 LockException 异常: {str(ex)}", exc_info=True)
     return JSONResponse(
         content=
@@ -202,6 +202,8 @@ async def lock_exception_handler(request: Request, ex: LockException):
 #         )
 #     )
 
+from typing import Callable, Awaitable
+from fastapi import Response
 from app.adapter.adapter_exception import AdapterException
 from app.application.application_exception import ApplicationException
 from app.domain.domain_exception import DomainException
@@ -210,7 +212,8 @@ from app.utility.utility_exception import UtilityException
 
 # 兜底异常处理，最后注册的中间件在最外层，请求先经过它，响应最后经过它，会捕捉前面 middleware 抛出的异常
 @app.middleware("http")
-async def catch_all_exceptions_middleware(request: Request, call_next):
+async def catch_all_exceptions_middleware(request: Request,
+                                          call_next: Callable[[Request], Awaitable[Response]]) -> Response:
     try:
         response = await call_next(request)
         # if response.status_code == 404:

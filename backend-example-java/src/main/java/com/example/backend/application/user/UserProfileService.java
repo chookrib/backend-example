@@ -83,24 +83,26 @@ public class UserProfileService {
     /**
      * 发送手机验证码
      */
-    public void sendMobileCode(String userId) {
+    public void sendMobileCode(String userId, String mobile) {
         User user = userRepository.findById(userId).orElseThrow(() -> new ApplicationException("用户不存在"));
-        if (ValueUtility.isBlank(user.getMobile())) {
-            throw new ApplicationException("用户未绑定手机，无法发送验证码");
+        if (ValueUtility.isBlank(mobile)) {
+            throw new ApplicationException("手机号码不能为空");
         }
 
         String code = "%06d".formatted(SECURE_RANDOM.nextInt(1_000_000));
-        mobileCodeMap.put(user.getId() + "_" + user.getMobile(), code);
-        smsClient.sendCode(user.getMobile(), code);
+        mobileCodeMap.put(user.getId() + "_" + mobile, code);
+        smsClient.sendCode(mobile, code);
     }
 
     /**
      * 绑定手机
      */
     public void bindMobile(String userId, String mobile, String code) {
+        mobile = ValueUtility.requireNotBlank(code, "手机号码不能为空");
         code = ValueUtility.requireNotBlank(code, "验证码不能为空");
         User user = userRepository.findById(userId).orElseThrow(() -> new ApplicationException("用户不存在"));
-        String key = user.getId() + "_" + user.getMobile();
+
+        String key = user.getId() + "_" + mobile;
         if (!mobileCodeMap.getOrDefault(key, "").equals(code)) {
             throw new ApplicationException("验证码错误");
         }
@@ -110,12 +112,21 @@ public class UserProfileService {
         }
 
         user.changeMobile(mobile);
-        if (!ValueUtility.isBlank(user.getMobile())
-                && userRepository.existsByMobile(user.getMobile())) {
+        if (userRepository.existsByMobile(mobile)) {
             throw new ApplicationException("手机号已存在");
         }
 
         userRepository.update(user);
         mobileCodeMap.remove(key);
+    }
+
+    /**
+     * 解绑手机
+     */
+    public void unbindMobile(String userId) {
+        User user = userRepository.findById(userId).orElseThrow(() -> new ApplicationException("用户不存在"));
+
+        user.changeMobile("");
+        userRepository.update(user);
     }
 }

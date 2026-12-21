@@ -362,7 +362,7 @@ public class ValueUtility {
             .toFormatter();
 
     /**
-     * 转 datetime，精度到毫秒，失败返回 null
+     * 转 datetime，最大精度到毫秒，失败返回 null
      */
     public static LocalDateTime toDateTimeOrNull(String value) {
         if (isBlank(value)) {

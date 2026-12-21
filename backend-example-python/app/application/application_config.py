@@ -25,7 +25,7 @@ class ApplicationConfig(BaseSettings):
     APP_SQLITE_PATH: str = ""
 
     @model_validator(mode="after")
-    def model_validator(self):
+    def validate_config(self) -> "ApplicationConfig":
         if value_utility.is_blank(self.APP_NAME):
             raise ApplicationException("未配置 APP_NAME")
         if value_utility.is_blank(self.APP_ENV):
@@ -33,7 +33,7 @@ class ApplicationConfig(BaseSettings):
 
         return self
 
-    def is_app_env_dev(self):
+    def is_app_env_dev(self) -> bool:
         """应用运行环境是否为开发环境"""
         return self.APP_ENV.lower() == "dev"
 

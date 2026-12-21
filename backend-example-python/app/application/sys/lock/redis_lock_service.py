@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 from typing import AsyncGenerator
 
 import redis.asyncio as redis
+from redis import Redis
 
 from app.application.application_config import application_config
 from app.application.application_exception import ApplicationException
@@ -29,8 +30,8 @@ end
 class RedisLockService(LockService):
     """基于 Redis 实现的锁 Service，适用于多进程或多服务器的分布式环境"""
 
-    # def __init__(self, redis_client: redis.Redis):
-    def __init__(self):
+    # def __init__(self, redis_client: redis.Redis) -> None:
+    def __init__(self) -> None:
         if value_utility.is_blank(application_config.APP_LOCK_REDIS_URL):
             raise ApplicationException("未配置 APP_LOCK_REDIS_URL")
 

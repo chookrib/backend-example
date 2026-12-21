@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Any
 
 import aiosqlite
 
@@ -203,7 +204,7 @@ class UserPersistenceAdapter(UserRepository, UserQueryHandler):
         except Exception as ex:
             raise PersistenceException("UserDto 数据映射失败") from ex
 
-    def build_query_criteria_sql(self, criteria: UserQueryCriteria) -> tuple[str, list]:
+    def build_query_criteria_sql(self, criteria: UserQueryCriteria) -> tuple[str, list[Any]]:
         """构造查询 SQL"""
         sqls = []
         params = []

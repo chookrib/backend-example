@@ -58,7 +58,7 @@ class User(BaseModel):
         """注册"""
         username = value_utility.require_not_blank(username, "用户名不能为空")
         password = value_utility.require_not_blank(password, "密码不能为空")
-        password_hash = crypto_utility.md5_encode(password)
+        password_hash = crypto_utility.md5_encode(password)      # 仅演示用，可被彩虹表破解
         nickname = value_utility.require_not_blank(nickname, "昵称不能为空")
         created_at = value_utility.get_current_datetime_ms()
 
@@ -77,7 +77,7 @@ class User(BaseModel):
         """检查密码是否匹配"""
         if value_utility.is_blank(password):
             return False    # 空密码永远返回否
-        return self.password == crypto_utility.md5_encode(password)
+        return self.password == crypto_utility.md5_encode(password)     # 仅演示用，可被彩虹表破解
 
     def set_admin(self, is_admin: bool) -> None:
         """设置是否为管理员"""
@@ -90,7 +90,7 @@ class User(BaseModel):
         new_password = value_utility.require_not_blank(new_password, "新密码不能为空")
         if not self.is_password_match(old_password):
             raise DomainException("密码错误")
-        password_hash = crypto_utility.md5_encode(new_password)
+        password_hash = crypto_utility.md5_encode(new_password)     # 仅演示用，可被彩虹表破解
         updated_at = value_utility.get_current_datetime_ms()
 
         self.password = password_hash
@@ -105,7 +105,7 @@ class User(BaseModel):
         self.updated_at =updated_at
 
     def change_mobile(self, mobile: str) -> None:
-        """修改手机"""
+        """修改手机，为空时解绑手机"""
         mobile = value_utility.empty_if_none(mobile)
         updated_at = value_utility.get_current_datetime_ms()
 
@@ -124,7 +124,7 @@ class User(BaseModel):
         """创建用户"""
         username = value_utility.require_not_blank(username, "用户名不能为空")
         password = value_utility.require_not_blank(password, "密码不能为空")
-        password_hash = crypto_utility.md5_encode(password)
+        password_hash = crypto_utility.md5_encode(password)     # 仅演示用，可被彩虹表破解
         nickname = value_utility.require_not_blank(nickname, "昵称不能为空")
         mobile = value_utility.empty_if_none(mobile)
         created_at = value_utility.get_current_datetime_ms()
@@ -156,3 +156,4 @@ class User(BaseModel):
         self.mobile = mobile
         self.is_admin = is_admin
         self.updated_at = updated_at
+

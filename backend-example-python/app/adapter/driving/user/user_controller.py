@@ -19,7 +19,7 @@ user_query_handler: UserQueryHandler = ioc_container.resolve(UserQueryHandler)
 
 
 @router.post("/api/user/register")
-async def register(request: Request):
+async def register(request: Request) -> Result:
     """注册"""
     json_extractor = await request_value_resolver.build_json_extractor(request)
     username = json_extractor.get_string_or_empty("username")
@@ -35,7 +35,7 @@ async def register(request: Request):
 
 
 @router.post("/api/user/login")
-async def login(request: Request):
+async def login(request: Request) -> Result:
     """登录"""
     json_extractor = await request_value_resolver.build_json_extractor(request)
     username = json_extractor.get_string_or_empty("username")
@@ -46,7 +46,7 @@ async def login(request: Request):
 
 
 @router.get("/api/user/profile")
-async def profile(request: Request):
+async def profile(request: Request) -> Result:
     """取用户资料"""
     user_id = request_identity_resolver.require_login_user_id(request)
     user_dto = await user_query_handler.query_by_id(user_id)
@@ -58,7 +58,7 @@ async def profile(request: Request):
 
 
 @router.post("/api/user/change-password")
-async def change_password(request: Request):
+async def change_password(request: Request) -> Result:
     """修改密码"""
     user_id = request_identity_resolver.require_login_user_id(request)
 
@@ -75,7 +75,7 @@ async def change_password(request: Request):
 
 
 @router.post("/api/user/change-nickname")
-async def change_nickname(request: Request):
+async def change_nickname(request: Request) -> Result:
     """修改昵称"""
     user_id = request_identity_resolver.require_login_user_id(request)
 
@@ -87,20 +87,34 @@ async def change_nickname(request: Request):
 
 
 @router.post("/api/user/send-mobile-code")
-async def send_mobile_code(request: Request):
+async def send_mobile_code(request: Request) -> Result:
     """发送手机验证码"""
     user_id = request_identity_resolver.require_login_user_id(request)
-    await user_profile_service.send_mobile_code(user_id)
+
+    json_extractor = await request_value_resolver.build_json_extractor(request)
+    mobile = json_extractor.get_string_or_empty("mobile")
+
+    await user_profile_service.send_mobile_code(user_id, mobile)
     return Result.ok()
 
 
 @router.post("/api/user/bind-mobile")
-async def bind_mobile(request: Request):
+async def bind_mobile(request: Request) -> Result:
     """绑定手机"""
     user_id = request_identity_resolver.require_login_user_id(request)
 
     json_extractor = await request_value_resolver.build_json_extractor(request)
     mobile = json_extractor.get_string_or_empty("mobile")
     code = json_extractor.get_string_or_empty("code")
+
     await user_profile_service.bind_mobile(user_id, mobile, code)
     return Result.ok()
+
+@router.post("/api/user/unbind-mobile")
+async def unbind_mobile(request: Request) -> Result:
+    """解绑手机"""
+    user_id = request_identity_resolver.require_login_user_id(request)
+
+    await user_profile_service.unbind_mobile(user_id)
+    return Result.ok()
+

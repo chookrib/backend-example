@@ -1,4 +1,5 @@
 import logging
+from typing import Any
 
 from fastapi import APIRouter
 
@@ -9,14 +10,14 @@ router = APIRouter()
 
 
 @router.get("/api/test/response/json/dict")
-def test_response_json_dict():
+def test_response_json_dict() -> Result:
     """测试响应，dict 响应为 json"""
     # 此处可验证 json_utility.py custom_jsonable_encoder() 转换效果
     return Result.ok(data=test_data())
 
 
 @router.get("/api/test/response/json/class")
-def test_response_json_class():
+def test_response_json_class() -> Result:
     """测试响应，class 响应为 json"""
     return Result.ok(data=TestDataClass())
 
@@ -65,10 +66,10 @@ class TestDataClass(BaseModel):
     c_enum: TestDataEnum = TestDataEnum.ENUM_1
 
 
-def test_data():
+def test_data() -> dict[str, Any]:
     """生成测试数据 dict"""
 
-    def _test_data():
+    def _test_data() -> dict[str, Any]:
         return {
             "none": None,
             "str_empty": "",

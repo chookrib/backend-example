@@ -129,7 +129,11 @@ public class UserController {
     @RequestMapping(value = "/api/user/send-mobile-code", method = RequestMethod.POST)
     public Result sendMobileCode(@RequestBody String requestBody) {
         String userId = requestIdentityResolver.requireLoginUserId();
-        userProfileService.sendMobileCode(userId);
+
+        JsonExtractor jsonExtractor = RequestValueResolver.buildJsonExtractor(requestBody);
+        String mobile = jsonExtractor.getStringOrEmpty("mobile");
+
+        userProfileService.sendMobileCode(userId, mobile);
         return Result.ok();
     }
 
@@ -145,6 +149,17 @@ public class UserController {
         String code = jsonExtractor.getStringOrEmpty("code");
 
         userProfileService.bindMobile(userId, mobile, code);
+        return Result.ok();
+    }
+
+    /**
+     * 解绑手机
+     */
+    @RequestMapping(value = "/api/user/unbind-mobile", method = RequestMethod.POST)
+    public Result unbindMobile(@RequestBody String requestBody) {
+        String userId = requestIdentityResolver.requireLoginUserId();
+
+        userProfileService.unbindMobile(userId);
         return Result.ok();
     }
 }

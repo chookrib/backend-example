@@ -66,14 +66,14 @@ class UserProfileService:
 
             await self.user_repository.update(user)
 
-    async def send_mobile_code(self, user_id: str) -> None:
+    async def send_mobile_code(self, user_id: str, mobile: str) -> None:
         """发送手机验证码"""
         user = await self.user_repository.find_by_id(user_id)
         if user is None:
             raise ApplicationException("用户不存在")
 
-        if value_utility.is_blank(user.mobile):
-            raise ApplicationException("用户未绑定手机，无法发送验证码")
+        if value_utility.is_blank(mobile):
+            raise ApplicationException("手机号码不能为空")
 
         code = f"{secrets.randbelow(1_000_000):06d}"
         self.mobile_code[user.id + "_" + user.mobile] = code
@@ -84,13 +84,14 @@ class UserProfileService:
 
     async def bind_mobile(self, user_id: str, mobile: str, code: str) -> None:
         """绑定手机"""
-        if value_utility.is_blank(code):
-            raise ApplicationException("验证码不能为空")
+        mobile = value_utility.require_not_blank(mobile, "手机号码不能为空")
+        code = value_utility.require_not_blank(code, "验证码不能为空")
+
         user = await self.user_repository.find_by_id(user_id)
         if user is None:
             raise ApplicationException("用户不存在")
 
-        key = user.id + "_" + user.mobile
+        key = user.id + "_" + mobile
         if self.mobile_code.get(key, "") != code:
             raise ApplicationException("验证码错误")
 
@@ -98,8 +99,18 @@ class UserProfileService:
             return
 
         user.change_mobile(mobile)
-        if not value_utility.is_blank(user.mobile) and await self.user_repository.exists_by_mobile(mobile):
+        if await self.user_repository.exists_by_mobile(mobile):
             raise ApplicationException("手机号已存在")
 
         await self.user_repository.update(user)
         self.mobile_code.pop(key, None)
+
+
+    async def unbind_mobile(self, user_id: str) -> None:
+        """解绑手机"""
+        user = await self.user_repository.find_by_id(user_id)
+        if user is None:
+            raise ApplicationException("用户不存在")
+
+        user.change_mobile("")
+        await self.user_repository.update(user)

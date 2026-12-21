@@ -74,7 +74,7 @@ public class User {
         username = ValueUtility.requireNotBlank(username, "用户名不能为空");
         password = ValueUtility.requireNotBlank(password, "密码不能为空");
         nickname = ValueUtility.requireNotBlank(nickname, "昵称不能为空");
-        String passwordHash = CryptoUtility.md5Encode(password);
+        String passwordHash = CryptoUtility.md5Encode(password);    // 仅演示用，可被彩虹表破解
         String mobile = "";
         boolean isAdmin = false;
         LocalDateTime createdAt = ValueUtility.getCurrentDateTimeMs();
@@ -99,7 +99,7 @@ public class User {
         if (ValueUtility.isBlank(password)) {
             return false;   // 空密码永远返回否
         }
-        return this.password.equals(CryptoUtility.md5Encode(password));
+        return this.password.equals(CryptoUtility.md5Encode(password));     // 仅演示用，可被彩虹表破解
     }
 
     /**
@@ -119,7 +119,7 @@ public class User {
         if (!isPasswordMatch(oldPassword)) {
             throw new DomainException("密码错误");
         }
-        String passwordHash = CryptoUtility.md5Encode(newPassword);
+        String passwordHash = CryptoUtility.md5Encode(newPassword);     // 仅演示用，可被彩虹表破解
         LocalDateTime updatedAt = ValueUtility.getCurrentDateTimeMs();
 
         this.password = passwordHash;
@@ -138,7 +138,7 @@ public class User {
     }
 
     /**
-     * 修改手机
+     * 修改手机，为空时解绑手机
      */
     public void changeMobile(String mobile) {
         mobile = ValueUtility.emptyIfNull(mobile);
@@ -157,7 +157,7 @@ public class User {
         id = ValueUtility.requireNotBlank(id, "用户 Id 不能为空");
         username = ValueUtility.requireNotBlank(username, "用户名不能为空");
         password = ValueUtility.requireNotBlank(password, "密码不能为空");
-        String passwordHashed = CryptoUtility.md5Encode(password);
+        String passwordHashed = CryptoUtility.md5Encode(password);      // 仅演示用，可被彩虹表破解
         nickname = ValueUtility.requireNotBlank(nickname, "昵称不能为空");
         mobile = ValueUtility.emptyIfNull(mobile);
         LocalDateTime createdAt = ValueUtility.getCurrentDateTimeMs();

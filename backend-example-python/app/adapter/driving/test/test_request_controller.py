@@ -10,7 +10,7 @@ router = APIRouter()
 
 
 @router.post("/api/test/request/string")
-async def test_request_string(request: Request):
+async def test_request_string(request: Request) -> Result:
     """测试请求，获取请求体字符串"""
     request_body = await request.body()
     request_string = request_body.decode()
@@ -18,14 +18,14 @@ async def test_request_string(request: Request):
 
 
 @router.post("/api/test/request/json")
-async def test_request_json(request: Request):
+async def test_request_json(request: Request) -> Result:
     """测试请求，获取请求体 json"""
     request_json = await request.json()  # 无法解析JSON时报错: "Expecting value: line 1 column 1 (char 0)"
     return Result.ok(data=request_json)
 
 
 @router.post("/api/test/request/get")
-async def test_request_get(request: Request):
+async def test_request_get(request: Request) -> Result:
     """测试请求，获取请求体 json 中的字段"""
     request_json = await request.json()
     test = str(request_json.get("test", "")).strip()
@@ -33,24 +33,24 @@ async def test_request_get(request: Request):
 
 
 @router.get("/api/test/request/param")
-async def test_request_param(id: str):
+async def test_request_param(id: str) -> Result:
     """测试请求，获取 id"""
     return Result.ok(data=id)
 
 
 @router.get("/api/test/request/param-default")
-async def test_request_param_default(id: str = ""):
+async def test_request_param_default(id: str = "") -> Result:
     """测试请求，获取 id"""
     return Result.ok(data=id)
 
 
 @router.get("/api/test/request/param-none")
-async def test_request_param_none(id: str | None = None):
+async def test_request_param_none(id: str | None = None) -> Result:
     """测试请求，获取 id"""
     return Result.ok(data=id)
 
 
 @router.get("/api/test/request/param-optional-int")
-async def test_request_param_optional_int(id: Optional[int] = None):
+async def test_request_param_optional_int(id: Optional[int] = None) -> Result:
     """测试请求，获取 id"""
     return Result.ok(data=id)

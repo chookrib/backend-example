@@ -70,12 +70,12 @@ BOOL_TRUE = ('true', '1', 't', 'y', 'yes', 'on')
 BOOL_FALSE = ('false', '0', 'f', 'n', 'no', 'off')
 
 
-def to_bool_or_none(value) -> bool | None:
+def to_bool_or_none(value: str | None) -> bool | None:
     """转 bool，失败返回 None"""
     if value is None:
         return None
-    if isinstance(value, bool):
-        return value
+    # if isinstance(value, bool):
+    #     return value
     b = str(value).strip().lower()
     if b in BOOL_TRUE:
         return True
@@ -84,7 +84,7 @@ def to_bool_or_none(value) -> bool | None:
     return None
 
 
-def to_bool_or_throw(value, message: str | None = None) -> bool:
+def to_bool_or_throw(value: str | None, message: str | None = None) -> bool:
     """转 bool，失败抛出指定消息异常"""
     b = to_bool_or_none(value)
     if b is None:
@@ -92,7 +92,7 @@ def to_bool_or_throw(value, message: str | None = None) -> bool:
     return b
 
 
-def to_bool_allow_blank_or_throw(value, message: str | None = None) -> bool | None:
+def to_bool_allow_blank_or_throw(value: str | None, message: str | None = None) -> bool | None:
     """转 bool，传入值为 None 或空字符串返回 None，否则抛出异常"""
     return None if is_blank(value) else to_bool_or_throw(value, message)
 
@@ -103,22 +103,22 @@ INT_MIN_VALUE = -2147483648
 INT_MAX_VALUE = 2147483647
 
 
-def to_int_or_none(value) -> int | None:
+def to_int_or_none(value: str | None) -> int | None:
     """
     转 int，失败返回 None，注意此方法限制范围与主流语言一致，超出范围的值返回 None
     Python 的 int 可以表示任意大的正整数或负整数，只要内存允许
     """
     if value is None:
         return None
-    if isinstance(value, bool):  # bool 是 int 子类，true = 1，此处返回 None 保持与其他语言一致
-        return None
-    if isinstance(value, float):  # python 会截断 float，此处返回 None 保持与其他语言一致
-        return None
-    if isinstance(value, int):
-        if INT_MIN_VALUE <= value <= INT_MAX_VALUE:
-            return value
-        else:
-            return None
+    # if isinstance(value, bool):  # bool 是 int 子类，true = 1，此处返回 None 保持与其他语言一致
+    #     return None
+    # if isinstance(value, float):  # python 会截断 float，此处返回 None 保持与其他语言一致
+    #     return None
+    # if isinstance(value, int):
+    #     if INT_MIN_VALUE <= value <= INT_MAX_VALUE:
+    #         return value
+    #     else:
+    #         return None
     try:
         i = int(value)
         if INT_MIN_VALUE <= i <= INT_MAX_VALUE:
@@ -129,7 +129,7 @@ def to_int_or_none(value) -> int | None:
         return None
 
 
-def to_int_or_throw(value, message: str | None = None) -> int:
+def to_int_or_throw(value: str | None, message: str | None = None) -> int:
     """转 int，失败抛出指定消息异常"""
     i = to_int_or_none(value)
     if i is None:
@@ -137,7 +137,7 @@ def to_int_or_throw(value, message: str | None = None) -> int:
     return i
 
 
-def to_int_allow_blank_or_throw(value, message: str | None = None) -> int | None:
+def to_int_allow_blank_or_throw(value: str | None, message: str | None = None) -> int | None:
     """转 int，传入值为 None 或空字符串返回 None，否则抛出异常"""
     return None if is_blank(value) else to_int_or_throw(value, message)
 
@@ -148,19 +148,19 @@ LONG_MIN_VALUE = -9223372036854775808
 LONG_MAX_VALUE = 9223372036854775807
 
 
-def to_long_or_none(value) -> int | None:
+def to_long_or_none(value: str | None) -> int | None:
     """转 long，失败返回 None，注意此方法限制范围与主流语言一致，超出范围的值返回 None"""
     if value is None:
         return None
-    if isinstance(value, bool):  # bool 是 int 子类，true = 1，此处返回 None 保持与其他语言一致
-        return None
-    if isinstance(value, float):  # python 会截断 float，此处返回 None 保持与其他语言一致
-        return None
-    if isinstance(value, int):
-        if LONG_MIN_VALUE <= value <= LONG_MAX_VALUE:
-            return value
-        else:
-            return None
+    # if isinstance(value, bool):  # bool 是 int 子类，true = 1，此处返回 None 保持与其他语言一致
+    #     return None
+    # if isinstance(value, float):  # python 会截断 float，此处返回 None 保持与其他语言一致
+    #     return None
+    # if isinstance(value, int):
+    #     if LONG_MIN_VALUE <= value <= LONG_MAX_VALUE:
+    #         return value
+    #     else:
+    #         return None
     try:
         l = int(value)
         if LONG_MIN_VALUE <= l <= LONG_MAX_VALUE:
@@ -171,7 +171,7 @@ def to_long_or_none(value) -> int | None:
         return None
 
 
-def to_long_or_throw(value, message: str | None = None) -> int:
+def to_long_or_throw(value: str | None, message: str | None = None) -> int:
     """转 long，失败抛出指定消息异常"""
     l = to_long_or_none(value)
     if l is None:
@@ -179,7 +179,7 @@ def to_long_or_throw(value, message: str | None = None) -> int:
     return l
 
 
-def to_long_allow_blank_or_throw(value, message: str | None = None) -> int | None:
+def to_long_allow_blank_or_throw(value: str | None, message: str | None = None) -> int | None:
     """转 long，传入值为 None 或空字符串返回 None，否则抛出异常"""
     return None if is_blank(value) else to_long_or_throw(value, message)
 
@@ -193,16 +193,16 @@ DECIMAL_MAX_VALUE = Decimal("99999999999999999999.99999999")
 DECIMAL_QUANTIZE_EXP = Decimal('0.00000001')
 
 
-def to_decimal_or_none(value) -> Decimal | None:
+def to_decimal_or_none(value: str | None) -> Decimal | None:
     """转 decimal，失败返回 None"""
     if value is None:
         return None
-    if isinstance(value, Decimal):
-        d = value.quantize(DECIMAL_QUANTIZE_EXP, rounding=ROUND_HALF_UP)
-        if DECIMAL_MIN_VALUE <= d <= DECIMAL_MAX_VALUE:
-            return d
-        else:
-            return None
+    # if isinstance(value, Decimal):
+    #     d = value.quantize(DECIMAL_QUANTIZE_EXP, rounding=ROUND_HALF_UP)
+    #     if DECIMAL_MIN_VALUE <= d <= DECIMAL_MAX_VALUE:
+    #         return d
+    #     else:
+    #         return None
     try:
         # return Decimal(str(value).strip())  # 需要 str()，否则 Decimal 解析有偏差
 
@@ -218,7 +218,7 @@ def to_decimal_or_none(value) -> Decimal | None:
         return None
 
 
-def to_decimal_or_throw(value, message: str | None = None) -> Decimal:
+def to_decimal_or_throw(value: str | None, message: str | None = None) -> Decimal:
     """转 decimal，失败抛出指定消息异常"""
     d = to_decimal_or_none(value)
     if d is None:
@@ -226,7 +226,7 @@ def to_decimal_or_throw(value, message: str | None = None) -> Decimal:
     return d
 
 
-def to_decimal_allow_blank_or_throw(value, message: str | None = None) -> Decimal | None:
+def to_decimal_allow_blank_or_throw(value: str | None, message: str | None = None) -> Decimal | None:
     """转 decimal，传入值为 None 或空字符串返回 None，否则抛出异常"""
     return None if is_blank(value) else to_decimal_or_throw(value, message)
 
@@ -263,12 +263,12 @@ DATETIME_FORMATS = [
 ]
 
 
-def to_datetime_or_none(value) -> datetime | None:
-    """转 datetime，精度到毫秒，失败返回 None"""
+def to_datetime_or_none(value: str | None) -> datetime | None:
+    """转 datetime，最大精度到毫秒，失败返回 None"""
     if value is None:
         return None
-    if isinstance(value, datetime):
-        return value.replace(microsecond=(value.microsecond // 1000) * 1000)
+    # if isinstance(value, datetime):
+    #     return value.replace(microsecond=(value.microsecond // 1000) * 1000)
 
     # datetime.fromisoformat(str(value).strip())
     # datetime.strptime(str(value).strip(), "%Y-%m-%d %H:%M:%S")
@@ -290,7 +290,7 @@ def to_datetime_or_none(value) -> datetime | None:
     return None
 
 
-def to_datetime_or_throw(value, message: str | None = None) -> datetime:
+def to_datetime_or_throw(value: str | None, message: str | None = None) -> datetime:
     """转 datetime，失败抛出指定消息异常"""
     dt = to_datetime_or_none(value)
     if dt is None:
@@ -298,7 +298,7 @@ def to_datetime_or_throw(value, message: str | None = None) -> datetime:
     return dt
 
 
-def to_datetime_allow_blank_or_throw(value, message: str | None = None) -> datetime | None:
+def to_datetime_allow_blank_or_throw(value: str | None, message: str | None = None) -> datetime | None:
     """转 datetime，传入值为 None 或空字符串返回 None，否则抛出异常"""
     return None if is_blank(value) else to_datetime_or_throw(value, message)
 
@@ -311,14 +311,14 @@ def format_date(value: date) -> str:
     return value.strftime("%Y-%m-%d")
 
 
-def to_date_or_none(value) -> date | None:
+def to_date_or_none(value: str | None) -> date | None:
     """转 date ，失败返回 None"""
     if value is None:
         return None
-    if isinstance(value, datetime):     # datetime 继承自 date 需先判断
-        return value.date()
-    if isinstance(value, date):
-        return value
+    # if isinstance(value, datetime):     # datetime 继承自 date 需先判断
+    #     return value.date()
+    # if isinstance(value, date):
+    #     return value
 
     d = str(value).strip()
     # try:
@@ -343,7 +343,7 @@ def to_date_or_none(value) -> date | None:
         return None
 
 
-def to_date_or_throw(value, message: str | None = None) -> date:
+def to_date_or_throw(value: str | None, message: str | None = None) -> date:
     """转 date，失败抛出指定消息异常"""
     d = to_date_or_none(value)
     if d is None:
@@ -351,7 +351,7 @@ def to_date_or_throw(value, message: str | None = None) -> date:
     return d
 
 
-def to_date_allow_blank_or_throw(value, message: str | None = None) -> date | None:
+def to_date_allow_blank_or_throw(value: str | None, message: str | None = None) -> date | None:
     """转 date，传入值为 None 或空字符串返回 None，否则抛出异常"""
     return None if is_blank(value) else to_date_or_throw(value, message)
 
@@ -377,14 +377,14 @@ TIME_FORMATS = [
 ]
 
 
-def to_time_or_none(value) -> time | None:
+def to_time_or_none(value: str | None) -> time | None:
     """转 time，精度到秒，失败返回 None"""
     if value is None:
         return None
-    if isinstance(value, time):
-        return value.replace(microsecond=0)
-    if isinstance(value, datetime):
-        return value.time().replace(microsecond=0)
+    # if isinstance(value, time):
+    #     return value.replace(microsecond=0)
+    # if isinstance(value, datetime):
+    #     return value.time().replace(microsecond=0)
 
     t = str(value).strip()
     # try:
@@ -417,7 +417,7 @@ def to_time_or_none(value) -> time | None:
     return None
 
 
-def to_time_or_throw(value, message: str | None = None) -> time:
+def to_time_or_throw(value: str | None, message: str | None = None) -> time:
     """转 time，失败抛出指定消息异常"""
     t = to_time_or_none(value)
     if t is None:
@@ -425,7 +425,7 @@ def to_time_or_throw(value, message: str | None = None) -> time:
     return t
 
 
-def to_time_allow_blank_or_throw(value, message: str | None = None) -> time | None:
+def to_time_allow_blank_or_throw(value: str | None, message: str | None = None) -> time | None:
     """转 time，传入值为 None 或空字符串返回 None，否则抛出异常"""
     return None if is_blank(value) else to_time_or_throw(value, message)
 

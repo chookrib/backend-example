@@ -19,7 +19,7 @@ user_query_handler: UserQueryHandler = ioc_container.resolve(UserQueryHandler)
 
 
 @router.post("/api/admin/user/list")
-async def user_list(request: Request):
+async def user_list(request: Request) -> Result:
     """用户列表"""
     await request_identity_resolver.check_admin_permission(request)
 
@@ -47,7 +47,7 @@ async def user_list(request: Request):
 
 
 @router.get("/api/admin/user/get")
-async def user_get(request: Request):
+async def user_get(request: Request) -> Result:
     """用户详情"""
     await request_identity_resolver.check_admin_permission(request)
 
@@ -61,7 +61,7 @@ async def user_get(request: Request):
 
 
 @router.post("/api/admin/user/create")
-async def user_create(request: Request):
+async def user_create(request: Request) -> Result:
     """创建用户"""
     await request_identity_resolver.check_admin_permission(request)
 
@@ -77,7 +77,7 @@ async def user_create(request: Request):
 
 
 @router.post("/api/admin/user/update")
-async def user_update(request: Request):
+async def user_update(request: Request) -> Result:
     """修改用户"""
     await request_identity_resolver.check_admin_permission(request)
 
@@ -93,7 +93,7 @@ async def user_update(request: Request):
 
 
 @router.post("/api/admin/user/delete")
-async def user_delete(request: Request):
+async def user_delete(request: Request) -> Result:
     """删除用户"""
     await request_identity_resolver.check_admin_permission(request)
 

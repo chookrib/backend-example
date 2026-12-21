@@ -4,9 +4,9 @@ from collections import defaultdict
 from contextlib import asynccontextmanager
 from typing import AsyncGenerator
 
+from app.application.application_config import application_config
 from app.application.sys.lock.lock_exception import LockException
 from app.application.sys.lock.lock_service import LockService
-from app.application.application_config import application_config
 
 logger = logging.getLogger(__name__)
 
@@ -16,9 +16,9 @@ class AsyncioLockService(LockService):
     基于 asyncio.Lock 实现的锁 Service，单个 Python 进程内有效，适用于单机部署且无多进程的场景
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         # 使用 defaultdict 来为每个新的 key 自动创建一个 asyncio.Lock
-        self.locks = defaultdict(asyncio.Lock)
+        self.locks: defaultdict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
         # 这个锁用于保护对 _locks 字典的并发访问，防止竞态条件
         self.internal_lock = asyncio.Lock()
         self.log_enabled = application_config.is_app_env_dev()

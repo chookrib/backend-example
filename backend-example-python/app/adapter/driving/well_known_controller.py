@@ -14,7 +14,7 @@ start_time: datetime = datetime.now()
 
 
 @router.get("/.well-known/metadata")
-def metadata():
+def metadata() -> Response:
     """应用信息，显示非涉密信息"""
     try:
         commit_info = subprocess.check_output(
@@ -32,7 +32,7 @@ def metadata():
 
 
 @router.get("/.well-known/metadata.json")
-def metadata_json():
+def metadata_json() -> dict[str, str]:
     """应用信息，显示非涉密信息，JSON格式"""
     try:
         commit_info = subprocess.check_output(
