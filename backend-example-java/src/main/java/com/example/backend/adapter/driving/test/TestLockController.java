@@ -31,7 +31,7 @@ public class TestLockController {
      * 设置 count
      */
     @RequestMapping(value = "/api/test/lock/set-count", method = RequestMethod.GET)
-    public Result testLockSetCount(HttpServletRequest request) {
+    public Result setCount(HttpServletRequest request) {
         int value = ValueUtility.defaultIfNull(
                 ValueUtility.toIntOrNull(request.getParameter("value")),
                 1);
@@ -43,7 +43,7 @@ public class TestLockController {
      * 减少 count，不加锁
      */
     @RequestMapping(value = "/api/test/lock/decrease-count", method = RequestMethod.GET)
-    public Result testLockDecreaseCount() {
+    public Result decreaseCount() {
         testLockService.decreaseCount();
         return Result.ok();
     }
@@ -52,7 +52,7 @@ public class TestLockController {
      * 减少 count，加锁
      */
     @RequestMapping(value = "/api/test/lock/decrease-count-with-lock", method = RequestMethod.GET)
-    public Result testLockDecreaseCountWithLock() {
+    public Result decreaseCountWithLock() {
         testLockService.decreaseCountWithLock();
         return Result.ok();
     }
@@ -63,7 +63,7 @@ public class TestLockController {
      * Thread.Sleep
      */
     @RequestMapping(value = "/api/test/lock/thread-sleep", method = RequestMethod.GET)
-    public Result testLockThreadSleep() {
+    public Result threadSleep() {
         testLockService.threadSleep();
         return Result.ok();
     }
@@ -71,10 +71,10 @@ public class TestLockController {
     // =================================================================================================================
 
     /**
-     * 测试 LockException 异常
+     * 测试抛出 LockException 异常
      */
     @RequestMapping(value = "/api/test/lock/exception", method = RequestMethod.GET)
-    public Result testLockException() {
+    public Result exception() {
         throw new LockException("测试 LockException 异常");
     }
 }

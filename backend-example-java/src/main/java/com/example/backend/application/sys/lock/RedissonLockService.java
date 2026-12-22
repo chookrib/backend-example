@@ -57,6 +57,16 @@ public class RedissonLockService implements LockService {
         }
     }
 
+    @Override
+    public void destroy() {
+        if (redissonClient != null && !redissonClient.isShutdown()) {
+            redissonClient.shutdown();
+            if (logEnabled) {
+                logger.info("锁服务关闭 RedissonClient");
+            }
+        }
+    }
+
     /**
      * RedissonLock 锁处理器
      */

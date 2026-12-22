@@ -14,7 +14,7 @@ class UserAuthService:
             application_config.APP_ACCESS_TOKEN_JWT_SECRET, "APP_ACCESS_TOKEN_JWT_SECRET 配置错误"
         )
         try:
-            self.jwt_ttl_minute = value_utility.ttl_to_minute(application_config.APP_ACCESS_TOKEN_TTL)
+            self.jwt_ttl_minute = value_utility.ttl_to_minutes(application_config.APP_ACCESS_TOKEN_TTL)
         except Exception as ex:
             raise ApplicationException(f"APP_ACCESS_TOKEN_TTL 配置错误") from ex
         self.user_repository = user_repository

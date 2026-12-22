@@ -77,7 +77,7 @@ public class User {
         String passwordHash = CryptoUtility.md5Encode(password);    // 仅演示用，可被彩虹表破解
         String mobile = "";
         boolean isAdmin = false;
-        LocalDateTime createdAt = ValueUtility.getCurrentDateTimeMs();
+        LocalDateTime createdAt = ValueUtility.getNow();
         LocalDateTime updatedAt = null;
 
         User user = new User();
@@ -107,7 +107,7 @@ public class User {
      */
     public void setAdmin(boolean isAdmin) {
         this.isAdmin = isAdmin;
-        this.updatedAt = ValueUtility.getCurrentDateTimeMs();
+        this.updatedAt = ValueUtility.getNow();
     }
 
     /**
@@ -120,7 +120,7 @@ public class User {
             throw new DomainException("密码错误");
         }
         String passwordHash = CryptoUtility.md5Encode(newPassword);     // 仅演示用，可被彩虹表破解
-        LocalDateTime updatedAt = ValueUtility.getCurrentDateTimeMs();
+        LocalDateTime updatedAt = ValueUtility.getNow();
 
         this.password = passwordHash;
         this.updatedAt = updatedAt;
@@ -131,7 +131,7 @@ public class User {
      */
     public void changeNickname(String nickname) {
         nickname = ValueUtility.requireNotBlank(nickname, "昵称不能为空");
-        LocalDateTime updatedAt = ValueUtility.getCurrentDateTimeMs();
+        LocalDateTime updatedAt = ValueUtility.getNow();
 
         this.nickname = nickname;
         this.updatedAt = updatedAt;
@@ -142,7 +142,7 @@ public class User {
      */
     public void changeMobile(String mobile) {
         mobile = ValueUtility.emptyIfNull(mobile);
-        LocalDateTime updatedAt = ValueUtility.getCurrentDateTimeMs();
+        LocalDateTime updatedAt = ValueUtility.getNow();
 
         this.mobile = mobile;
         this.updatedAt = updatedAt;
@@ -160,7 +160,7 @@ public class User {
         String passwordHashed = CryptoUtility.md5Encode(password);      // 仅演示用，可被彩虹表破解
         nickname = ValueUtility.requireNotBlank(nickname, "昵称不能为空");
         mobile = ValueUtility.emptyIfNull(mobile);
-        LocalDateTime createdAt = ValueUtility.getCurrentDateTimeMs();
+        LocalDateTime createdAt = ValueUtility.getNow();
         LocalDateTime updatedAt = null;
 
         User user = new User();
@@ -184,7 +184,7 @@ public class User {
         username = ValueUtility.requireNotBlank(username, "用户名不能为空");
         nickname = ValueUtility.requireNotBlank(nickname, "昵称不能为空");
         mobile = ValueUtility.emptyIfNull(mobile);
-        LocalDateTime updatedAt = ValueUtility.getCurrentDateTimeMs();
+        LocalDateTime updatedAt = ValueUtility.getNow();
 
         this.username = username;
         this.nickname = nickname;

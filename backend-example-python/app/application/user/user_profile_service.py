@@ -68,16 +68,15 @@ class UserProfileService:
 
     async def send_mobile_code(self, user_id: str, mobile: str) -> None:
         """发送手机验证码"""
+        mobile = value_utility.require_not_blank(mobile, "手机号码不能为空")
+
         user = await self.user_repository.find_by_id(user_id)
         if user is None:
             raise ApplicationException("用户不存在")
 
-        if value_utility.is_blank(mobile):
-            raise ApplicationException("手机号码不能为空")
-
         code = f"{secrets.randbelow(1_000_000):06d}"
-        self.mobile_code[user.id + "_" + user.mobile] = code
-        await self.sms_client.send_code(user.mobile, code)
+        self.mobile_code[user.id + "_" + mobile] = code
+        await self.sms_client.send_code(mobile, code)
 
         # import asyncio
         # asyncio.create_task(self.sms_client.send_code(mobile, code))
@@ -98,13 +97,14 @@ class UserProfileService:
         if user.mobile.lower() == mobile.lower():
             return
 
-        user.change_mobile(mobile)
-        if await self.user_repository.exists_by_mobile(mobile):
-            raise ApplicationException("手机号已存在")
+        async with self.lock_service.lock_async(lock_key_constants.USER):
+            user.change_mobile(mobile)
+            if await self.user_repository.exists_by_mobile(mobile):
+                raise ApplicationException("手机号已存在")
 
-        await self.user_repository.update(user)
+            await self.user_repository.update(user)
+
         self.mobile_code.pop(key, None)
-
 
     async def unbind_mobile(self, user_id: str) -> None:
         """解绑手机"""

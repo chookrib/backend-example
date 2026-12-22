@@ -84,10 +84,8 @@ public class UserProfileService {
      * 发送手机验证码
      */
     public void sendMobileCode(String userId, String mobile) {
+        mobile = ValueUtility.requireNotBlank(mobile, "手机号码不能为空");
         User user = userRepository.findById(userId).orElseThrow(() -> new ApplicationException("用户不存在"));
-        if (ValueUtility.isBlank(mobile)) {
-            throw new ApplicationException("手机号码不能为空");
-        }
 
         String code = "%06d".formatted(SECURE_RANDOM.nextInt(1_000_000));
         mobileCodeMap.put(user.getId() + "_" + mobile, code);
@@ -98,7 +96,7 @@ public class UserProfileService {
      * 绑定手机
      */
     public void bindMobile(String userId, String mobile, String code) {
-        mobile = ValueUtility.requireNotBlank(code, "手机号码不能为空");
+        mobile = ValueUtility.requireNotBlank(mobile, "手机号码不能为空");
         code = ValueUtility.requireNotBlank(code, "验证码不能为空");
         User user = userRepository.findById(userId).orElseThrow(() -> new ApplicationException("用户不存在"));
 
@@ -111,12 +109,15 @@ public class UserProfileService {
             return;
         }
 
-        user.changeMobile(mobile);
-        if (userRepository.existsByMobile(mobile)) {
-            throw new ApplicationException("手机号已存在");
+        try (LockHandle lock = lockService.lock(LockKeyConstants.USER)) {
+            user.changeMobile(mobile);
+            if (userRepository.existsByMobile(mobile)) {
+                throw new ApplicationException("手机号已存在");
+            }
+
+            userRepository.update(user);
         }
 
-        userRepository.update(user);
         mobileCodeMap.remove(key);
     }
 

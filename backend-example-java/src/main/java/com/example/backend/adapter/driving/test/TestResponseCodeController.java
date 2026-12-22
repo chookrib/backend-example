@@ -35,9 +35,9 @@ public class TestResponseCodeController {
             method = RequestMethod.GET,
             produces = "text/plain;charset=UTF-8"
     )
-    public String testResponseCode500(HttpServletResponse response)
+    public String code500(HttpServletResponse response)
     {
         response.setStatus(500);
-        return "测试500错误";
+        return "测试 HTTP 500";
     }
 }

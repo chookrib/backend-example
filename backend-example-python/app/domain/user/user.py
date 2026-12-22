@@ -60,7 +60,7 @@ class User(BaseModel):
         password = value_utility.require_not_blank(password, "密码不能为空")
         password_hash = crypto_utility.md5_encode(password)      # 仅演示用，可被彩虹表破解
         nickname = value_utility.require_not_blank(nickname, "昵称不能为空")
-        created_at = value_utility.get_current_datetime_ms()
+        created_at = value_utility.get_now_in_millis()
 
         return User(
             id=id,
@@ -82,7 +82,7 @@ class User(BaseModel):
     def set_admin(self, is_admin: bool) -> None:
         """设置是否为管理员"""
         self.is_admin = is_admin
-        self.updated_at = value_utility.get_current_datetime_ms()
+        self.updated_at = value_utility.get_now_in_millis()
 
     def change_password(self, old_password: str, new_password: str) -> None:
         """修改密码"""
@@ -91,7 +91,7 @@ class User(BaseModel):
         if not self.is_password_match(old_password):
             raise DomainException("密码错误")
         password_hash = crypto_utility.md5_encode(new_password)     # 仅演示用，可被彩虹表破解
-        updated_at = value_utility.get_current_datetime_ms()
+        updated_at = value_utility.get_now_in_millis()
 
         self.password = password_hash
         self.updated_at = updated_at
@@ -99,7 +99,7 @@ class User(BaseModel):
     def change_nickname(self, nickname: str) -> None:
         """修改昵称"""
         nickname = value_utility.require_not_blank(nickname, "昵称不能为空")
-        updated_at = value_utility.get_current_datetime_ms()
+        updated_at = value_utility.get_now_in_millis()
 
         self.nickname = nickname
         self.updated_at =updated_at
@@ -107,7 +107,7 @@ class User(BaseModel):
     def change_mobile(self, mobile: str) -> None:
         """修改手机，为空时解绑手机"""
         mobile = value_utility.empty_if_none(mobile)
-        updated_at = value_utility.get_current_datetime_ms()
+        updated_at = value_utility.get_now_in_millis()
 
         self.mobile = mobile
         self.updated_at = updated_at
@@ -127,7 +127,7 @@ class User(BaseModel):
         password_hash = crypto_utility.md5_encode(password)     # 仅演示用，可被彩虹表破解
         nickname = value_utility.require_not_blank(nickname, "昵称不能为空")
         mobile = value_utility.empty_if_none(mobile)
-        created_at = value_utility.get_current_datetime_ms()
+        created_at = value_utility.get_now_in_millis()
 
         return User(
             id=id,
@@ -149,7 +149,7 @@ class User(BaseModel):
         username = value_utility.require_not_blank(username, "用户名不能为空")
         nickname = value_utility.require_not_blank(nickname, "昵称不能为空")
         mobile = value_utility.empty_if_none(mobile)
-        updated_at = value_utility.get_current_datetime_ms()
+        updated_at = value_utility.get_now_in_millis()
 
         self.username = username
         self.nickname = nickname

@@ -16,10 +16,10 @@ public class TestExceptionController {
     private static final Logger logger = LoggerFactory.getLogger(TestExceptionController.class);
 
     /**
-     * 测试异常处理
+     * 测试抛出异常
      */
     @RequestMapping(value = "/api/test/exception", method = RequestMethod.GET)
-    public Result testException() {
+    public Result exception() {
         throw new RuntimeException("测试异常");
     }
 }

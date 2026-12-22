@@ -31,7 +31,7 @@ public class TestCryptoController {
      * JWT 编码
      */
     @RequestMapping(value = "/api/test/crypto/jwt-encode", method = RequestMethod.POST)
-    public Result testCryptoJwtEncode(@RequestBody String requestBody) {
+    public Result jwtEncode(@RequestBody String requestBody) {
         JsonExtractor jsonExtractor = RequestValueResolver.buildJsonExtractor(requestBody);
         String secret = jsonExtractor.getNotBlankStringOrThrow("secret", "密钥不能为空");
         LocalDateTime expiresAt = jsonExtractor.getDateTimeOrThrow("expiresAt", "到期时间无效");
@@ -52,7 +52,7 @@ public class TestCryptoController {
      * JWT 解码
      */
     @RequestMapping(value = "/api/test/crypto/jwt-decode", method = RequestMethod.POST)
-    public Result testCryptoJwtDecode(@RequestBody String requestBody) {
+    public Result jwtDecode(@RequestBody String requestBody) {
         JsonExtractor jsonExtractor = RequestValueResolver.buildJsonExtractor(requestBody);
         String secret = jsonExtractor.getNotBlankStringOrThrow("secret", "密钥不能为空");
         String token = jsonExtractor.getNotBlankStringOrThrow("token", "令牌不能为空");
@@ -79,7 +79,7 @@ public class TestCryptoController {
      * BASE64 编码
      */
     @RequestMapping(value = "/api/test/crypto/base64-encode", method = RequestMethod.GET)
-    public Result testCryptoBase64Encode(HttpServletRequest request) {
+    public Result base64Encode(HttpServletRequest request) {
         String text = ValueUtility.emptyIfNull(request.getParameter("text"));
         String base64 = CryptoUtility.base64Encode(text);
         return Result.okData(Map.of("base64", base64));
@@ -89,7 +89,7 @@ public class TestCryptoController {
      * BASE64 解码
      */
     @RequestMapping(value = "/api/test/crypto/base64-decode", method = RequestMethod.GET)
-    public Result testCryptoBase64Decode(HttpServletRequest request) {
+    public Result base64Decode(HttpServletRequest request) {
         String base64 = ValueUtility.emptyIfNull(request.getParameter("base64"));
         String text = CryptoUtility.base64Decode(base64);
         return Result.okData(Map.of("text", text));
@@ -99,7 +99,7 @@ public class TestCryptoController {
      * MD5 编码
      */
     @RequestMapping(value = "/api/test/crypto/md5-encode", method = RequestMethod.GET)
-    public Result testCryptoMd5Encode(HttpServletRequest request) {
+    public Result md5Encode(HttpServletRequest request) {
         String text = ValueUtility.emptyIfNull(request.getParameter("text"));
         String md5 = CryptoUtility.md5Encode(text);
         return Result.okData(Map.of("md5", md5));

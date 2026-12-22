@@ -79,8 +79,6 @@ dependencies = [
     { name = "pydantic-settings" },
     { name = "python-jose" },
     { name = "redis" },
-    { name = "types-python-jose" },
-    { name = "types-redis" },
     { name = "uuid-utils" },
     { name = "uvicorn" },
 ]
@@ -88,6 +86,8 @@ dependencies = [
 [package.dev-dependencies]
 dev = [
     { name = "mypy" },
+    { name = "types-python-jose" },
+    { name = "types-redis" },
 ]
 
 [package.metadata]
@@ -98,14 +98,16 @@ requires-dist = [
     { name = "pydantic-settings", specifier = ">=2.12.0" },
     { name = "python-jose", specifier = ">=3.5.0" },
     { name = "redis", specifier = ">=7.1.0" },
-    { name = "types-python-jose", specifier = ">=3.5.0.20250531" },
-    { name = "types-redis", specifier = ">=4.6.0.20241004" },
     { name = "uuid-utils", specifier = ">=0.12.0" },
     { name = "uvicorn", specifier = ">=0.38.0" },
 ]
 
 [package.metadata.requires-dev]
-dev = [{ name = "mypy", specifier = ">=2.1.0" }]
+dev = [
+    { name = "mypy", specifier = ">=2.1.0" },
+    { name = "types-python-jose", specifier = ">=3.5.0.20250531" },
+    { name = "types-redis", specifier = ">=4.6.0.20241004" },
+]
 
 [[package]]
 name = "cffi"

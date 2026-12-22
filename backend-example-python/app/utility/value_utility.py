@@ -232,26 +232,25 @@ def to_decimal_allow_blank_or_throw(value: str | None, message: str | None = Non
 
 
 # ======================================================================================================================
-# datetime 精度统一为毫秒
+# datetime
 
-def get_current_datetime_ms() -> datetime:
-    """获取当前时间，精度到毫秒"""
+def get_now() -> datetime:
+    """获取当前时间，精度秒"""
+    return datetime.now().replace(microsecond=0)
+
+def get_now_in_millis() -> datetime:
+    """获取当前时间，精度毫秒"""
     now = datetime.now()
     return now.replace(microsecond=(now.microsecond // 1000) * 1000)
 
 
-def get_current_datetime_sec() -> datetime:
-    """获取当前时间，精度到秒"""
-    return datetime.now().replace(microsecond=0)
-
-
 def format_datetime(value: datetime) -> str:
-    """格式化 datetime，精度到秒"""
+    """格式化 datetime，精度秒"""
     return value.strftime("%Y-%m-%d %H:%M:%S")
 
 
-def format_datetime_millisecond(value: datetime) -> str:
-    """格式化 datetime，精度到毫秒"""
+def format_datetime_with_millis(value: datetime) -> str:
+    """格式化 datetime，精度毫秒"""
     return value.strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
 
 
@@ -264,7 +263,7 @@ DATETIME_FORMATS = [
 
 
 def to_datetime_or_none(value: str | None) -> datetime | None:
-    """转 datetime，最大精度到毫秒，失败返回 None"""
+    """转 datetime，精度秒，失败返回 None"""
     if value is None:
         return None
     # if isinstance(value, datetime):
@@ -284,7 +283,7 @@ def to_datetime_or_none(value: str | None) -> datetime | None:
     for format in DATETIME_FORMATS:
         try:
             valid_datetime = datetime.strptime(dt, format)
-            return valid_datetime.replace(microsecond=(valid_datetime.microsecond // 1000) * 1000)
+            return valid_datetime.replace(microsecond=0)
         except ValueError:
             continue
     return None
@@ -302,6 +301,39 @@ def to_datetime_allow_blank_or_throw(value: str | None, message: str | None = No
     """转 datetime，传入值为 None 或空字符串返回 None，否则抛出异常"""
     return None if is_blank(value) else to_datetime_or_throw(value, message)
 
+def to_datetime_with_millis_or_none(value: str | None) -> datetime | None:
+    """转 datetime，精度毫秒，失败返回 None"""
+    if value is None:
+        return None
+
+    dt = str(value).strip()
+
+    # 防御性处理：Python最大支持6位，超过6位进行截断
+    if '.' in dt:
+        main_part, frac_part = dt.split('.', 1)
+        if len(frac_part) > 6:
+            dt = f"{main_part}.{frac_part[:6]}"
+
+    for format in DATETIME_FORMATS:
+        try:
+            valid_datetime = datetime.strptime(dt, format)
+            return valid_datetime.replace(microsecond=(valid_datetime.microsecond // 1000) * 1000)
+        except ValueError:
+            continue
+    return None
+
+
+def to_datetime_with_millis_or_throw(value: str | None, message: str | None = None) -> datetime:
+    """转 datetime，失败抛出指定消息异常"""
+    dt = to_datetime_with_millis_or_none(value)
+    if dt is None:
+        raise UtilityException("无效的 datetime 值" if is_blank(message) else message)
+    return dt
+
+
+def to_datetime_with_millis_allow_blank_or_throw(value: str | None, message: str | None = None) -> datetime | None:
+    """转 datetime，传入值为 None 或空字符串返回 None，否则抛出异常"""
+    return None if is_blank(value) else to_datetime_with_millis_or_throw(value, message)
 
 # ======================================================================================================================
 
@@ -433,7 +465,7 @@ def to_time_allow_blank_or_throw(value: str | None, message: str | None = None) 
 # ======================================================================================================================
 
 
-def ttl_to_minute(ttl: str | None) -> int:
+def ttl_to_minutes(ttl: str | None) -> int:
     """TTL 字符换算成分钟"""
     ttl = empty_if_none(ttl)
     match = re.match(r'^(\d+)([dhm])$', ttl.lower())

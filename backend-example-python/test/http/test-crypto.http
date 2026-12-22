@@ -12,7 +12,7 @@
     const ss = pad(d.getSeconds());
     client.global.set('expiresAt', `${yyyy}-${MM}-${dd} ${HH}:${mm}:${ss}`);
 %}
-GET http://{{host}}/api/.well-known
+GET http://{{host}}/.well-known/metadata
 
 ### JWT 编码
 POST http://{{host}}/api/test/crypto/jwt-encode

@@ -3,7 +3,7 @@
     const rnd = $random.name.username;
     client.global.set('username', rnd);
 %}
-GET http://{{host}}/api/.well-known
+GET http://{{host}}/.well-known/metadata
 
 ### 注册
 POST http://{{host}}/api/user/register

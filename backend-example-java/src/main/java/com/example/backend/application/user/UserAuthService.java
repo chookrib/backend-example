@@ -12,7 +12,6 @@ import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 
 /**
  * 用户认证 Service
@@ -31,7 +30,7 @@ public class UserAuthService {
         this.userRepository = userRepository;
         this.accessTokenJwtSecret = accessTokenJwtSecret;
         try {
-            this.accessTokenTtlMinute = ValueUtility.ttlToMinute(accessTokenTtl);
+            this.accessTokenTtlMinute = ValueUtility.ttlToMinutes(accessTokenTtl);
         } catch (Exception ex) {
             throw new ApplicationException("app.access-token-ttl 配置错误: " + ex.getMessage(), ex);
         }

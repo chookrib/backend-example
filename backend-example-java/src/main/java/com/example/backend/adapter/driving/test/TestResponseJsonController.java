@@ -24,12 +24,11 @@ public class TestResponseJsonController {
 
     private static final Logger logger = LoggerFactory.getLogger(TestResponseJsonController.class);
 
-
     /**
      * 测试响应，class 响应为 json
      */
     @RequestMapping(value = "/api/test/response/json/class", method = RequestMethod.GET)
-    public Result testResponseJsonClass() {
+    public Result responseClass() {
         TestDataClass c = new TestDataClass();
         return Result.okData(c);
     }
@@ -38,7 +37,7 @@ public class TestResponseJsonController {
      * 测试响应，嵌套 class 响应为 json
      */
     @RequestMapping(value = "/api/test/response/json/class-nested", method = RequestMethod.GET)
-    public Result testResponseJsonClassNested() {
+    public Result responseClassNested() {
         TestDataNestedClass c = new TestDataNestedClass();
         return Result.okData(c);
     }

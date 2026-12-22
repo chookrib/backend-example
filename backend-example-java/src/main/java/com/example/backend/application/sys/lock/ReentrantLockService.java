@@ -65,4 +65,9 @@ public class ReentrantLockService implements LockService {
             }
         }
     }
+
+    @Override
+    public void destroy() {
+
+    }
 }

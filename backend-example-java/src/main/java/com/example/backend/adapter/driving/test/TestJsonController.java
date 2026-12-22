@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * JSON 测试 Controller
+ * 测试 JSON Controller
  */
 @RestController
 public class TestJsonController {
@@ -24,7 +24,7 @@ public class TestJsonController {
     private static final Logger logger = LoggerFactory.getLogger(TestJsonController.class);
 
     @RequestMapping(value = "/api/test/json/serialize", method = RequestMethod.GET)
-    public Result testJsonSerialize() {
+    public Result serialize() {
         return Result.okData(
                 ValueUtility.LinkedHashMapBuilder.of()
                         .put("serializeNull", JsonUtility.serialize(null))
@@ -36,18 +36,18 @@ public class TestJsonController {
     }
 
     @RequestMapping(value = "/api/test/json/deserialize", method = RequestMethod.GET)
-    public Result testJsonDeserialize() {
+    public Result deserialize() {
         return Result.okData(
                 ValueUtility.LinkedHashMapBuilder.of()
                         // .put("deserializeNull", JsonUtility.deserialize(null))  // argument "content" is null
-                        .put("deserializeBlank", JsonUtility.deserialize(""))
+                        .put("deserializeBlank", JsonUtility.deserialize(""))   // MissingNode
                         .put("deserializeBlankClass", JsonUtility.deserialize("").getClass())   // com.fasterxml.jackson.databind.node.MissingNode
                         .build()
         );
     }
 
     @RequestMapping(value = "/api/test/json/as-text", method = RequestMethod.GET)
-    public Result testJsonAsText() {
+    public Result tasText() {
         return Result.okData(
                 ValueUtility.LinkedHashMapBuilder.<String, Object>of()
                         .put("missingNodeAsText", MissingNode.getInstance().asText())   // ""
@@ -57,7 +57,7 @@ public class TestJsonController {
     }
 
     @RequestMapping(value = "/api/test/json/extractor", method = RequestMethod.GET)
-    public Result testJsonExtractor() {
+    public Result extractor() {
         String jsonString = """
                 {
                     "1": {

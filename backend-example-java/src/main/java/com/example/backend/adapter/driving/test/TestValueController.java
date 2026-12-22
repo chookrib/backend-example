@@ -16,7 +16,7 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Value 测试 Controller
+ * 测试值 Controller
  */
 @RestController
 public class TestValueController {
@@ -27,7 +27,7 @@ public class TestValueController {
      * 测试 Optional
      */
     @RequestMapping(value = "/api/test/optional", method = RequestMethod.GET)
-    public Result testOptional() {
+    public Result optional() {
         Map<String, Object> map = new LinkedHashMap<>();
         map.put("Optional.empty()", Optional.empty());
         map.put("Optional.String", Optional.of("string"));
@@ -35,7 +35,7 @@ public class TestValueController {
         map.put("Optional.Integer", Optional.of(1));
         map.put("Optional.Long", Optional.of(1d));
         map.put("Optional.BigDecimal", Optional.of(BigDecimal.valueOf(1)));
-        map.put("Optional.LocalDateTime", Optional.of(ValueUtility.getCurrentDateTimeMs()));
+        map.put("Optional.LocalDateTime", Optional.of(LocalDateTime.now()));
         return Result.okData(map);
     }
 
@@ -43,7 +43,7 @@ public class TestValueController {
      * 测试值范围
      */
     @RequestMapping(value = "/api/test/value/bounds", method = RequestMethod.GET)
-    public Result testValueBounds() {
+    public Result bounds() {
         Map<String, Object> map = new LinkedHashMap<>();
         // 字符
         map.put("Character.MIN_VALUE", Character.MIN_VALUE);
@@ -80,7 +80,7 @@ public class TestValueController {
      * 测试日期时间转换
      */
     @RequestMapping(value = "/api/test/value/to-decimal", method = RequestMethod.GET)
-    public Result testValueToDecimal() {
+    public Result toDecimal() {
         HashMap<String, BigDecimal> map = new LinkedHashMap<>();
         map.put("d0", new BigDecimal("0"));
         map.put("d0.0", new BigDecimal("0.0"));
@@ -99,7 +99,7 @@ public class TestValueController {
      * 测试日期时间转换
      */
     @RequestMapping(value = "/api/test/value/to-datetime", method = RequestMethod.GET)
-    public Result testValueToDatetime() {
+    public Result toDatetime() {
         HashMap<String, Object> dateTimeMap = new LinkedHashMap<>();
 
         dateTimeMap.put("yyyy", Optional.ofNullable(ValueUtility.toDateTimeOrNull("2026")).map(e -> e.format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSSSSS"))).orElse(null));

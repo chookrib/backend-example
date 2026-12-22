@@ -1,7 +1,6 @@
 package com.example.backend;
 
 import com.example.backend.application.ApplicationConfig;
-import com.example.backend.utility.ValueUtility;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.SpringApplication;
@@ -79,7 +78,7 @@ public class Application {
     ///**
     // * 从MANIFEST.MF取应用打包时间
     // */
-    //public static String getBuildTime() {
+    // public static String getBuildTime() {
     //    try {
     //        InputStream inputStream = applicationContext.getClass().getClassLoader()
     //                .getResourceAsStream("META-INF/MANIFEST.MF");
@@ -111,9 +110,8 @@ public class Application {
      */
     public static Properties getManifestProperties() {
         Properties props = new Properties();
-        try {
-            InputStream inputStream = applicationContext.getClass().getClassLoader()
-                    .getResourceAsStream("META-INF/MANIFEST.MF");
+        try (InputStream inputStream = applicationContext.getClass().getClassLoader()
+                .getResourceAsStream("META-INF/MANIFEST.MF")) {
 
             if (inputStream == null) {
                 logger.warn("读取 META-INF/MANIFEST.MF 失败: 文件不存在");

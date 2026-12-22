@@ -319,30 +319,30 @@ public class ValueUtility {
     // datetime 精度统一为毫秒
 
     /**
-     * 获取当前时间，精度到毫秒
+     * 获取当前时间，精度秒
      */
-    public static LocalDateTime getCurrentDateTimeMs() {
-        return LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS);
-    }
-
-    /**
-     * 获取当前时间，精度到秒
-     */
-    public static LocalDateTime getCurrentDateTimeSec() {
+    public static LocalDateTime getNow() {
         return LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS);
     }
 
     /**
-     * 格式化 datetime，精度到秒
+     * 获取当前时间，精度毫秒
+     */
+    public static LocalDateTime getNowInMillis() {
+        return LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS);
+    }
+
+    /**
+     * 格式化 datetime 为 yyyy-MM-dd HH:mm:ss 格式，精度秒
      */
     public static String formatDateTime(LocalDateTime value) {
         return value == null ? "" : value.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
     }
 
     /**
-     * 格式化 datetime，精度到毫秒
+     * 格式化 datetime 为 yyyy-MM-dd HH:mm:ss.SSS 格式，精度毫秒
      */
-    public static String formatDateTimeMillisecond(LocalDateTime value) {
+    public static String formatDateTimeWithMillis(LocalDateTime value) {
         return value == null ? "" : value.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS"));
     }
 
@@ -362,7 +362,7 @@ public class ValueUtility {
             .toFormatter();
 
     /**
-     * 转 datetime，最大精度到毫秒，失败返回 null
+     * 转 datetime，精度秒，失败返回 null
      */
     public static LocalDateTime toDateTimeOrNull(String value) {
         if (isBlank(value)) {
@@ -392,7 +392,7 @@ public class ValueUtility {
         }
 
         try {
-            return LocalDateTime.parse(dt, DATETIME_FORMATTER).truncatedTo(ChronoUnit.MILLIS);
+            return LocalDateTime.parse(dt, DATETIME_FORMATTER).truncatedTo(ChronoUnit.SECONDS);
         } catch (DateTimeParseException ex) {
             return null;
         }
@@ -430,10 +430,65 @@ public class ValueUtility {
         return isBlank(value) ? null : toDateTimeOrThrow(value);
     }
 
+    /**
+     * 转 datetime，精度毫秒，失败返回 null
+     */
+    public static LocalDateTime toDateTimeWithMillisOrNull(String value) {
+        if (isBlank(value)) {
+            return null;
+        }
+
+        String dt = value.trim();
+
+        // 防御性处理：防止输入超过 9 位小数导致解析失败
+        int dotIndex = dt.indexOf('.');
+        if (dotIndex > 0 && dt.length() - dotIndex - 1 > 9) {
+            dt = dt.substring(0, dotIndex + 10);
+        }
+
+        try {
+            return LocalDateTime.parse(dt, DATETIME_FORMATTER).truncatedTo(ChronoUnit.MILLIS);
+        } catch (DateTimeParseException ex) {
+            return null;
+        }
+    }
+
+    /**
+     * 转 datetime，失败抛出指定消息异常
+     */
+    public static LocalDateTime toDateTimeWithMillisOrThrow(String value, String message) {
+        LocalDateTime dt = toDateTimeWithMillisOrNull(value);
+        if (dt == null) {
+            throw new UtilityException(isBlank(message) ? "无效的 datetime 值" : message);
+        }
+        return dt;
+    }
+
+    /**
+     * 转 datetime，失败抛出异常
+     */
+    public static LocalDateTime toDateTimeWithMillisOrThrow(String value) {
+        return toDateTimeWithMillisOrThrow(value, "无效的 datetime 值");
+    }
+
+    /**
+     * 转 datetime，传入值为 null 或空字符串返回 null，否则抛出指定消息异常
+     */
+    public static LocalDateTime toDateTimeWithMillisAllowBlankOrThrow(String value, String message) {
+        return isBlank(value) ? null : toDateTimeWithMillisOrThrow(value, message);
+    }
+
+    /**
+     * 转 datetime，传入值为 null 或空字符串返回 null，否则抛出异常
+     */
+    public static LocalDateTime toDateTimeWithMillisAllowBlankOrThrow(String value) {
+        return isBlank(value) ? null : toDateTimeWithMillisOrThrow(value);
+    }
+
     // =================================================================================================================
 
     /**
-     * 格式化 date
+     * 格式化 date 为 yyyy-MM-dd 格式
      */
     public static String formatDate(LocalDate value) {
         return value == null ? "" : value.format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
@@ -509,7 +564,7 @@ public class ValueUtility {
     // time 精度统一为秒
 
     /**
-     * 格式化 time，精度到秒
+     * 格式化 time 为 HH:mms:ss 格式，精度到秒
      */
     public static String formatTime(LocalTime value) {
         return value != null ? value.format(DateTimeFormatter.ofPattern("HH:mm:ss")) : "";
@@ -606,7 +661,7 @@ public class ValueUtility {
     /**
      * TTL 字符换算成分钟，不能超过一年
      */
-    public static int ttlToMinute(String ttl) {
+    public static int ttlToMinutes(String ttl) {
         ttl = emptyIfNull(ttl);
         java.util.regex.Matcher matcher = java.util.regex.Pattern.compile("^(\\d+)([dhm])$")
                 .matcher(ttl.toLowerCase());

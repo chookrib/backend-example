@@ -11,7 +11,7 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class LockServiceConfig {
 
-    @Bean
+    @Bean(destroyMethod = "destroy")
     @ConditionalOnProperty(
             name = "app.lock-service",
             havingValue = "reentrant",
@@ -34,7 +34,7 @@ public class LockServiceConfig {
     @Value("${app.lock-redisson-database:0}")
     private int redissonDatabase;
 
-    @Bean
+    @Bean(destroyMethod = "destroy")
     @ConditionalOnProperty(
             name = "app.lock-service",
             havingValue = "redisson"

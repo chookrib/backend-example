@@ -22,8 +22,8 @@ async def test_json_serialize(request: Request) -> Result:
 async def test_json_deserialize(request: Request) -> Result:
     return Result.ok(data={
         # "deserializeNone": json_utility.deserialize(None),  # 反序列化 JSON 失败
-        "deserializeStringBlank": json_utility.deserialize(""), # None
-        "deserializeStringBlankType": type(json_utility.deserialize("")).__name__,
+        # "deserializeStringBlank": json_utility.deserialize(""), # 反序列化 JSON 失败
+        # "deserializeStringBlankType": type(json_utility.deserialize("")).__name__,
         "deserializeStringNull": json_utility.deserialize("null"),  # None
     })
 
