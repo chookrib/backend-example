@@ -19,7 +19,7 @@ public class LockServiceConfig {
     )
     public LockService reentrantLockService(ApplicationConfig applicationConfig) {
         return new ReentrantLockService(
-                applicationConfig.isAppEnvDev()
+                applicationConfig.isDevMode()
         );
     }
 
@@ -45,7 +45,7 @@ public class LockServiceConfig {
         }
         return new RedissonLockService(
                 applicationConfig.getAppName(),
-                applicationConfig.isAppEnvDev(),
+                applicationConfig.isDevMode(),
                 redissonAddress,
                 redissonPassword,
                 redissonDatabase

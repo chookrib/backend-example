@@ -27,7 +27,7 @@ class RedisLockService(LockService):
 
         self.redis = redis.from_url(application_config.APP_LOCK_REDIS_URL)
         self.app_name_escape = application_config.APP_NAME.replace(":", "-")
-        self.log_enabled = application_config.is_app_env_dev()
+        self.is_dev_mode = application_config.is_dev_mode()
 
     @asynccontextmanager
     async def lock_async(self, key: str, timeout: float = 10.0) -> AsyncGenerator[None, None]:
@@ -53,7 +53,7 @@ class RedisLockService(LockService):
         # 看门狗：临界区执行期间定期续租，防止业务跑超租约时锁过期
         watchdog_task = asyncio.create_task(self._watchdog(lock, key))
 
-        if self.log_enabled:
+        if self.is_dev_mode:
             logger.info(f"获取 redis 锁 {lock_key} 成功")
         try:
             yield
@@ -63,7 +63,7 @@ class RedisLockService(LockService):
             watchdog_task.cancel()
             try:
                 await lock.release()
-                if self.log_enabled:
+                if self.is_dev_mode:
                     logger.info(f"释放 redis 锁 {key} 成功")
             except LockNotOwnedError:
                 # 锁已过期或被他人释放（临界区超过了租约），无需再释放
@@ -83,7 +83,7 @@ class RedisLockService(LockService):
                 await asyncio.sleep(self.lease_time / 3)
                 # replace_ttl=True：把过期时间重置为完整租约，而不是在剩余时间上累加
                 renewed = await lock.extend(self.lease_time, replace_ttl=True)
-                if renewed and self.log_enabled:
+                if renewed and self.is_dev_mode:
                     logger.info(f"续期 redis 锁 {key}")
                 if not renewed:
                     logger.warning(f"redis 锁 {key} 已不由本实例持有，停止续期（租约可能已过期）")
@@ -95,6 +95,6 @@ class RedisLockService(LockService):
     async def destroy(self) -> None:
         """关闭 redis 客户端，释放连接池"""
         await self.redis.close()
-        if self.log_enabled:
+        if self.is_dev_mode:
             logger.info("锁服务关闭 redis")
 

@@ -21,7 +21,7 @@ class AsyncioLockService(LockService):
         self.locks: defaultdict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
         # 这个锁用于保护对 _locks 字典的并发访问，防止竞态条件
         self.internal_lock = asyncio.Lock()
-        self.log_enabled = application_config.is_app_env_dev()
+        self.is_dev_mode = application_config.is_dev_mode()
 
     @asynccontextmanager
     async def lock_async(self, key: str, timeout: float = 10.0) -> AsyncGenerator[None, None]:
@@ -40,7 +40,7 @@ class AsyncioLockService(LockService):
         except asyncio.TimeoutError as ex:
             raise LockException(f"获取 asyncio 锁 {key} 超时") from ex
 
-        if self.log_enabled:
+        if self.is_dev_mode:
             logger.info(f"获取 asyncio 锁 {key} 成功")
 
         # 获取锁成功后，才进入 try...finally 保证释放
@@ -48,7 +48,7 @@ class AsyncioLockService(LockService):
             yield
         finally:
             resource_lock.release()
-            if self.log_enabled:
+            if self.is_dev_mode:
                 logger.info(f"释放 asyncio 锁 {key} 成功")
 
         # try:

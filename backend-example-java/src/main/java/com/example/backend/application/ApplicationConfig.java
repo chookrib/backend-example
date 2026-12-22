@@ -39,10 +39,12 @@ public class ApplicationConfig {
     }
 
     /**
-     * 应用运行环境是否是开发环境
+     * 是否为开发模式
      */
-    public boolean isAppEnvDev() {
-        return appEnv.equalsIgnoreCase("dev");
+    public boolean isDevMode() {
+        return appEnv.equalsIgnoreCase("dev") ||
+                appEnv.equalsIgnoreCase("development") ||
+                appEnv.equalsIgnoreCase("local");
     }
 
     // /**

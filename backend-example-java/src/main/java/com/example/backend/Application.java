@@ -33,7 +33,7 @@ public class Application {
         ApplicationConfig applicationConfig = applicationContext.getBean(ApplicationConfig.class);
 
         // 仅在开发环境打印配置，不记录日志
-        if (applicationConfig.isAppEnvDev()) {
+        if (applicationConfig.isDevMode()) {
             // 收集 key
             ConfigurableEnvironment environment = applicationContext.getEnvironment();
             Set<String> allKeys = new LinkedHashSet<>(); // 保持插入顺序

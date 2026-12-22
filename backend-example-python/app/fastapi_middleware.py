@@ -67,7 +67,7 @@ def register_catch_all_middleware(app: FastAPI) -> None:
                 # 非自定义异常记录日志
                 logger.error(f"捕捉到非自定义异常: {str(ex)}", exc_info=True)
                 # 非自定义异常返回状态码 500
-                if application_config.is_app_env_dev():
+                if application_config.is_dev_mode():
                     # 开发环境非自定义异常显示具体信息
                     return JSONResponse(
                         content=

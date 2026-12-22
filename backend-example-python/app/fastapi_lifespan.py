@@ -20,7 +20,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     await ioc_container.resolve(UserRepository).init()
 
     # 仅在开发环境打印配置，不记录日志
-    if application_config.is_app_env_dev():
+    if application_config.is_dev_mode():
         # 打印 pydantic_settings
         print(
             # "\033[31m" +

@@ -14,13 +14,13 @@ public class ReentrantLockService implements LockService {
 
     private static final Logger logger = LoggerFactory.getLogger(ReentrantLockService.class);
 
-    private final boolean logEnabled;
+    private final boolean isDevMode;
 
     // 存储锁对象的Map，Key为锁标识，Value为ReentrantLock实例
     private final ConcurrentHashMap<String, ReentrantLock> lockMap = new ConcurrentHashMap<>();
 
-    public ReentrantLockService(boolean logEnabled){
-        this.logEnabled = logEnabled;
+    public ReentrantLockService(boolean isDevMode){
+        this.isDevMode = isDevMode;
     }
 
     @Override
@@ -28,10 +28,10 @@ public class ReentrantLockService implements LockService {
         ReentrantLock lock = lockMap.computeIfAbsent(key, k -> new ReentrantLock());
         try {
             if (lock.tryLock(10, TimeUnit.SECONDS)) {
-                if (logEnabled) {
+                if (isDevMode) {
                     logger.info("线程 {} 获取 ReentrantLock 锁 {} 成功", Thread.currentThread().getName(), key);
                 }
-                return new ReentrantLockHandle(logEnabled, lock, key);
+                return new ReentrantLockHandle(isDevMode, lock, key);
             } else {
                 throw new LockException("获取 Reentrant 锁 %s 失败".formatted(key));
             }
@@ -45,12 +45,12 @@ public class ReentrantLockService implements LockService {
      */
     private static class ReentrantLockHandle implements LockHandle {
 
-        private final boolean logEnabled;
+        private final boolean isDevMode;
         private final ReentrantLock reentrantLock;
         private final String key;
 
-        public ReentrantLockHandle(boolean logEnabled, ReentrantLock reentrantLock, String key) {
-            this.logEnabled = logEnabled;
+        public ReentrantLockHandle(boolean isDevMode, ReentrantLock reentrantLock, String key) {
+            this.isDevMode = isDevMode;
             this.reentrantLock = reentrantLock;
             this.key = key;
         }
@@ -59,7 +59,7 @@ public class ReentrantLockService implements LockService {
         public void close() {
             if(reentrantLock.isLocked() && reentrantLock.isHeldByCurrentThread()) {
                 reentrantLock.unlock();
-                if (logEnabled) {
+                if (isDevMode) {
                     logger.info("线程 {} 释放 Reentrant 锁 {} 成功", Thread.currentThread().getName(), key);
                 }
             }

@@ -33,9 +33,9 @@ class ApplicationConfig(BaseSettings):
 
         return self
 
-    def is_app_env_dev(self) -> bool:
+    def is_dev_mode(self) -> bool:
         """应用运行环境是否为开发环境"""
-        return self.APP_ENV.lower() == "dev"
+        return self.APP_ENV.lower() in ["dev", "development", "local"]
 
 
 application_config: ApplicationConfig = ApplicationConfig()

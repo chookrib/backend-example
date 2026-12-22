@@ -57,19 +57,19 @@ class IocContainer:
         if cls in self._instances:
             # 需注册的类有可能在构造函数参数实例化时已经构造，故不能判断重复
             # raise TypeError(f"注册 {cls_text} 异常: {cls.__name__} 不能重复注册")
-            if application_config.is_app_env_dev():
+            if application_config.is_dev_mode():
                 logger.info(f"注册 {cls_text}: IoC 容器已存在 {cls.__name__} 实例，跳过注册")
             # 直接返回，因为函数签名是 Any，不需要 cast
             return self._instances[cls]
         else:
-            if application_config.is_app_env_dev():
+            if application_config.is_dev_mode():
                 logger.info(f"注册 {cls_text}: 准备实例化 >>>")
 
         # 如果 provider_cls 本身已经作为独立类注册过，直接复用其实例
         if provider_cls is not None and provider_cls in self._instances:
             existing_instance = self._instances[provider_cls]
             self._instances[cls] = existing_instance
-            if application_config.is_app_env_dev():
+            if application_config.is_dev_mode():
                 logger.info(f"<<< IoC 容器已存在 {provider_cls.__name__} 实例，完成注册")
             return existing_instance
 
@@ -105,7 +105,7 @@ class IocContainer:
         if provider_cls is not None and provider_cls not in self._instances:
             self._instances[provider_cls] = instance
 
-        if application_config.is_app_env_dev():
+        if application_config.is_dev_mode():
             logger.info(f"<<< 成功实例化 {target_cls.__name__}，完成注册")
 
         return instance
@@ -120,7 +120,7 @@ class IocContainer:
         param_text_prefix = f"{' ' * 4 * len(path)}"
         param_text = f"{param_text_prefix}参数 {param_name} 类型 {param_cls.__name__}"
         if param_cls in self._instances:
-            if application_config.is_app_env_dev():
+            if application_config.is_dev_mode():
                 logger.info(f"{param_text} 在 IoC 容器中已存在实例，直接使用")
             return self._instances[param_cls]
 
@@ -132,7 +132,7 @@ class IocContainer:
         sig = inspect.signature(param_cls)
         kwargs: dict[str, Any] = {}
 
-        if application_config.is_app_env_dev():
+        if application_config.is_dev_mode():
             logger.info(f"{param_text} 准备实例化 >>>")
 
         path.append(param_cls)
@@ -151,7 +151,7 @@ class IocContainer:
         finally:
             path.pop()
 
-        if application_config.is_app_env_dev():
+        if application_config.is_dev_mode():
             logger.info(f"{param_text_prefix}<<< 参数 {param_name} 类型 {param_cls.__name__} 成功实例化并加入IoC容器")
 
         instance = param_cls(**kwargs)

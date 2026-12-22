@@ -93,7 +93,7 @@ public class ControllerExceptionHandler {
             logger.error("捕捉到非自定义异常", ex);
             // 非自定义异常返回500
             response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
-            if (applicationConfig.isAppEnvDev()) {
+            if (applicationConfig.isDevMode()) {
                 // 开发环境非自定义异常显示具体信息
                 return Result.error(ResultCodeConstants.ERROR_DEFAULT, message);
             } else {

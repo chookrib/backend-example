@@ -60,7 +60,7 @@ public class DebugRequestController {
     // =================================================================================================================
 
     @RequestMapping(value = "/api/debug/request/param", method = RequestMethod.GET)
-    public Result param(@RequestParam(required = false, name = "value", defaultValue = "0") String id) {
+    public Result param(@RequestParam(required = false, name = "value", defaultValue = "0") String value) {
         return Result.okData(value);
     }
 
