@@ -5,9 +5,9 @@ package com.example.backend.application.sys.lock;
  */
 public final class LockKeyConstants {
     /**
-     * 测试锁
+     * 调试锁
      */
-    public static final String TEST = "test";
+    public static final String DEBUG = "debug";
 
     /**
      * 用户锁

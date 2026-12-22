@@ -1,4 +1,4 @@
-package com.example.backend.adapter.driving.test;
+package com.example.backend.adapter.driving.debug;
 
 import com.example.backend.adapter.driving.Result;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -9,18 +9,17 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.List;
 import java.util.Map;
 
 /**
- * 测试请求 Controller
+ * 调试请求 Controller
  */
 @RestController
-public class TestRequestController {
+public class DebugRequestController {
 
-    private static final Logger logger = LoggerFactory.getLogger(TestRequestController.class);
+    private static final Logger logger = LoggerFactory.getLogger(DebugRequestController.class);
 
-    @RequestMapping(value = "/api/test/request/complete", method = RequestMethod.POST)
+    @RequestMapping(value = "/api/debug/request/complete", method = RequestMethod.POST)
     public Result complete(HttpServletRequest request, @RequestBody String requestBody) {
         return Result.okData(Map.of(
                 "requestHeaders", new ArrayList<>(Collections.list(request.getHeaderNames())),
@@ -28,44 +27,44 @@ public class TestRequestController {
         ));
     }
 
-    @RequestMapping(value = "/api/test/request/string-required", method = RequestMethod.POST)
+    @RequestMapping(value = "/api/debug/request/string-required", method = RequestMethod.POST)
     public Result stringRequired(@RequestBody String requestBody) {
         return Result.okData(requestBody);
     }
 
-    @RequestMapping(value = "/api/test/request/string", method = RequestMethod.POST)
+    @RequestMapping(value = "/api/debug/request/string", method = RequestMethod.POST)
     public Result string(@RequestBody(required = false) String requestBody) {
         return Result.okData(requestBody);
     }
 
-    @RequestMapping(value = "/api/test/request/jsonnode-required", method = RequestMethod.POST)
+    @RequestMapping(value = "/api/debug/request/jsonnode-required", method = RequestMethod.POST)
     public Result jsonNodeRequired(@RequestBody JsonNode requestBody) {
         return Result.okData(requestBody);
     }
 
-    @RequestMapping(value = "/api/test/request/jsonnode", method = RequestMethod.POST)
+    @RequestMapping(value = "/api/debug/request/jsonnode", method = RequestMethod.POST)
     public Result jsonNode(@RequestBody(required = false) JsonNode requestBody) {
         return Result.okData(requestBody);
     }
 
-    @RequestMapping(value = "/api/test/request/object-required", method = RequestMethod.POST)
+    @RequestMapping(value = "/api/debug/request/object-required", method = RequestMethod.POST)
     public Result objectRequired(@RequestBody Object requestBody) {
         return Result.okData(requestBody);
     }
 
-    @RequestMapping(value = "/api/test/request/object", method = RequestMethod.POST)
+    @RequestMapping(value = "/api/debug/request/object", method = RequestMethod.POST)
     public Result object(@RequestBody(required = false) Object requestBody) {
         return Result.okData(requestBody);
     }
 
     // =================================================================================================================
 
-    @RequestMapping(value = "/api/test/request/param", method = RequestMethod.GET)
-    public Result param(@RequestParam(required = false, name = "id", defaultValue = "0") String id) {
-        return Result.okData(id);
+    @RequestMapping(value = "/api/debug/request/param", method = RequestMethod.GET)
+    public Result param(@RequestParam(required = false, name = "value", defaultValue = "0") String id) {
+        return Result.okData(value);
     }
 
-    @RequestMapping(value = "/api/test/request/path/{path}", method = RequestMethod.GET)
+    @RequestMapping(value = "/api/debug/request/path/{path}", method = RequestMethod.GET)
     public Result path(@PathVariable String path) {
         return Result.okData(path);
     }

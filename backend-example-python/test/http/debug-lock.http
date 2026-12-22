@@ -2,24 +2,24 @@
 GET http://{{host}}/api/debug/lock/set-count?value=1
 
 ### 同步减少 count，不加锁，在同步路由方法中调用），会超减
-GET http://{{host}}/api/debug/lock/sync-decrease-count-in-sync
-# ab.exe -n 10 -c 10 http://127.0.0.1:8000/api/debug/lock/sync-decrease-count-in-sync
+GET http://{{host}}/api/debug/lock/sync-sync-decrease-count
+# ab.exe -n 10 -c 10 http://127.0.0.1:8000/api/debug/lock/sync-sync-decrease-count
 
 ### 同步 count，不加锁，在异步路由方法中调用，不会超减（请求会排队执行，不会并发响应）
-GET http://{{host}}/api/debug/lock/sync-decrease-count-in-async
-# ab.exe -n 10 -c 10 http://127.0.0.1:8000/api/debug/lock/sync-decrease-count-in-async
+GET http://{{host}}/api/debug/lock/async-sync-decrease-count
+# ab.exe -n 10 -c 10 http://127.0.0.1:8000/api/debug/lock/async-sync-decrease-count
 
 ### 异步减少 count，不加锁，会超减
-GET http://{{host}}/api/debug/lock/async-decrease-count
-# ab.exe -n 10 -c 10 http://127.0.0.1:8000/api/debug/lock/async-decrease-count
+GET http://{{host}}/api/debug/lock/async-async-decrease-count
+# ab.exe -n 10 -c 10 http://127.0.0.1:8000/api/debug/lock/async-async-decrease-count
 
 ### 同步减少 count，加异步锁，不会超减（请求会排队执行，不会并发响应）
-GET http://{{host}}/api/debug/lock/sync-decrease-count-with-async-lock
-# ab.exe -n 10 -c 10 http://127.0.0.1:8000/api/debug/lock/sync-decrease-count-with-async-lock
+GET http://{{host}}/api/debug/lock/async-async-decrease-count-with-async-lock-sync
+# ab.exe -n 10 -c 10 http://127.0.0.1:8000/api/debug/lock/async-async-decrease-count-with-async-lock-sync
 
 ### 异步减少 count，加异步锁，不会超减
-GET http://{{host}}/api/debug/lock/async-decrease-count-with-async-lock
-# ab.exe -n 10 -c 10 http://127.0.0.1:8000/api/debug/lock/async-decrease-count-with-async-lock
+GET http://{{host}}/api/debug/lock/async-async-decrease-count-with-async-lock-async
+# ab.exe -n 10 -c 10 http://127.0.0.1:8000/api/debug/lock/async-async-decrease-count-with-async-lock-async
 
 # ======================================================================================================================
 

@@ -1,8 +1,8 @@
-package com.example.backend.adapter.driving.test;
+package com.example.backend.adapter.driving.debug;
 
 import com.example.backend.adapter.driving.Result;
 import com.example.backend.application.sys.lock.LockException;
-import com.example.backend.application.test.TestLockService;
+import com.example.backend.application.debug.LockDebugService;
 import com.example.backend.utility.ValueUtility;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
@@ -14,46 +14,46 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.Map;
 
 /**
- * 测试锁 Controller
+ * 调试锁 Controller
  */
 @RestController
-public class TestLockController {
+public class DebugLockController {
 
-    private static final Logger logger = LoggerFactory.getLogger(TestLockController.class);
+    private static final Logger logger = LoggerFactory.getLogger(DebugLockController.class);
 
-    private final TestLockService testLockService;
+    private final LockDebugService lockDebugService;
 
-    public TestLockController(TestLockService testLockService) {
-        this.testLockService = testLockService;
+    public DebugLockController(LockDebugService lockDebugService) {
+        this.lockDebugService = lockDebugService;
     }
 
     /**
      * 设置 count
      */
-    @RequestMapping(value = "/api/test/lock/set-count", method = RequestMethod.GET)
+    @RequestMapping(value = "/api/debug/lock/set-count", method = RequestMethod.GET)
     public Result setCount(HttpServletRequest request) {
         int value = ValueUtility.defaultIfNull(
                 ValueUtility.toIntOrNull(request.getParameter("value")),
                 1);
-        testLockService.setCount(value);
+        lockDebugService.setCount(value);
         return Result.okData(Map.of("count", value));
     }
 
     /**
      * 减少 count，不加锁
      */
-    @RequestMapping(value = "/api/test/lock/decrease-count", method = RequestMethod.GET)
+    @RequestMapping(value = "/api/debug/lock/decrease-count", method = RequestMethod.GET)
     public Result decreaseCount() {
-        testLockService.decreaseCount();
+        lockDebugService.decreaseCount();
         return Result.ok();
     }
 
     /**
      * 减少 count，加锁
      */
-    @RequestMapping(value = "/api/test/lock/decrease-count-with-lock", method = RequestMethod.GET)
+    @RequestMapping(value = "/api/debug/lock/decrease-count-with-lock", method = RequestMethod.GET)
     public Result decreaseCountWithLock() {
-        testLockService.decreaseCountWithLock();
+        lockDebugService.decreaseCountWithLock();
         return Result.ok();
     }
 
@@ -62,20 +62,20 @@ public class TestLockController {
     /**
      * Thread.Sleep
      */
-    @RequestMapping(value = "/api/test/lock/thread-sleep", method = RequestMethod.GET)
+    @RequestMapping(value = "/api/debug/lock/thread-sleep", method = RequestMethod.GET)
     public Result threadSleep() {
-        testLockService.threadSleep();
+        lockDebugService.threadSleep();
         return Result.ok();
     }
 
     // =================================================================================================================
 
     /**
-     * 测试抛出 LockException 异常
+     * 抛出 LockException 异常
      */
-    @RequestMapping(value = "/api/test/lock/exception", method = RequestMethod.GET)
+    @RequestMapping(value = "/api/debug/lock/exception", method = RequestMethod.GET)
     public Result exception() {
-        throw new LockException("测试 LockException 异常");
+        throw new LockException("抛出 LockException 异常");
     }
 }
 

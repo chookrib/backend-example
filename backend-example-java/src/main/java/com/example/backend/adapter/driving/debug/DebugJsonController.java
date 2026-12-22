@@ -1,10 +1,9 @@
-package com.example.backend.adapter.driving.test;
+package com.example.backend.adapter.driving.debug;
 
 import com.example.backend.adapter.driving.Result;
 import com.example.backend.utility.JsonExtractor;
 import com.example.backend.utility.JsonUtility;
 import com.example.backend.utility.ValueUtility;
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.MissingNode;
 import com.fasterxml.jackson.databind.node.NullNode;
 import org.slf4j.Logger;
@@ -16,26 +15,26 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * 测试 JSON Controller
+ * 调试 JSON Controller
  */
 @RestController
-public class TestJsonController {
+public class DebugJsonController {
 
-    private static final Logger logger = LoggerFactory.getLogger(TestJsonController.class);
+    private static final Logger logger = LoggerFactory.getLogger(DebugJsonController.class);
 
-    @RequestMapping(value = "/api/test/json/serialize", method = RequestMethod.GET)
+    @RequestMapping(value = "/api/debug/json/serialize", method = RequestMethod.GET)
     public Result serialize() {
         return Result.okData(
                 ValueUtility.LinkedHashMapBuilder.of()
                         .put("serializeNull", JsonUtility.serialize(null))
                         .put("serializeBlank", JsonUtility.serialize(""))
-                        .put("serializeStrEn", JsonUtility.serialize("Test"))
-                        .put("serializeStrCn", JsonUtility.serialize("测试"))
+                        .put("serializeStringEnglish", JsonUtility.serialize("English"))
+                        .put("serializeStringChinese", JsonUtility.serialize("中文"))
                         .build()
         );
     }
 
-    @RequestMapping(value = "/api/test/json/deserialize", method = RequestMethod.GET)
+    @RequestMapping(value = "/api/debug/json/deserialize", method = RequestMethod.GET)
     public Result deserialize() {
         return Result.okData(
                 ValueUtility.LinkedHashMapBuilder.of()
@@ -46,7 +45,7 @@ public class TestJsonController {
         );
     }
 
-    @RequestMapping(value = "/api/test/json/as-text", method = RequestMethod.GET)
+    @RequestMapping(value = "/api/debug/json/as-text", method = RequestMethod.GET)
     public Result tasText() {
         return Result.okData(
                 ValueUtility.LinkedHashMapBuilder.<String, Object>of()
@@ -56,7 +55,7 @@ public class TestJsonController {
         );
     }
 
-    @RequestMapping(value = "/api/test/json/extractor", method = RequestMethod.GET)
+    @RequestMapping(value = "/api/debug/json/extractor", method = RequestMethod.GET)
     public Result extractor() {
         String jsonString = """
                 {
@@ -75,18 +74,12 @@ public class TestJsonController {
 
         return Result.okData(
                 ValueUtility.LinkedHashMapBuilder.<String, Object>of()
-                        .put("test1", jsonExtractor.getStringOrEmpty("1"))
-                        .put("test2", jsonExtractor.getStringOrEmpty(List.of("1", "1_1")))
-                        .put("test3", jsonExtractor.getStringOrEmpty(List.of("1", "1_1", "1_1_1")))
-                        .put("test4", jsonExtractor.getStringOrEmpty(List.of("2", "2_1")))
-                        .put("test5", jsonExtractor.getStringList("3"))
+                        .put("1", jsonExtractor.getStringOrEmpty("1"))
+                        .put("2", jsonExtractor.getStringOrEmpty(List.of("1", "1_1")))
+                        .put("3", jsonExtractor.getStringOrEmpty(List.of("1", "1_1", "1_1_1")))
+                        .put("4", jsonExtractor.getStringOrEmpty(List.of("2", "2_1")))
+                        .put("5", jsonExtractor.getStringList("3"))
                         .build()
-                // Map.of(
-                //         "test1", jsonExtractor.getString("1"),
-                //         "test2", jsonExtractor.getString("1.1_1"),
-                //         "test3", jsonExtractor.getStringOrEmpty("1.1_1.1_1_1"),
-                //         "test4", jsonExtractor.getString("2.2_1")
-                //         )
         );
     }
 

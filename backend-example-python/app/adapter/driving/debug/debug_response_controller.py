@@ -12,7 +12,7 @@ router = APIRouter()
 
 @router.get("/api/debug/response/http-500")
 def http_500() -> Response:
-    return Response(status_code=500, content="返回 HTTP 500", media_type="text/plain; charset=utf-8")
+    return Response(status_code=500, content="响应 HTTP 500", media_type="text/plain; charset=utf-8")
 
 # ======================================================================================================================
 

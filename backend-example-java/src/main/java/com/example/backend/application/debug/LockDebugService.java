@@ -1,4 +1,4 @@
-package com.example.backend.application.test;
+package com.example.backend.application.debug;
 
 import com.example.backend.application.ApplicationException;
 import com.example.backend.application.sys.lock.LockHandle;
@@ -9,16 +9,16 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 /**
- * 测试锁 Service
+ * 调试锁 Service
  */
 @Component
-public class TestLockService {
+public class LockDebugService {
 
-    private static final Logger logger = LoggerFactory.getLogger(TestLockService.class);
+    private static final Logger logger = LoggerFactory.getLogger(LockDebugService.class);
 
     private final LockService lockService;
 
-    public TestLockService(LockService lockService) {
+    public LockDebugService(LockService lockService) {
         this.lockService = lockService;
     }
 
@@ -51,7 +51,7 @@ public class TestLockService {
      * 减少 count，加锁
      */
     public void decreaseCountWithLock() {
-        try (LockHandle lock = lockService.lock(LockKeyConstants.TEST)) {
+        try (LockHandle lock = lockService.lock(LockKeyConstants.DEBUG)) {
             decreaseCount();
         }
     }

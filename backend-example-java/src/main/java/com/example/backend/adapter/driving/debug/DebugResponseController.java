@@ -1,4 +1,4 @@
-package com.example.backend.adapter.driving.test;
+package com.example.backend.adapter.driving.debug;
 
 import com.example.backend.adapter.driving.Result;
 import jakarta.servlet.http.HttpServletResponse;
@@ -18,54 +18,54 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * 测试响应 Controller
+ * 调试响应 Controller
  */
 @RestController
-public class TestResponseController {
+public class DebugResponseController {
 
-    private static final Logger logger = LoggerFactory.getLogger(TestResponseController.class);
+    private static final Logger logger = LoggerFactory.getLogger(DebugResponseController.class);
 
     /**
-     * 测试响应 500
+     * HTTP 500
      */
     // @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     @RequestMapping(
-            value = "/api/test/response/http-500",
+            value = "/api/debug/response/http-500",
             method = RequestMethod.GET,
             produces = "text/plain;charset=UTF-8"
     )
     public String http500(HttpServletResponse response) {
         response.setStatus(500);
-        return "测试 HTTP 500";
+        return "响应 HTTP 500";
     }
 
     // =================================================================================================================
 
 
     /**
-     * 测试响应，class 响应为 json
+     * 调试响应，class 响应为 json
      */
-    @RequestMapping(value = "/api/test/response/class", method = RequestMethod.GET)
+    @RequestMapping(value = "/api/debug/response/class", method = RequestMethod.GET)
     public Result responseClass() {
-        TestDataClass c = new TestDataClass();
+        ResposneDebugClass c = new ResposneDebugClass();
         return Result.okData(c);
     }
 
     /**
-     * 测试响应，嵌套 class 响应为 json
+     * 调试响应，嵌套 class 响应为 json
      */
-    @RequestMapping(value = "/api/test/response/class-nested", method = RequestMethod.GET)
-    public Result responseClassNested() {
-        TestDataNestedClass c = new TestDataNestedClass();
+    @RequestMapping(value = "/api/debug/response/nested-class", method = RequestMethod.GET)
+    public Result responseNestedClass() {
+        ResponseDebugNestedClass c = new ResponseDebugNestedClass();
         return Result.okData(c);
     }
 
     // =================================================================================================================
 
     /**
-     * 测试数据 class
+     * 调试用 class
      */
-    public class TestDataClass {
+    public class ResposneDebugClass {
 
         private boolean isActive = false;
 
@@ -78,8 +78,8 @@ public class TestResponseController {
 
         private String stringNull = null;
         private String stringEmpty = "";
-        private String stringTest = "test";
-        private String stringTestCn = "测试";
+        private String stringEnglish = "English";
+        private String stringChinese = "中文";
 
         private boolean booleanTrue = true;
         private boolean booleanFalse = false;
@@ -130,9 +130,9 @@ public class TestResponseController {
         private LocalTime localTimeMin = LocalTime.MIN;     //"00:00:00"
         private LocalTime localTimeMax = LocalTime.MAX;     //"23:59:59.999999999"
 
-        private TestDataEnum enumNull = null;
-        private TestDataEnum enum1 = TestDataEnum.ENUM_1;
-        private TestDataEnum enum2 = TestDataEnum.ENUM_2;
+        private ResponseDebugEnum enumNull = null;
+        private ResponseDebugEnum enum1 = ResponseDebugEnum.ENUM_1;
+        private ResponseDebugEnum enum2 = ResponseDebugEnum.ENUM_2;
 
         public Object getObjectNull() { return objectNull; }
 
@@ -142,9 +142,9 @@ public class TestResponseController {
 
         public String getStringEmpty() { return stringEmpty; }
 
-        public String getStringTest() { return stringTest; }
+        public String getStringEnglish() { return stringEnglish; }
 
-        public String getStringTestCn() { return stringTestCn; }
+        public String getStringChinese() { return stringChinese; }
 
         public boolean isBooleanTrue() { return booleanTrue; }
 
@@ -222,39 +222,39 @@ public class TestResponseController {
 
         public LocalTime getLocalTimeMax() { return localTimeMax; }
 
-        public TestDataEnum getEnumNull() { return enumNull; }
+        public ResponseDebugEnum getEnumNull() { return enumNull; }
 
-        public TestDataEnum getEnum1() { return enum1; }
+        public ResponseDebugEnum getEnum1() { return enum1; }
 
-        public TestDataEnum getEnum2() { return enum2; }
+        public ResponseDebugEnum getEnum2() { return enum2; }
     }
 
     /**
-     * 测试数据嵌套 class
+     * 调试用嵌套 class
      */
-    public class TestDataNestedClass {
+    public class ResponseDebugNestedClass {
 
-        private TestDataClass cls = new TestDataClass();
-        private ArrayList<TestDataClass> list = new ArrayList<>();
+        private ResposneDebugClass cls = new ResposneDebugClass();
+        private ArrayList<ResposneDebugClass> list = new ArrayList<>();
         private Map<String, Object> map = new HashMap<>();
 
-        public TestDataNestedClass() {
-            list.add(new TestDataClass());
-            map.put("a", new TestDataClass());
+        public ResponseDebugNestedClass() {
+            list.add(new ResposneDebugClass());
+            map.put("a", new ResposneDebugClass());
         }
 
-        public TestDataClass getCls() { return cls; }
+        public ResposneDebugClass getCls() { return cls; }
 
-        public ArrayList<TestDataClass> getList() { return list; }
+        public ArrayList<ResposneDebugClass> getList() { return list; }
 
         public Map<String, Object> getMap() { return map; }
     }
 
 
     /**
-     * 测试枚举
+     * 调试用枚举
      */
-    public enum TestDataEnum {
+    public enum ResponseDebugEnum {
 
         ENUM_1(1, "枚举1"),
         ENUM_2(2, "枚举2"),
@@ -267,7 +267,7 @@ public class TestResponseController {
 
         public String getText() { return text; }
 
-        TestDataEnum(int value, String text) {
+        ResponseDebugEnum(int value, String text) {
             this.value = value;
             this.text = text;
         }
@@ -275,8 +275,8 @@ public class TestResponseController {
         /**
          * 根据值取枚举，找不到返回 null
          */
-        public static TestDataEnum getByValue(int value) {
-            for (TestDataEnum item : TestDataEnum.values()) {
+        public static ResponseDebugEnum getByValue(int value) {
+            for (ResponseDebugEnum item : ResponseDebugEnum.values()) {
                 if (item.value == value) {
                     return item;
                 }

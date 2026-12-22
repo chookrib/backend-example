@@ -1,4 +1,4 @@
-package com.example.backend.adapter.driving.test;
+package com.example.backend.adapter.driving.debug;
 
 import com.example.backend.adapter.driving.Result;
 import com.example.backend.utility.ValueUtility;
@@ -16,17 +16,17 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * 测试值 Controller
+ * 调试值 Controller
  */
 @RestController
-public class TestValueController {
+public class DebugValueController {
 
-    private static final Logger logger = LoggerFactory.getLogger(TestValueController.class);
+    private static final Logger logger = LoggerFactory.getLogger(DebugValueController.class);
 
     /**
-     * 测试 Optional
+     * Optional
      */
-    @RequestMapping(value = "/api/test/value/optional", method = RequestMethod.GET)
+    @RequestMapping(value = "/api/debug/value/optional", method = RequestMethod.GET)
     public Result optional() {
         Map<String, Object> map = new LinkedHashMap<>();
         map.put("Optional.empty()", Optional.empty());
@@ -40,9 +40,9 @@ public class TestValueController {
     }
 
     /**
-     * 测试值范围
+     * 值范围
      */
-    @RequestMapping(value = "/api/test/value/bounds", method = RequestMethod.GET)
+    @RequestMapping(value = "/api/debug/value/bounds", method = RequestMethod.GET)
     public Result bounds() {
         Map<String, Object> map = new LinkedHashMap<>();
         // 字符
@@ -77,9 +77,9 @@ public class TestValueController {
     }
 
     /**
-     * 测试日期时间转换
+     * Decimal 转换
      */
-    @RequestMapping(value = "/api/test/value/to-decimal", method = RequestMethod.GET)
+    @RequestMapping(value = "/api/debug/value/to-decimal", method = RequestMethod.GET)
     public Result toDecimal() {
         HashMap<String, BigDecimal> map = new LinkedHashMap<>();
         map.put("d0", new BigDecimal("0"));
@@ -96,9 +96,9 @@ public class TestValueController {
     }
 
     /**
-     * 测试日期时间转换
+     * 日期时间转换
      */
-    @RequestMapping(value = "/api/test/value/to-datetime", method = RequestMethod.GET)
+    @RequestMapping(value = "/api/debug/value/to-datetime", method = RequestMethod.GET)
     public Result toDatetime() {
         HashMap<String, Object> dateTimeMap = new LinkedHashMap<>();
 

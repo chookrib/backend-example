@@ -1,0 +1,9 @@
+
+### HTTP 500
+GET http://{{host}}/api/debug/response/http-500
+
+### class 响应为 json
+GET http://{{host}}/api/debug/response/class
+
+### 嵌套 class 响应为 json
+GET http://{{host}}/api/debug/response/class-nested

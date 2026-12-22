@@ -1,5 +1,5 @@
 
-### HTTP500
+### HTTP 500
 GET http://{{host}}/api/debug/response/code/500
 
 ### dict 响应为 json

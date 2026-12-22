@@ -1,4 +1,4 @@
-package com.example.backend.adapter.driving.test;
+package com.example.backend.adapter.driving.debug;
 
 import com.example.backend.adapter.driving.Result;
 import com.example.backend.utility.IdentifierUtility;
@@ -12,14 +12,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 测试标识生器 Controller
+ * 调试标识生器 Controller
  */
 @RestController
-public class TestIdentifierController {
+public class DebugIdentifierController {
 
-    private static final Logger logger = LoggerFactory.getLogger(TestIdentifierController.class);
+    private static final Logger logger = LoggerFactory.getLogger(DebugIdentifierController.class);
 
-    @RequestMapping(value = "/api/test/identifier/uuidv4", method = RequestMethod.GET)
+    @RequestMapping(value = "/api/debug/identifier/uuidv4", method = RequestMethod.GET)
     public Result uuidv4() {
         List<String> list = new ArrayList<>();
         for (int i = 0; i < 10; i++) {
@@ -28,7 +28,7 @@ public class TestIdentifierController {
         return Result.okData(list);
     }
 
-    @RequestMapping(value = "/api/test/identifier/uuidv7", method = RequestMethod.GET)
+    @RequestMapping(value = "/api/debug/identifier/uuidv7", method = RequestMethod.GET)
     public Result uuidv7() {
         List<String> list = new ArrayList<>();
         for (int i = 0; i < 10; i++) {
