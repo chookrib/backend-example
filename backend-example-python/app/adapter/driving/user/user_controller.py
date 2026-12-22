@@ -8,7 +8,7 @@ from app.adapter.driving.result import Result
 from app.application.user.user_auth_service import UserAuthService
 from app.application.user.user_profile_service import UserProfileService
 from app.application.user.query.user_query_handler import UserQueryHandler
-from app.ioc_container import ioc_container
+from app.ioc_config import ioc_container
 
 logger = logging.getLogger(__name__)
 router = APIRouter()

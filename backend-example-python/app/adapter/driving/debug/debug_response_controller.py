@@ -2,6 +2,7 @@ import logging
 from typing import Any
 
 from fastapi import APIRouter
+from starlette.responses import Response
 
 from app.adapter.driving.result import Result
 
@@ -9,40 +10,46 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 
 
-@router.get("/api/test/response/json/dict")
-def test_response_json_dict() -> Result:
-    """测试响应，dict 响应为 json"""
+@router.get("/api/debug/response/http-500")
+def http_500() -> Response:
+    return Response(status_code=500, content="返回 HTTP 500", media_type="text/plain; charset=utf-8")
+
+# ======================================================================================================================
+
+@router.get("/api/debug/response/dict")
+def response_dict() -> Result:
+    """调试响应，dict 响应为 json"""
     # 此处可验证 json_utility.py custom_jsonable_encoder() 转换效果
-    return Result.ok(data=test_data())
+    return Result.ok(data=debug_data())
 
 
-@router.get("/api/test/response/json/class")
-def test_response_json_class() -> Result:
-    """测试响应，class 响应为 json"""
-    return Result.ok(data=TestDataClass())
+@router.get("/api/debug/response/class")
+def response_class() -> Result:
+    """调试响应，class 响应为 json"""
+    return Result.ok(data=ResponseDebugClass())
 
 
 # ======================================================================================================================
-# 以下为用于JSON转换测试的数据定义
+# 以下为用于 JSON 转换调试的数据定义
 from datetime import datetime, date, time
 from decimal import Decimal
 from enum import Enum
 from pydantic import BaseModel
 
 
-class TestDataEnum(int, Enum):
-    """测试枚举"""
+class ResponseDebugEnum(int, Enum):
+    """调试用枚举"""
     ENUM_1 = 1
     ENUM_2 = 2
     ENUM_3 = 3
 
 
-# class TestDataClass():
-class TestDataClass(BaseModel):
-    """测试数据 class"""
+# class ResponseDebugClass():
+class ResponseDebugClass(BaseModel):
+    """调试用 class"""
     c_none: None = None
     c_str_empty: str = ""
-    c_str_test: str = "test"
+    c_str_debug: str = "debug"
     c_true: bool = True
     c_false: bool = False
     # int 大小没有限制
@@ -63,18 +70,18 @@ class TestDataClass(BaseModel):
     c_time_now: time = datetime.now().time()
     c_time_min: time = time.min  # 00:00:00
     c_time_max: time = time.max  # 23:59:59.999999
-    c_enum: TestDataEnum = TestDataEnum.ENUM_1
+    c_enum: ResponseDebugEnum = ResponseDebugEnum.ENUM_1
 
 
-def test_data() -> dict[str, Any]:
-    """生成测试数据 dict"""
+def debug_data() -> dict[str, Any]:
+    """生成调试数据 dict"""
 
-    def _test_data() -> dict[str, Any]:
+    def _debug_data() -> dict[str, Any]:
         return {
             "none": None,
             "str_empty": "",
-            "str_test": "test",
-            "str_test_cn": "测试",
+            "str_english": "english",
+            "str_chinese": "中文",
             "true": True,
             "false": False,
             "int_zero": 0,
@@ -93,14 +100,14 @@ def test_data() -> dict[str, Any]:
             "time_now": datetime.now().time(),
             "time_min": time.min,
             "time_max": time.max,
-            "enum": TestDataEnum.ENUM_2,
+            "enum": ResponseDebugEnum.ENUM_2,
         }
 
     return {
         "none": None,
         "str_empty": "",
-        "str_test": "test",
-        "str_test_cn": "测试",
+        "str_english": "english",
+        "str_chinese": "中文",
         "true": True,
         "false": False,
         "int_zero": 0,
@@ -119,22 +126,22 @@ def test_data() -> dict[str, Any]:
         "time_now": datetime.now().time(),
         "time_min": time.min,
         "time_max": time.max,
-        "enum": TestDataEnum.ENUM_3,
+        "enum": ResponseDebugEnum.ENUM_3,
 
-        "data": _test_data(),
-        "dict": {"a": _test_data(), "b": _test_data()},
-        "list": [_test_data(), _test_data()],
-        "tuple": (_test_data(), _test_data()),
+        "data": _debug_data(),
+        "dict": {"a": _debug_data(), "b": _debug_data()},
+        "list": [_debug_data(), _debug_data()],
+        "tuple": (_debug_data(), _debug_data()),
 
-        "class": TestDataClass(),
-        "classDict": {"a": TestDataClass(), "b": TestDataClass()},
-        "classList": [TestDataClass(), TestDataClass()],
-        "classTuple": (TestDataClass(), TestDataClass()),
+        "class": ResponseDebugClass(),
+        "classDict": {"a": ResponseDebugClass(), "b": ResponseDebugClass()},
+        "classList": [ResponseDebugClass(), ResponseDebugClass()],
+        "classTuple": (ResponseDebugClass(), ResponseDebugClass()),
     }
 
 # print(
 #     json_utility.deserialize(
-#         test_data(),
+#         debug_data(),
 #         default=custom_jsonable_encoder,
 #         # default=str,
 #         indent=4,

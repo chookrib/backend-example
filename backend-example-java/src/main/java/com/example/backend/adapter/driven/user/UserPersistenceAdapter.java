@@ -1,6 +1,6 @@
 package com.example.backend.adapter.driven.user;
 
-import com.example.backend.adapter.driven.DatabaseAdapter;
+import com.example.backend.adapter.driven.SqliteAdapter;
 import com.example.backend.adapter.driven.PersistenceException;
 import com.example.backend.application.user.query.UserDto;
 import com.example.backend.application.user.query.UserQueryCriteria;
@@ -24,15 +24,15 @@ import java.util.*;
 @Component
 public class UserPersistenceAdapter implements UserRepository, UserQueryHandler {
 
-    private final DatabaseAdapter databaseAdapter;
+    private final SqliteAdapter sqliteAdapter;
     private final String tableName;
 
-    public UserPersistenceAdapter(DatabaseAdapter databaseAdapter) {
-        this.databaseAdapter = databaseAdapter;
+    public UserPersistenceAdapter(SqliteAdapter sqliteAdapter) {
+        this.sqliteAdapter = sqliteAdapter;
         // 每次启动生成唯一表名
         this.tableName = "t_user_" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
         // 创建表及默认管理员
-        this.databaseAdapter.getJdbcTemplate().execute("""
+        this.sqliteAdapter.getJdbcTemplate().execute("""
                 CREATE TABLE IF NOT EXISTS %s
                 (
                     u_id TEXT PRIMARY KEY,
@@ -46,10 +46,10 @@ public class UserPersistenceAdapter implements UserRepository, UserQueryHandler 
                 )
                 """.formatted(this.tableName)
         );
-        this.databaseAdapter.getJdbcTemplate().execute(
+        this.sqliteAdapter.getJdbcTemplate().execute(
                 "DELETE FROM %s WHERE LOWER(u_username) = 'admin'".formatted(this.tableName)
         );
-        this.databaseAdapter.getJdbcTemplate().update("""
+        this.sqliteAdapter.getJdbcTemplate().update("""
                         INSERT INTO %s (
                             u_id, u_username, u_password, u_nickname, u_mobile, u_is_admin, u_created_at, u_updated_at
                         ) VALUES (
@@ -101,7 +101,7 @@ public class UserPersistenceAdapter implements UserRepository, UserQueryHandler 
 
     @Override
     public void insert(User entity) {
-        databaseAdapter.getJdbcTemplate().update("""
+        sqliteAdapter.getJdbcTemplate().update("""
                         INSERT INTO %s (
                             u_id,
                             u_username,
@@ -128,7 +128,7 @@ public class UserPersistenceAdapter implements UserRepository, UserQueryHandler 
 
     @Override
     public void update(User entity) {
-        databaseAdapter.getJdbcTemplate().update("""
+        sqliteAdapter.getJdbcTemplate().update("""
                         UPDATE %s
                             SET
                                 u_username = ?,
@@ -157,7 +157,7 @@ public class UserPersistenceAdapter implements UserRepository, UserQueryHandler 
         if (ValueUtility.isBlank(id)) {
             return;
         }
-        databaseAdapter.getJdbcTemplate().update(
+        sqliteAdapter.getJdbcTemplate().update(
                 "DELETE FROM %s WHERE u_id = ?".formatted(tableName), id
         );
     }
@@ -174,7 +174,7 @@ public class UserPersistenceAdapter implements UserRepository, UserQueryHandler 
         //     return toEntity(sqlRowSet);
         // }
         // return null;
-        List<User> list = databaseAdapter.getJdbcTemplate().query(
+        List<User> list = sqliteAdapter.getJdbcTemplate().query(
                 "SELECT * FROM %s WHERE u_id = ?".formatted(tableName),
                 (rs, rowNum) -> {
                     return toEntity(rs);
@@ -199,7 +199,7 @@ public class UserPersistenceAdapter implements UserRepository, UserQueryHandler 
         //     User entity = toEntity(sqlRowSet);
         //     list.add(entity);
         // }
-        List<User> list = databaseAdapter.getNamedParameterJdbcTemplate().query(
+        List<User> list = sqliteAdapter.getNamedParameterJdbcTemplate().query(
                 "SELECT * FROM %s WHERE u_id IN (:ids)".formatted(tableName), params,
                 (rs, rowNum) -> {
                     return toEntity(rs);
@@ -216,7 +216,7 @@ public class UserPersistenceAdapter implements UserRepository, UserQueryHandler 
         // if (sqlRowSet.next()) {
         //     return toEntity(sqlRowSet);
         // }
-        List<User> list = databaseAdapter.getJdbcTemplate().query(
+        List<User> list = sqliteAdapter.getJdbcTemplate().query(
                 "SELECT * FROM %s WHERE LOWER(u_username) = LOWER(?)".formatted(tableName),
                 (rs, rowNum) -> {
                     return toEntity(rs);
@@ -230,7 +230,7 @@ public class UserPersistenceAdapter implements UserRepository, UserQueryHandler 
 
     @Override
     public boolean existsByUsername(String username) {
-        Integer count = databaseAdapter.getJdbcTemplate().queryForObject(
+        Integer count = sqliteAdapter.getJdbcTemplate().queryForObject(
                 "SELECT COUNT(*) FROM %s WHERE LOWER(u_username) = LOWER(?)".formatted(tableName),
                 Integer.class, username
         );
@@ -239,7 +239,7 @@ public class UserPersistenceAdapter implements UserRepository, UserQueryHandler 
 
     @Override
     public boolean existsByNickname(String nickname) {
-        Integer count = databaseAdapter.getJdbcTemplate().queryForObject(
+        Integer count = sqliteAdapter.getJdbcTemplate().queryForObject(
                 "SELECT COUNT(*) FROM %s WHERE LOWER(u_nickname) = LOWER(?)".formatted(tableName),
                 Integer.class, nickname
         );
@@ -248,7 +248,7 @@ public class UserPersistenceAdapter implements UserRepository, UserQueryHandler 
 
     @Override
     public boolean existsByMobile(String mobile) {
-        Integer count = databaseAdapter.getJdbcTemplate().queryForObject(
+        Integer count = sqliteAdapter.getJdbcTemplate().queryForObject(
                 "SELECT COUNT(*) FROM %s WHERE LOWER(u_mobile) = LOWER(?)".formatted(tableName),
                 Integer.class, mobile
         );
@@ -303,7 +303,7 @@ public class UserPersistenceAdapter implements UserRepository, UserQueryHandler 
         List<String> sqls = new ArrayList<>();
         if (!ValueUtility.isBlank(criteria.getKeyword())) {
             sqls.add("(u_username LIKE :keyword ESCAPE '\\' OR u_nickname LIKE :keyword ESCAPE '\\')");
-            params.put("keyword", databaseAdapter.escapeLikePattern(criteria.getKeyword()));
+            params.put("keyword", sqliteAdapter.escapeLikePattern(criteria.getKeyword()));
         }
         if (!sqls.isEmpty()) {
             return " WHERE " + String.join(" AND ", sqls);
@@ -350,7 +350,7 @@ public class UserPersistenceAdapter implements UserRepository, UserQueryHandler 
         //     return toDto(sqlRowSet);
         // }
         // return null;
-        List<UserDto> list = databaseAdapter.getJdbcTemplate().query(
+        List<UserDto> list = sqliteAdapter.getJdbcTemplate().query(
                 "SELECT * FROM %s WHERE u_id = ?".formatted(tableName),
                 (rs, rowNum) -> {
                     return toDto(rs);
@@ -364,7 +364,7 @@ public class UserPersistenceAdapter implements UserRepository, UserQueryHandler 
     public int queryCount(UserQueryCriteria criteria) {
         Map<String, Object> params = new HashMap<>();
         String criteriaSql = buildQueryCriteriaSql(criteria, params);
-        Integer count = databaseAdapter.getNamedParameterJdbcTemplate().queryForObject(
+        Integer count = sqliteAdapter.getNamedParameterJdbcTemplate().queryForObject(
                 "SELECT COUNT(*) FROM %s %s".formatted(tableName, criteriaSql), params, Integer.class
         );
         return count == null ? 0 : count;
@@ -384,7 +384,7 @@ public class UserPersistenceAdapter implements UserRepository, UserQueryHandler 
         //     list.add(toDto(sqlRowSet));
         // }
         // return list;
-        List<UserDto> list = databaseAdapter.getNamedParameterJdbcTemplate().query(
+        List<UserDto> list = sqliteAdapter.getNamedParameterJdbcTemplate().query(
                 "SELECT * FROM %s %s %s".formatted(tableName, criteriaSql, sortSql), params,
                 (rs, rowNum) -> {
                     return toDto(rs);
@@ -414,7 +414,7 @@ public class UserPersistenceAdapter implements UserRepository, UserQueryHandler 
         // }
         // return list;
 
-        List<UserDto> list = databaseAdapter.getNamedParameterJdbcTemplate().query(
+        List<UserDto> list = sqliteAdapter.getNamedParameterJdbcTemplate().query(
                 "SELECT * FROM %s %s %s LIMIT :limitCount OFFSET :limitOffset"
                         .formatted(tableName, criteriaSql, sortSql), params,
                 (rs, rowNum) -> {

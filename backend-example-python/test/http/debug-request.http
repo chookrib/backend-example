@@ -1,0 +1,93 @@
+### 获取请求体字符串，无请求体
+POST http://{{host}}/api/debug/request/string
+
+### 获取请求体字符串，请求头 text，请求体 text
+POST http://{{host}}/api/debug/request/string
+Content-Type: text/plain
+
+English 中文
+
+### 获取请求体字符串，请求头 json，请求体 text
+POST http://{{host}}/api/debug/request/string
+Content-Type: application/json
+
+English 中文
+
+### 获取请求体字符串，请求头 json，请求体 json
+POST http://{{host}}/api/debug/request/string
+Content-Type: application/json
+
+{
+  "null": null,
+  "stringEnglish": "English",
+  "stringChinese": "中文",
+  "bool": true,
+  "int": 12345,
+  "long": 123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890,
+  "decimal": 123456789012345678901234567890.123456789012345678901234567890,
+  "array": [1, 2, 3],
+  "object": {
+    "key": "值"
+  }
+}
+
+### 获取请求体 json，无请求体
+POST http://{{host}}/api/debug/request/json
+
+### 获取请求体 json，请求头 text，请求体 text
+POST http://{{host}}/api/debug/request/json
+Content-Type: text/plain
+
+English 中文
+
+### 获取请求体 json，请求头 json，请求体 text
+POST http://{{host}}/api/debug/request/json
+Content-Type: application/json
+
+English 中文
+
+### 获取请求体 json，请求头 json，请求体 json
+POST http://{{host}}/api/debug/request/json
+Content-Type: application/json
+
+{
+  "null": null,
+  "stringEnglish": "English",
+  "stringChinese": "中文",
+  "bool": true,
+  "int": 12345,
+  "long": 123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890,
+  "decimal": 123456789012345678901234567890.123456789012345678901234567890,
+  "array": [1, 2, 3],
+  "object": {
+    "key": "值"
+  }
+}
+
+### 422 Unprocessable Content
+GET http://{{host}}/api/debug/request/param
+
+###
+GET http://{{host}}/api/debug/request/param?value=
+
+###
+GET http://{{host}}/api/debug/request/param?value=1
+
+###
+GET http://{{host}}/api/debug/request/param-default-value
+
+###
+GET http://{{host}}/api/debug/request/param-default-value?value=
+
+###
+GET http://{{host}}/api/debug/request/param-default-value?value=1
+
+###
+GET http://{{host}}/api/debug/request/param-default-none
+
+###
+GET http://{{host}}/api/debug/request/param-none?value=
+
+###
+GET http://{{host}}/api/debug/request/param-none?value=1
+

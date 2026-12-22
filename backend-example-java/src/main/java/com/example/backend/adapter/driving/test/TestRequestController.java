@@ -20,8 +20,8 @@ public class TestRequestController {
 
     private static final Logger logger = LoggerFactory.getLogger(TestRequestController.class);
 
-    @RequestMapping(value = "/api/test/request", method = RequestMethod.POST)
-    public Result request(HttpServletRequest request, @RequestBody String requestBody) {
+    @RequestMapping(value = "/api/test/request/complete", method = RequestMethod.POST)
+    public Result complete(HttpServletRequest request, @RequestBody String requestBody) {
         return Result.okData(Map.of(
                 "requestHeaders", new ArrayList<>(Collections.list(request.getHeaderNames())),
                  "requestBody", requestBody

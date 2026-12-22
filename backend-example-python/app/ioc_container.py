@@ -1,13 +1,14 @@
 import inspect
 import logging
-from typing import Any
+from abc import ABCMeta
+from typing import Any, TypeVar, overload
 
 from app.application.application_config import application_config
 
 logger = logging.getLogger(__name__)
 
 
-# T = TypeVar("T")
+T = TypeVar("T")
 
 
 class IocContainer:
@@ -161,14 +162,14 @@ class IocContainer:
 
         return instance
 
-    # @overload
-    # def resolve(self, cls: type[T]) -> T:
-    #     ...
-    # @overload
-    # def resolve(self, cls: ABCMeta) -> Any:
-    #     ...
-    # def resolve(self, cls: type[Any]) -> Any:
+    @overload
+    def resolve(self, cls: type[T]) -> T:
+        ...
+    @overload
+    def resolve(self, cls: ABCMeta) -> Any:
+        ...
 
+    # def resolve(self, cls: type[Any]) -> Any:
     def resolve(self, cls: type) -> Any:
         """根据类型获取实例。返回 Any，调用者需自行断言类型。"""
         if cls not in self._instances:
@@ -177,68 +178,3 @@ class IocContainer:
         # 直接返回，不需要 cast，因为签名就是 Any
         return self._instances[cls]
 
-
-# ======================================================================================================================
-
-# 实例化容器
-ioc_container: IocContainer = IocContainer()
-
-# ======================================================================================================================
-
-# 注册接口有顺序要求，接口的实现类构造函数参数中依赖的接口必须先注册
-# 注册非接口类没有顺序要求，会自动递归注册
-
-# ======================================================================================================================
-# 注册锁 Service
-from app.application.sys.lock.lock_service import LockService
-
-if application_config.APP_LOCK_SERVICE == "asyncio":
-    from app.application.sys.lock.asyncio_lock_service import AsyncioLockService
-
-    ioc_container.register(cls=LockService, provider_cls=AsyncioLockService)
-elif application_config.APP_LOCK_SERVICE == "redis":
-    from app.application.sys.lock.redis_lock_service import RedisLockService
-
-    ioc_container.register(cls=LockService, provider_cls=RedisLockService)
-else:
-    raise ValueError(f"APP_LOCK_SERVICE 配置错误")
-
-from app.application.test.test_lock_service import TestLockService
-
-ioc_container.register(cls=TestLockService)
-
-# ======================================================================================================================
-# 注册 Driven Adapter - Client
-from app.application.ext.sms_client import SmsClient
-from app.adapter.driven.ext.sms_client_adapter import SmsClientAdapter
-
-ioc_container.register(cls=SmsClient, provider_cls=SmsClientAdapter)
-
-# ======================================================================================================================
-# 注册 Driven Adapter - Persistence
-from app.adapter.driven.database_adapter import DatabaseAdapter
-from app.application.user.repository.user_repository import UserRepository
-from app.application.user.query.user_query_handler import UserQueryHandler
-from app.adapter.driven.user.user_persistence_adapter import UserPersistenceAdapter
-
-ioc_container.register(cls=DatabaseAdapter)
-ioc_container.register(cls=UserRepository, provider_cls=UserPersistenceAdapter)
-ioc_container.register(cls=UserQueryHandler, provider_cls=UserPersistenceAdapter)
-
-# ======================================================================================================================
-# 注册 Application Service
-from app.application.user.user_auth_service import UserAuthService
-from app.application.user.user_profile_service import UserProfileService
-from app.application.user.user_manage_service import UserManageService
-
-ioc_container.register(cls=UserAuthService)
-ioc_container.register(cls=UserProfileService)
-ioc_container.register(cls=UserManageService)
-
-# 测试IoC注册，循环依赖会报错
-from app.application.test.test_ioc_class_1 import TestIocClass1
-
-ioc_container.register(cls=TestIocClass1)
-
-# for k, v in ioc_container._instances.items():
-#     print(f"{k}: {v}")

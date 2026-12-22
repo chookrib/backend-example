@@ -1,6 +1,7 @@
 package com.example.backend.adapter.driving.test;
 
 import com.example.backend.adapter.driving.Result;
+import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -17,17 +18,34 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * 测试响应输出 JSON 数据 Controller
+ * 测试响应 Controller
  */
 @RestController
-public class TestResponseJsonController {
+public class TestResponseController {
 
-    private static final Logger logger = LoggerFactory.getLogger(TestResponseJsonController.class);
+    private static final Logger logger = LoggerFactory.getLogger(TestResponseController.class);
+
+    /**
+     * 测试响应 500
+     */
+    // @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    @RequestMapping(
+            value = "/api/test/response/http-500",
+            method = RequestMethod.GET,
+            produces = "text/plain;charset=UTF-8"
+    )
+    public String http500(HttpServletResponse response) {
+        response.setStatus(500);
+        return "测试 HTTP 500";
+    }
+
+    // =================================================================================================================
+
 
     /**
      * 测试响应，class 响应为 json
      */
-    @RequestMapping(value = "/api/test/response/json/class", method = RequestMethod.GET)
+    @RequestMapping(value = "/api/test/response/class", method = RequestMethod.GET)
     public Result responseClass() {
         TestDataClass c = new TestDataClass();
         return Result.okData(c);
@@ -36,7 +54,7 @@ public class TestResponseJsonController {
     /**
      * 测试响应，嵌套 class 响应为 json
      */
-    @RequestMapping(value = "/api/test/response/json/class-nested", method = RequestMethod.GET)
+    @RequestMapping(value = "/api/test/response/class-nested", method = RequestMethod.GET)
     public Result responseClassNested() {
         TestDataNestedClass c = new TestDataNestedClass();
         return Result.okData(c);

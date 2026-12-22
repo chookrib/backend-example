@@ -26,7 +26,7 @@ public class TestValueController {
     /**
      * 测试 Optional
      */
-    @RequestMapping(value = "/api/test/optional", method = RequestMethod.GET)
+    @RequestMapping(value = "/api/test/value/optional", method = RequestMethod.GET)
     public Result optional() {
         Map<String, Object> map = new LinkedHashMap<>();
         map.put("Optional.empty()", Optional.empty());

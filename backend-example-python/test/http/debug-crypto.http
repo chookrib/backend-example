@@ -15,14 +15,14 @@
 GET http://{{host}}/.well-known/metadata
 
 ### JWT 编码
-POST http://{{host}}/api/test/crypto/jwt-encode
+POST http://{{host}}/api/debug/crypto/jwt-encode
 Content-Type: application/json
 
 {
   "secret": "{{secret}}",
   "expiresAt": "{{expiresAt}}",
   "payload": {
-    "string": "test",
+    "string": "debug",
     "boolean": true,
     "number": 123
   }
@@ -34,7 +34,7 @@ Content-Type: application/json
 %}
 
 ### JWT 解码，正确的 secret
-POST http://{{host}}/api/test/crypto/jwt-decode
+POST http://{{host}}/api/debug/crypto/jwt-decode
 Content-Type: application/json
 
 {
@@ -47,7 +47,7 @@ Content-Type: application/json
 %}
 
 ### JWT 解码，错误的 secret
-POST http://{{host}}/api/test/crypto/jwt-decode
+POST http://{{host}}/api/debug/crypto/jwt-decode
 Content-Type: application/json
 
 {
@@ -63,14 +63,14 @@ Content-Type: application/json
 < {%
     client.global.set('expiresAtExpired', '2025-01-01 00:00:00');
 %}
-POST http://{{host}}/api/test/crypto/jwt-encode
+POST http://{{host}}/api/debug/crypto/jwt-encode
 Content-Type: application/json
 
 {
   "secret": "{{secret}}",
   "expiresAt": "{{expiresAtExpired}}",
   "payload": {
-    "string": "test",
+    "string": "debug",
     "boolean": true,
     "number": 123
   }
@@ -82,7 +82,7 @@ Content-Type: application/json
 %}
 
 ### JWT 解码，已过期
-POST http://{{host}}/api/test/crypto/jwt-decode
+POST http://{{host}}/api/debug/crypto/jwt-decode
 Content-Type: application/json
 
 {
@@ -95,7 +95,7 @@ Content-Type: application/json
 %}
 
 ### BASE64 编码
-GET http://{{host}}/api/test/crypto/base64-encode?text=hello
+GET http://{{host}}/api/debug/crypto/base64-encode?text=hello
 
 > {%
     console.log(response.body);
@@ -103,14 +103,14 @@ GET http://{{host}}/api/test/crypto/base64-encode?text=hello
 %}
 
 ### BASE64 解码
-GET http://{{host}}/api/test/crypto/base64-decode?base64={{base64}}
+GET http://{{host}}/api/debug/crypto/base64-decode?base64={{base64}}
 
 > {%
     console.log(response.body);
 %}
 
 ### MD5 编码
-GET http://{{host}}/api/test/crypto/md5-encode?text=hello
+GET http://{{host}}/api/debug/crypto/md5-encode?text=hello
 
 > {%
     console.log(response.body);

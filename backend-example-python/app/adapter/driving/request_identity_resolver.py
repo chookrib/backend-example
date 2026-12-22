@@ -4,7 +4,7 @@ from app.adapter.driving.no_permission_exception import NoPermissionException
 from app.adapter.driving.not_login_exception import NotLoginException
 from app.application.user.query.user_query_handler import UserQueryHandler
 from app.application.user.user_auth_service import UserAuthService
-from app.ioc_container import ioc_container
+from app.ioc_config import ioc_container
 from app.utility import value_utility
 
 user_auth_service: UserAuthService = ioc_container.resolve(UserAuthService)

@@ -1,4 +1,5 @@
 import asyncio
+import logging
 import os
 from contextlib import asynccontextmanager
 from typing import AsyncIterator
@@ -8,6 +9,8 @@ import aiosqlite
 from app.adapter.driven.persistence_exception import PersistenceException
 from app.application.application_config import application_config
 from app.utility import value_utility
+
+logger = logging.getLogger(__name__)
 
 
 class DatabaseAdapter:
@@ -20,9 +23,10 @@ class DatabaseAdapter:
         self.db_path = os.path.join(os.getcwd(), application_config.APP_SQLITE_PATH)
         # aiosqlite 没有内置池，此处手工实现
         self.pool_size = 5
-        self._pool: asyncio.Queue[aiosqlite.Connection] = asyncio.Queue()   #
+        self._pool: asyncio.Queue[aiosqlite.Connection] = asyncio.Queue()  #
         self._lock = asyncio.Lock()
         self._connection_count = 0
+        self._closed = False  # 终态标志：关闭后池不再出借连接
 
     async def _create_connection(self) -> aiosqlite.Connection:
         conn = await aiosqlite.connect(self.db_path)
@@ -32,6 +36,8 @@ class DatabaseAdapter:
         return conn
 
     async def _acquire(self) -> aiosqlite.Connection:
+        if self._closed:
+            raise PersistenceException("DatabaseAdapter 已关闭，不能获取连接")
         if not self._pool.empty():
             return self._pool.get_nowait()
         async with self._lock:
@@ -45,6 +51,10 @@ class DatabaseAdapter:
         return await self._pool.get()
 
     async def _release(self, conn: aiosqlite.Connection) -> None:
+        # 池已关闭：在途请求结束归还的连接不再回池，直接关闭，避免"关闭后连接复活"
+        if self._closed:
+            await conn.close()
+            return
         # 若本次操作中途抛异常留下未提交事务，回滚掉，避免"污染"下一个借用者
         try:
             await conn.rollback()
@@ -61,9 +71,18 @@ class DatabaseAdapter:
         finally:
             await self._release(conn)
 
-    async def close(self) -> None:
+    async def destroy(self) -> None:
         while not self._pool.empty():
             await self._pool.get_nowait().close()
+        # 先置位再收尾，让 _acquire 立即失败，再关空闲连接
+        self._closed = True
+        while not self._pool.empty():
+            conn = self._pool.get_nowait()
+            try:
+                await conn.close()
+            except Exception as ex:
+                # 单个连接关闭失败不中断其余连接的关闭
+                logger.error(f"关闭数据库连接失败: {ex}", exc_info=True)
 
     # @asynccontextmanager
     # async def get_connection(self) -> AsyncIterator[aiosqlite.Connection]:

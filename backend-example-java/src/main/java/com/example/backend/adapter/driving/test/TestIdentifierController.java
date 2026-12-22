@@ -22,7 +22,7 @@ public class TestIdentifierController {
     @RequestMapping(value = "/api/test/identifier/uuidv4", method = RequestMethod.GET)
     public Result uuidv4() {
         List<String> list = new ArrayList<>();
-        for (int i = 0; i <= 10; i++) {
+        for (int i = 0; i < 10; i++) {
             list.add(IdentifierUtility.generateUUIDv4());
         }
         return Result.okData(list);
@@ -31,7 +31,7 @@ public class TestIdentifierController {
     @RequestMapping(value = "/api/test/identifier/uuidv7", method = RequestMethod.GET)
     public Result uuidv7() {
         List<String> list = new ArrayList<>();
-        for (int i = 0; i <= 10; i++) {
+        for (int i = 0; i < 10; i++) {
             list.add(IdentifierUtility.generateUUIDv7());
         }
         return Result.okData(list);

@@ -11,7 +11,7 @@ public interface LockService {
     LockHandle lock(String key);
 
     /**
-     * 销毁释放资源，根据具体实现
+     * 销毁锁服务，释放实现所持有的外部资源（如 Redis 连接），无外部资源时为空操作
      */
     void destroy();
 }

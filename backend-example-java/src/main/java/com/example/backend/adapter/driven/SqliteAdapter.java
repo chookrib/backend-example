@@ -9,12 +9,12 @@ import org.springframework.stereotype.Component;
  * 数据库 Adapter
  */
 @Component
-public class DatabaseAdapter {
+public class SqliteAdapter {
 
     private final JdbcTemplate jdbcTemplate;
     private final NamedParameterJdbcTemplate namedParameterJdbcTemplate;
 
-    public DatabaseAdapter(
+    public SqliteAdapter(
             @Qualifier("sqliteJdbcTemplate") JdbcTemplate jdbcTemplate,
             @Qualifier("sqliteNamedParameterJdbcTemplate") NamedParameterJdbcTemplate namedParameterJdbcTemplate
     ) {

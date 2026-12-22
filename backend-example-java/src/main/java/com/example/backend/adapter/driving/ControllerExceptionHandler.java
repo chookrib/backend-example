@@ -91,8 +91,8 @@ public class ControllerExceptionHandler {
         } else {
             // 非自定义异常记录日志
             logger.error("捕捉到非自定义异常", ex);
-
-            // response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            // 非自定义异常返回500
+            response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
             if (applicationConfig.isAppEnvDev()) {
                 // 开发环境非自定义异常显示具体信息
                 return Result.error(ResultCodeConstants.ERROR_DEFAULT, message);

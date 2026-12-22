@@ -8,7 +8,7 @@ from app.adapter.driving.result import Result
 from app.application.user.user_manage_service import UserManageService
 from app.application.user.query.user_query_criteria import UserQueryCriteria
 from app.application.user.query.user_query_handler import UserQueryHandler
-from app.ioc_container import ioc_container
+from app.ioc_config import ioc_container
 from app.utility import value_utility
 
 logger = logging.getLogger(__name__)

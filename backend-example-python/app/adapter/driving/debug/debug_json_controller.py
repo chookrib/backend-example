@@ -9,17 +9,17 @@ from app.utility import json_utility
 logger = logging.getLogger(__name__)
 router = APIRouter()
 
-@router.get("/api/test/json/serialize")
-async def test_json_serialize(request: Request) -> Result:
+@router.get("/api/debug/json/serialize")
+async def serialize(request: Request) -> Result:
     return Result.ok(data={
         "serializeNone": json_utility.serialize(None),
         "serializeStringBlank": json_utility.serialize(""),
-        "serializeStringEnglish": json_utility.serialize("Test"),
-        "serializeStringChinese": json_utility.serialize("测试"),
+        "serializeStringEnglish": json_utility.serialize("English"),
+        "serializeStringChinese": json_utility.serialize("中文"),
     })
 
-@router.get("/api/test/json/deserialize")
-async def test_json_deserialize(request: Request) -> Result:
+@router.get("/api/debug/json/deserialize")
+async def deserialize(request: Request) -> Result:
     return Result.ok(data={
         # "deserializeNone": json_utility.deserialize(None),  # 反序列化 JSON 失败
         # "deserializeStringBlank": json_utility.deserialize(""), # 反序列化 JSON 失败
@@ -27,8 +27,8 @@ async def test_json_deserialize(request: Request) -> Result:
         "deserializeStringNull": json_utility.deserialize("null"),  # None
     })
 
-@router.get("/api/test/json/extractor")
-async def test_json_extractor(request: Request) -> Result:
+@router.get("/api/debug/json/extractor")
+async def extractor(request: Request) -> Result:
     json_string = """
                 {
                     "1": {
@@ -44,9 +44,9 @@ async def test_json_extractor(request: Request) -> Result:
                 """
     json_extractor = JsonExtractor(json_string)
     return Result.ok(data={
-        "test1": json_extractor.get_string_or_empty("1"),
-        "test2": json_extractor.get_string_or_empty(["1", "1_1"]),
-        "test3": json_extractor.get_string_or_empty(["1", "1_1", "1_1_1"]),
-        "test4": json_extractor.get_string_or_empty(["2", "2_1"]),
-        "test5": json_extractor.get_string_list("3")
+        "1": json_extractor.get_string_or_empty("1"),
+        "2": json_extractor.get_string_or_empty(["1", "1_1"]),
+        "3": json_extractor.get_string_or_empty(["1", "1_1", "1_1_1"]),
+        "4": json_extractor.get_string_or_empty(["2", "2_1"]),
+        "5": json_extractor.get_string_list("3")
     })

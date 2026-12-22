@@ -1,7 +1,7 @@
 """锁 Key 定义"""
 
-# 测试
-TEST = "test"
+# 调试
+DEBUG = "debug"
 
 # 用户锁
 USER = "user"

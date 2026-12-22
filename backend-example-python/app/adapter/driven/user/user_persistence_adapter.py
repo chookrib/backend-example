@@ -3,7 +3,7 @@ from typing import Any
 
 import aiosqlite
 
-from app.adapter.driven.database_adapter import DatabaseAdapter
+from app.adapter.driven.sqlite_adapter import DatabaseAdapter
 from app.adapter.driven.persistence_exception import PersistenceException
 from app.application.user.query import user_query_sort_fields
 from app.application.user.query.user_dto import UserDto

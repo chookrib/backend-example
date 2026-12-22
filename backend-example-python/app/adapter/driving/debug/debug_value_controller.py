@@ -12,15 +12,15 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 
 
-@router.get("/api/test/value/string")
-def test_value_string() -> Result:
+@router.get("/api/debug/value/string")
+def string() -> Result:
     return Result.ok(data={
         "str(None)": str(None),  # "None"
     })
 
 
-@router.get("/api/test/value/bounds")
-def test_value_bounds() -> Result:
+@router.get("/api/debug/value/bounds")
+def bounds() -> Result:
     return Result.ok(data={
         "sys.float_info.min": sys.float_info.min,
         "sys.float_info.max": sys.float_info.max,
@@ -33,9 +33,9 @@ def test_value_bounds() -> Result:
     })
 
 
-@router.get("/api/test/value/to-decimal")
-def test_value_to_decimal() -> Result:
-    """测试 Decimal 转换"""
+@router.get("/api/debug/value/to-decimal")
+def to_decimal() -> Result:
+    """Decimal 转换"""
     decimal_dict = {
         "d0": Decimal("0"),
         "d0.0": Decimal("0.0"),
@@ -63,9 +63,9 @@ def format_time(value: time | None) -> str | None:
     return value.strftime("%H:%M:%S.%f")
 
 
-@router.get("/api/test/value/to-datetime")
-def test_value_to_datetime() -> Result:
-    """测试日期时间转换"""
+@router.get("/api/debug/value/to-datetime")
+def to_datetime() -> Result:
+    """日期时间转换"""
     datetime_dict = {
         "yyyy": format_datetime(value_utility.to_datetime_or_none("2026")),
         "yyyy-MM": format_datetime(value_utility.to_datetime_or_none("2026-01")),

@@ -10,10 +10,9 @@ from app.utility.utility_exception import UtilityException
 
 def jwt_encode(payload: dict[str, Any] | None, secret: str, expires_at: datetime) -> str:
     """JWT 编码"""
-    if payload is None:
-        payload = {}
-    payload["exp"] = int(datetime.timestamp(expires_at))
-    return jwt.encode(claims=payload, key=secret, algorithm="HS256")
+    claims = dict(payload) if payload else {}   # 复制一份
+    claims["exp"] = int(datetime.timestamp(expires_at))
+    return jwt.encode(claims=claims, key=secret, algorithm="HS256")
 
 
 def jwt_decode(token: str, secret: str) -> dict[str, Any]:

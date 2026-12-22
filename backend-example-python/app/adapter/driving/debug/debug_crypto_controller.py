@@ -9,8 +9,8 @@ from app.utility import crypto_utility, json_utility, value_utility
 logger = logging.getLogger(__name__)
 router = APIRouter()
 
-@router.post("/api/test/crypto/jwt-encode")
-async def test_crypto_jwt_encode(request: Request) -> Result:
+@router.post("/api/debug/crypto/jwt-encode")
+async def jwt_encode(request: Request) -> Result:
     """JWT 编码"""
     json_extractor = await request_value_resolver.build_json_extractor(request)
     secret = json_extractor.get_not_blank_string_or_throw("secret", "密钥不能为空")
@@ -19,8 +19,8 @@ async def test_crypto_jwt_encode(request: Request) -> Result:
     token = crypto_utility.jwt_encode(payload, secret, expires_at)
     return Result.ok(data={"token": token})
 
-@router.post("/api/test/crypto/jwt-decode")
-async def test_crypto_jwt_decode(request: Request) -> Result:
+@router.post("/api/debug/crypto/jwt-decode")
+async def jwt_decode(request: Request) -> Result:
     """JWT 解码"""
     json_extractor = await request_value_resolver.build_json_extractor(request)
     secret = json_extractor.get_not_blank_string_or_throw("secret", "密钥不能为空")
@@ -41,22 +41,22 @@ async def test_crypto_jwt_decode(request: Request) -> Result:
         "payloadDecoded": payload_decoded,
     })
 
-@router.get("/api/test/crypto/base64-encode")
-def test_crypto_base64_encode(request: Request) -> Result:
+@router.get("/api/debug/crypto/base64-encode")
+def base64_encode(request: Request) -> Result:
     """BASE64 编码"""
     text = value_utility.empty_if_none(request.query_params.get("text"))
     base64 = crypto_utility.base64_encode(text)
     return Result.ok(data={"base64": base64})
 
-@router.get("/api/test/crypto/base64-decode")
-def test_crypto_base64_decode(request: Request) -> Result:
+@router.get("/api/debug/crypto/base64-decode")
+def base64_decode(request: Request) -> Result:
     """BASE64 解码"""
     base64 = value_utility.empty_if_none(request.query_params.get("base64"))
     text = crypto_utility.base64_decode(base64)
     return Result.ok(data={"text": text})
 
-@router.get("/api/test/crypto/md5-encode")
-def test_crypto_md5_encode(request: Request) -> Result:
+@router.get("/api/debug/crypto/md5-encode")
+def md5_encode(request: Request) -> Result:
     """MD5 编码"""
     text = value_utility.empty_if_none(request.query_params.get("text"))
     md5 = crypto_utility.md5_encode(text)

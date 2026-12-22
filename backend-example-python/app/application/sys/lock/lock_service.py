@@ -19,3 +19,7 @@ class LockService(ABC):
         :param timeout: 获取锁的超时时间（秒）
         """
         yield
+
+    async def destroy(self) -> None:
+        """销毁锁服务，释放实现所持有的外部资源（如 Redis 连接），无外部资源时为空操作"""
+        pass
