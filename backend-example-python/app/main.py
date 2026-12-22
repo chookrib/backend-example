@@ -7,7 +7,7 @@ from fastapi import FastAPI
 
 
 from app.application.application_config import application_config
-from app.fastapi_exception import register_exception_handlers
+from app.fastapi_exception_handler import register_exception_handlers
 from app.fastapi_lifespan import lifespan
 from app.fastapi_middleware import register_catch_all_middleware
 from app.utility import json_utility
@@ -81,8 +81,8 @@ app = create_app()
 
 # ======================================================================================================================
 # 注册路由，注意具体路径在前，通配符在后
-# 注册路由代码拆分会使 pycharm 无法自动识别端点
-# 路由不能以 test 开头，否则 pycharm 无法自动识别端点
+# 注册路由代码拆分到其他文件会使 pycharm 无法自动识别端点
+# 路由文件名不能以 test 开头，否则 pycharm 无法自动识别端点
 
 from app.adapter.driving import well_known_controller
 from app.adapter.driving.debug import debug_crypto_controller
