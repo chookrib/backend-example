@@ -8,8 +8,7 @@ import com.fasterxml.jackson.databind.node.MissingNode;
 import com.fasterxml.jackson.databind.node.NullNode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -22,7 +21,7 @@ public class DebugJsonController {
 
     private static final Logger logger = LoggerFactory.getLogger(DebugJsonController.class);
 
-    @RequestMapping(value = "/api/debug/json/serialize", method = RequestMethod.GET)
+    @GetMapping("/api/debug/json/serialize")
     public Result serialize() {
         return Result.okData(
                 ValueUtility.LinkedHashMapBuilder.of()
@@ -34,7 +33,7 @@ public class DebugJsonController {
         );
     }
 
-    @RequestMapping(value = "/api/debug/json/deserialize", method = RequestMethod.GET)
+    @GetMapping("/api/debug/json/deserialize")
     public Result deserialize() {
         return Result.okData(
                 ValueUtility.LinkedHashMapBuilder.of()
@@ -45,8 +44,8 @@ public class DebugJsonController {
         );
     }
 
-    @RequestMapping(value = "/api/debug/json/as-text", method = RequestMethod.GET)
-    public Result tasText() {
+    @GetMapping("/api/debug/json/as-text")
+    public Result asText() {
         return Result.okData(
                 ValueUtility.LinkedHashMapBuilder.<String, Object>of()
                         .put("missingNodeAsText", MissingNode.getInstance().asText())   // ""
@@ -55,7 +54,7 @@ public class DebugJsonController {
         );
     }
 
-    @RequestMapping(value = "/api/debug/json/extractor", method = RequestMethod.GET)
+    @GetMapping("/api/debug/json/extractor")
     public Result extractor() {
         String jsonString = """
                 {

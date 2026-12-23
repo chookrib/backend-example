@@ -1,14 +1,12 @@
 package com.example.backend.adapter.driving.debug;
 
 import com.example.backend.adapter.driving.Result;
-import com.example.backend.application.sys.lock.LockException;
 import com.example.backend.application.debug.LockDebugService;
 import com.example.backend.utility.ValueUtility;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Map;
@@ -30,7 +28,7 @@ public class DebugLockController {
     /**
      * 设置 count
      */
-    @RequestMapping(value = "/api/debug/lock/set-count", method = RequestMethod.GET)
+    @GetMapping("/api/debug/lock/set-count")
     public Result setCount(HttpServletRequest request) {
         int value = ValueUtility.defaultIfNull(
                 ValueUtility.toIntOrNull(request.getParameter("value")),
@@ -42,7 +40,7 @@ public class DebugLockController {
     /**
      * 减少 count，不加锁
      */
-    @RequestMapping(value = "/api/debug/lock/decrease-count", method = RequestMethod.GET)
+    @GetMapping("/api/debug/lock/decrease-count")
     public Result decreaseCount() {
         lockDebugService.decreaseCount();
         return Result.ok();
@@ -51,7 +49,7 @@ public class DebugLockController {
     /**
      * 减少 count，加锁
      */
-    @RequestMapping(value = "/api/debug/lock/decrease-count-with-lock", method = RequestMethod.GET)
+    @GetMapping("/api/debug/lock/decrease-count-with-lock")
     public Result decreaseCountWithLock() {
         lockDebugService.decreaseCountWithLock();
         return Result.ok();
@@ -62,21 +60,12 @@ public class DebugLockController {
     /**
      * Thread.Sleep
      */
-    @RequestMapping(value = "/api/debug/lock/thread-sleep", method = RequestMethod.GET)
+    @GetMapping("/api/debug/lock/thread-sleep")
     public Result threadSleep() {
         lockDebugService.threadSleep();
         return Result.ok();
     }
 
-    // =================================================================================================================
-
-    /**
-     * 抛出 LockException 异常
-     */
-    @RequestMapping(value = "/api/debug/lock/exception", method = RequestMethod.GET)
-    public Result exception() {
-        throw new LockException("抛出 LockException 异常");
-    }
 }
 
 

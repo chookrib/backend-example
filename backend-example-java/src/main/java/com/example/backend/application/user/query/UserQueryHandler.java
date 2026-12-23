@@ -10,7 +10,7 @@ import java.util.Optional;
 public interface UserQueryHandler {
 
     /**
-     * 根据 id 查询，找不到返回 null
+     * 根据 id 查询，找不到返回 Optional.empty()
      */
     Optional<UserDto> queryById(String id);
 

@@ -5,8 +5,7 @@ import com.example.backend.utility.ValueUtility;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import java.time.LocalDateTime;
@@ -27,10 +26,7 @@ public class WellKnownController {
     /**
      * 应用信息，显示非涉密信息
      */
-    @RequestMapping(value = "/.well-known/metadata", method = RequestMethod.GET,
-            // produces = MediaType.TEXT_PLAIN_VALUE   // text/plain;charset=ISO-8859-1
-            produces = "text/plain;charset=UTF-8"
-    )
+    @GetMapping(value = "/.well-known/metadata", produces = "text/plain;charset=UTF-8")
     @ResponseBody
     public String metadata() {
         Properties props = Application.getManifestProperties();
@@ -47,7 +43,7 @@ public class WellKnownController {
     /**
      * 应用信息，显示非涉密信息，JSON格式
      */
-    @RequestMapping(value = "/.well-known/metadata.json", method = RequestMethod.GET)
+    @GetMapping("/.well-known/metadata.json")
     @ResponseBody
     public Map<String, ?> metadataJson() {
         Properties props = Application.getManifestProperties();

@@ -11,10 +11,7 @@ import com.example.backend.application.user.query.UserQueryHandler;
 import com.example.backend.utility.JsonExtractor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
 
@@ -46,7 +43,7 @@ public class UserController {
     /**
      * 注册
      */
-    @RequestMapping(value = "/api/user/register", method = RequestMethod.POST)
+    @PostMapping("/api/user/register")
     public Result register(@RequestBody String requestBody) {
         JsonExtractor jsonExtractor = RequestValueResolver.buildJsonExtractor(requestBody);
         String username = jsonExtractor.getStringOrEmpty("username");
@@ -66,7 +63,7 @@ public class UserController {
     /**
      * 登录
      */
-    @RequestMapping(value = "/api/user/login", method = RequestMethod.POST)
+    @PostMapping("/api/user/login")
     public Result login(@RequestBody String requestBody) {
         JsonExtractor jsonExtractor = RequestValueResolver.buildJsonExtractor(requestBody);
         String username = jsonExtractor.getStringOrEmpty("username");
@@ -81,7 +78,7 @@ public class UserController {
     /**
      * 取用户资料
      */
-    @RequestMapping(value = "/api/user/profile", method = RequestMethod.GET)
+    @GetMapping("/api/user/profile")
     public Result profile() {
         String userId = requestIdentityResolver.requireLoginUserId();
         UserDto user = userQueryHandler.queryById(userId).orElseThrow(() -> new ControllerException("用户不存在"));
@@ -93,7 +90,7 @@ public class UserController {
     /**
      * 修改密码
      */
-    @RequestMapping(value = "/api/user/change-password", method = RequestMethod.POST)
+    @PostMapping("/api/user/change-password")
     public Result changePassword(@RequestBody String requestBody) {
         String userId = requestIdentityResolver.requireLoginUserId();
 
@@ -112,7 +109,7 @@ public class UserController {
     /**
      * 修改昵称
      */
-    @RequestMapping(value = "/api/user/change-nickname", method = RequestMethod.POST)
+    @PostMapping("/api/user/change-nickname")
     public Result changeNickname(@RequestBody String requestBody) {
         String userId = requestIdentityResolver.requireLoginUserId();
 
@@ -126,7 +123,7 @@ public class UserController {
     /**
      * 发送手机验证码
      */
-    @RequestMapping(value = "/api/user/send-mobile-code", method = RequestMethod.POST)
+    @PostMapping("/api/user/send-mobile-code")
     public Result sendMobileCode(@RequestBody String requestBody) {
         String userId = requestIdentityResolver.requireLoginUserId();
 
@@ -140,7 +137,7 @@ public class UserController {
     /**
      * 绑定手机
      */
-    @RequestMapping(value = "/api/user/bind-mobile", method = RequestMethod.POST)
+    @PostMapping("/api/user/bind-mobile")
     public Result bindMobile(@RequestBody String requestBody) {
         String userId = requestIdentityResolver.requireLoginUserId();
 
@@ -155,7 +152,7 @@ public class UserController {
     /**
      * 解绑手机
      */
-    @RequestMapping(value = "/api/user/unbind-mobile", method = RequestMethod.POST)
+    @PostMapping("/api/user/unbind-mobile")
     public Result unbindMobile(@RequestBody String requestBody) {
         String userId = requestIdentityResolver.requireLoginUserId();
 

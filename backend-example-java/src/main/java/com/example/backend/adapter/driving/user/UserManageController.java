@@ -13,10 +13,7 @@ import com.example.backend.utility.ValueUtility;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -47,7 +44,7 @@ public class UserManageController {
     /**
      * 用户列表
      */
-    @RequestMapping(value = "/api/admin/user/list", method = RequestMethod.POST)
+    @PostMapping("/api/admin/user/list")
     public Result userList(@RequestBody String requestBody) {
         requestIdentityResolver.checkAdminPermission();
 
@@ -74,7 +71,7 @@ public class UserManageController {
     /**
      * 用户详情
      */
-    @RequestMapping(value = "/api/admin/user/get", method = RequestMethod.GET)
+    @GetMapping("/api/admin/user/get")
     public Result userGet(HttpServletRequest request) {
         requestIdentityResolver.checkAdminPermission();
 
@@ -88,7 +85,7 @@ public class UserManageController {
     /**
      * 创建用户
      */
-    @RequestMapping(value = "/api/admin/user/create", method = RequestMethod.POST)
+    @PostMapping("/api/admin/user/create")
     public Result userCreate(@RequestBody String requestBody) {
         requestIdentityResolver.checkAdminPermission();
 
@@ -108,7 +105,7 @@ public class UserManageController {
     /**
      * 修改用户
      */
-    @RequestMapping(value = "/api/admin/user/update", method = RequestMethod.POST)
+    @PostMapping("/api/admin/user/update")
     public Result userUpdate(@RequestBody String requestBody) {
         requestIdentityResolver.checkAdminPermission();
 
@@ -126,7 +123,7 @@ public class UserManageController {
     /**
      * 删除用户
      */
-    @RequestMapping(value = "/api/admin/user/delete", method = RequestMethod.POST)
+    @PostMapping("/api/admin/user/delete")
     public Result userDelete(@RequestBody String requestBody) {
         requestIdentityResolver.checkAdminPermission();
 

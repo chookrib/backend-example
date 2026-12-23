@@ -10,7 +10,6 @@ Access-Token: {{accessToken}}
 {
   "username": "{{username}}",
   "password": "password",
-  "confirmPassword": "password",
   "nickname": "{{username}}",
   "mobile": "",
   "isAdmin": true

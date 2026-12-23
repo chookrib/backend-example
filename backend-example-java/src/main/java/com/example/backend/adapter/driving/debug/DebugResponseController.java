@@ -1,11 +1,16 @@
 package com.example.backend.adapter.driving.debug;
 
+import com.example.backend.adapter.AdapterException;
 import com.example.backend.adapter.driving.Result;
-import jakarta.servlet.http.HttpServletResponse;
+import com.example.backend.application.ApplicationException;
+import com.example.backend.application.sys.lock.LockException;
+import com.example.backend.domain.DomainException;
+import com.example.backend.utility.UtilityException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.math.BigDecimal;
@@ -25,36 +30,97 @@ public class DebugResponseController {
 
     private static final Logger logger = LoggerFactory.getLogger(DebugResponseController.class);
 
-    /**
-     * HTTP 500
-     */
-    // @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-    @RequestMapping(
-            value = "/api/debug/response/http-500",
-            method = RequestMethod.GET,
-            produces = "text/plain;charset=UTF-8"
-    )
-    public String http500(HttpServletResponse response) {
-        response.setStatus(500);
-        return "响应 HTTP 500";
+    // =================================================================================================================
+
+    @GetMapping("/api/debug/response/lock-exception")
+    public void lockException() {
+        throw new LockException("抛出 LockException");
+    }
+
+    @GetMapping("/api/debug/response/adapter-exception")
+    public void adapterException() {
+        throw new AdapterException("抛出 AdapterException");
+    }
+
+    @GetMapping("/api/debug/response/application-exception")
+    public void applicationException() {
+        throw new ApplicationException("抛出 ApplicationException");
+    }
+
+    @GetMapping("/api/debug/response/domain-exception")
+    public void domainException() {
+        throw new DomainException("抛出 DomainException");
+    }
+
+    @GetMapping("/api/debug/response/utility-exception")
+    public void utilityException() {
+        throw new UtilityException("抛出 UtilityException");
+    }
+
+    @GetMapping("/api/debug/response/runtime-exception")
+    public void runtimeException() {
+        throw new RuntimeException("抛出 RuntimeException");
     }
 
     // =================================================================================================================
 
+    /**
+     * 不操作 Response，返回 ResponseEntity，推荐
+     */
+    @GetMapping(value = "/api/debug/response/status-500", produces = "text/plain;charset=UTF-8")
+    public ResponseEntity<String> status500() {
+        return ResponseEntity
+                .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body("HTTP CODE 500");
+    }
+
+    // /**
+    //  * 只操作 Response，返回 String/ResponseEntity
+    //  * 危险。Spring 可能会尝试再次写入 Body，导致 IllegalStateException: getOutputStream() has already been called 或内容重复
+    //  * 避免使用
+    //  */
+    // @GetMapping(value = "/api/debug/response/status-500", produces = "text/plain;charset=UTF-8")
+    // public String status500(HttpServletResponse response) {
+    //     response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+    //     return "HTTP CODE 500";
+    // }
+    //
+    // /**
+    //  * 只操作 Response，不返回值 (void)，安全但不推荐，仅用于底层控制场景
+    //  */
+    // @GetMapping("/api/debug/response/status-500")
+    // public void status500(HttpServletResponse response) throws IOException {
+    //     response.setStatus(HttpStatus.INTERNAL_SERVER_ERROR.value());
+    //     response.setContentType("text/plain;charset=UTF-8");
+    //     response.getWriter().write("HTTP CODE 500");
+    //     // 不要 return String
+    // }
+    //
+    // /**
+    //  * 可用但需注意
+    //  */
+    // @GetMapping(value = "/api/debug/response/status-500", produces = "text/plain;charset=UTF-8")
+    // @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    // public String status500() {
+    //     return "HTTP CODE 500";
+    // }
+
+
+    // =================================================================================================================
 
     /**
      * 调试响应，class 响应为 json
      */
-    @RequestMapping(value = "/api/debug/response/class", method = RequestMethod.GET)
+    @GetMapping("/api/debug/response/class")
     public Result responseClass() {
-        ResposneDebugClass c = new ResposneDebugClass();
+        ResponseDebugClass c = new ResponseDebugClass();
         return Result.okData(c);
     }
 
     /**
      * 调试响应，嵌套 class 响应为 json
      */
-    @RequestMapping(value = "/api/debug/response/nested-class", method = RequestMethod.GET)
+    @GetMapping("/api/debug/response/nested-class")
     public Result responseNestedClass() {
         ResponseDebugNestedClass c = new ResponseDebugNestedClass();
         return Result.okData(c);
@@ -65,7 +131,7 @@ public class DebugResponseController {
     /**
      * 调试用 class
      */
-    public class ResposneDebugClass {
+    public class ResponseDebugClass {
 
         private boolean isActive = false;
 
@@ -234,18 +300,18 @@ public class DebugResponseController {
      */
     public class ResponseDebugNestedClass {
 
-        private ResposneDebugClass cls = new ResposneDebugClass();
-        private ArrayList<ResposneDebugClass> list = new ArrayList<>();
+        private ResponseDebugClass cls = new ResponseDebugClass();
+        private ArrayList<ResponseDebugClass> list = new ArrayList<>();
         private Map<String, Object> map = new HashMap<>();
 
         public ResponseDebugNestedClass() {
-            list.add(new ResposneDebugClass());
-            map.put("a", new ResposneDebugClass());
+            list.add(new ResponseDebugClass());
+            map.put("a", new ResponseDebugClass());
         }
 
-        public ResposneDebugClass getCls() { return cls; }
+        public ResponseDebugClass getCls() { return cls; }
 
-        public ArrayList<ResposneDebugClass> getList() { return list; }
+        public ArrayList<ResponseDebugClass> getList() { return list; }
 
         public Map<String, Object> getMap() { return map; }
     }

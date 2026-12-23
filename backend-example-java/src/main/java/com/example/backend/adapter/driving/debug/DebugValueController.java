@@ -4,6 +4,7 @@ import com.example.backend.adapter.driving.Result;
 import com.example.backend.utility.ValueUtility;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
@@ -26,7 +27,7 @@ public class DebugValueController {
     /**
      * Optional
      */
-    @RequestMapping(value = "/api/debug/value/optional", method = RequestMethod.GET)
+    @GetMapping("/api/debug/value/optional")
     public Result optional() {
         Map<String, Object> map = new LinkedHashMap<>();
         map.put("Optional.empty()", Optional.empty());
@@ -42,7 +43,7 @@ public class DebugValueController {
     /**
      * 值范围
      */
-    @RequestMapping(value = "/api/debug/value/bounds", method = RequestMethod.GET)
+    @GetMapping("/api/debug/value/bounds")
     public Result bounds() {
         Map<String, Object> map = new LinkedHashMap<>();
         // 字符
@@ -79,7 +80,7 @@ public class DebugValueController {
     /**
      * Decimal 转换
      */
-    @RequestMapping(value = "/api/debug/value/to-decimal", method = RequestMethod.GET)
+    @GetMapping("/api/debug/value/to-decimal")
     public Result toDecimal() {
         HashMap<String, BigDecimal> map = new LinkedHashMap<>();
         map.put("d0", new BigDecimal("0"));
@@ -98,7 +99,7 @@ public class DebugValueController {
     /**
      * 日期时间转换
      */
-    @RequestMapping(value = "/api/debug/value/to-datetime", method = RequestMethod.GET)
+    @GetMapping("/api/debug/value/to-datetime")
     public Result toDatetime() {
         HashMap<String, Object> dateTimeMap = new LinkedHashMap<>();
 

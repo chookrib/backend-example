@@ -26,7 +26,7 @@ public interface UserRepository {
     void deleteById(String id);
 
     /**
-     * 根据 id 查询，找不到返回 null
+     * 根据 id 查询，找不到返回 Optional.empty()
      */
     Optional<User> findById(String id);
 
@@ -36,7 +36,7 @@ public interface UserRepository {
     List<User> findByIds(List<String> ids);
 
     /**
-     * 根据用户名查询，找不到返回 null
+     * 根据用户名查询，找不到返回 Optional.empty()
      */
     Optional<User> findByUsername(String username);
 

@@ -10,6 +10,7 @@ import com.example.backend.application.user.repository.UserRepository;
 import com.example.backend.domain.user.User;
 import com.example.backend.utility.CryptoUtility;
 import com.example.backend.utility.ValueUtility;
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.dao.support.DataAccessUtils;
 import org.springframework.stereotype.Component;
 
@@ -230,29 +231,44 @@ public class UserPersistenceAdapter implements UserRepository, UserQueryHandler 
 
     @Override
     public boolean existsByUsername(String username) {
-        Integer count = sqliteAdapter.getJdbcTemplate().queryForObject(
-                "SELECT COUNT(*) FROM %s WHERE LOWER(u_username) = LOWER(?)".formatted(tableName),
-                Integer.class, username
-        );
-        return count != null && count > 0;
+        try {
+            Integer result = sqliteAdapter.getJdbcTemplate().queryForObject(
+                    "SELECT 1 FROM %s WHERE LOWER(u_username) = LOWER(?) LIMIT 1".formatted(tableName),
+                    Integer.class,
+                    username
+            );
+            return result != null;
+        } catch (EmptyResultDataAccessException ex) {
+            return false;
+        }
     }
 
     @Override
     public boolean existsByNickname(String nickname) {
-        Integer count = sqliteAdapter.getJdbcTemplate().queryForObject(
-                "SELECT COUNT(*) FROM %s WHERE LOWER(u_nickname) = LOWER(?)".formatted(tableName),
-                Integer.class, nickname
-        );
-        return count != null && count > 0;
+        try {
+            Integer result = sqliteAdapter.getJdbcTemplate().queryForObject(
+                    "SELECT 1 FROM %s WHERE LOWER(u_nickname) = LOWER(?) LIMIT 1".formatted(tableName),
+                    Integer.class,
+                    nickname
+            );
+            return result != null;
+        } catch (EmptyResultDataAccessException ex) {
+            return false;
+        }
     }
 
     @Override
     public boolean existsByMobile(String mobile) {
-        Integer count = sqliteAdapter.getJdbcTemplate().queryForObject(
-                "SELECT COUNT(*) FROM %s WHERE LOWER(u_mobile) = LOWER(?)".formatted(tableName),
-                Integer.class, mobile
-        );
-        return count != null && count > 0;
+        try {
+            Integer result = sqliteAdapter.getJdbcTemplate().queryForObject(
+                    "SELECT 1 FROM %s WHERE LOWER(u_mobile) = LOWER(?) LIMIT 1".formatted(tableName),
+                    Integer.class,
+                    mobile
+            );
+            return result != null;
+        } catch (EmptyResultDataAccessException ex) {
+            return false;
+        }
     }
 
     // =================================================================================================================

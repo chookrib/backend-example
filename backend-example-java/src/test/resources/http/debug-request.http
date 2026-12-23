@@ -4,25 +4,25 @@ POST http://{{host}}/api/debug/request/complete
 English 中文
 
 ### 获取请求体字符串，无请求体
-POST http://{{host}}/api/debug/request/string-required
+POST http://{{host}}/api/debug/request/body-string-required
 
 ### 获取请求体字符串 @RequestBody(required = false)，无请求体
-POST http://{{host}}/api/debug/request/string
+POST http://{{host}}/api/debug/request/body-string
 
 ### 获取请求体字符串，请求头 text，请求体 text
-POST http://{{host}}/api/debug/request/string
+POST http://{{host}}/api/debug/request/body-string
 Content-Type: text/plain; charset=utf-8
 
 English 中文
 
 ### 获取请求体字符串，请求头 json，请求体 text
-POST http://{{host}}/api/debug/request/string
+POST http://{{host}}/api/debug/request/body-string
 Content-Type: application/json; charset=utf-8
 
 English 中文
 
 ### 获取请求体字符串，请求头 json，请求体 json
-POST http://{{host}}/api/debug/request/string
+POST http://{{host}}/api/debug/request/body-string
 Content-Type: application/json; charset=utf-8
 
 {
@@ -40,25 +40,25 @@ Content-Type: application/json; charset=utf-8
 }
 
 ### 获取请求体 JsonNode，无请求体
-POST http://{{host}}/api/debug/request/jsonnode-required
+POST http://{{host}}/api/debug/request/body-jsonnode-required
 
 ### 获取请求体 JsonNode @RequestBody(required = false)，无请求体
-POST http://{{host}}/api/debug/request/jsonnode
+POST http://{{host}}/api/debug/request/body-jsonnode
 
 ### 获取请求体 JsonNode，请求头 text，请求体 text
-POST http://{{host}}/api/debug/request/jsonnode
+POST http://{{host}}/api/debug/request/body-jsonnode
 Content-Type: text/plain; charset=utf-8
 
 English 中文
 
 ### 获取请求体 JsonNode，请求头 json，请求体 text
-POST http://{{host}}/api/debug/request/jsonnode
+POST http://{{host}}/api/debug/request/body-jsonnode
 Content-Type: application/json; charset=utf-8
 
 English 中文
 
 ### 获取请求体 JsonNode，请求头 json，请求体 json
-POST http://{{host}}/api/debug/request/jsonnode
+POST http://{{host}}/api/debug/request/body-jsonnode
 Content-Type: application/json; charset=utf-8
 
 {
@@ -76,25 +76,25 @@ Content-Type: application/json; charset=utf-8
 }
 
 ### 获取请求体 Object，无请求体
-POST http://{{host}}/api/debug/request/object-required
+POST http://{{host}}/api/debug/request/body-object-required
 
 ### 获取请求体 Object @RequestBody(required = false)，无请求体
-POST http://{{host}}/api/debug/request/object
+POST http://{{host}}/api/debug/request/body-object
 
 ### 获取请求体 Object，请求头 text，请求体 text
-POST http://{{host}}/api/debug/request/object
+POST http://{{host}}/api/debug/request/body-object
 Content-Type: text/plain; charset=utf-8
 
 English 中文
 
 ### 获取请求体 Object，请求头 json，请求体 text
-POST http://{{host}}/api/debug/request/object
+POST http://{{host}}/api/debug/request/body-object
 Content-Type: application/json; charset=utf-8
 
 English 中文
 
 ### 获取请求体 Object，请求头 json，请求体 json
-POST http://{{host}}/api/debug/request/object
+POST http://{{host}}/api/debug/request/body-object
 Content-Type: application/json; charset=utf-8
 
 {

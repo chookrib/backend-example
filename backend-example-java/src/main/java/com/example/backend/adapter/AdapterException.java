@@ -3,7 +3,7 @@ package com.example.backend.adapter;
 /**
  * Adapter Exception
  */
-public abstract class AdapterException extends RuntimeException {
+public class AdapterException extends RuntimeException {
 
     public AdapterException() { super(); }
 

@@ -1,7 +1,0 @@
-
-### 自定义异常
-GET http://{{host}}/api/debug/exception/custom
-
-### 非自定义异常
-GET http://{{host}}/api/debug/exception/non-custom
-
