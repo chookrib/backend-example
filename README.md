@@ -43,7 +43,7 @@
 │       └── Application.java   # Spring Boot 入口
 │
 └── backend-example-python/    # Python 实现
-    └── src/
+    └── app/
         ├── adapter/driven/    # 被动适配器：持久化适配器、外部API接口适配器
         ├── adapter/driving/   # 主动适配器：Controller、结果封装、辅助工具
         ├── application/       # 应用层：应用服务、查询处理、锁服务

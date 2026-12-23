@@ -34,11 +34,31 @@ class AsyncioLockService(LockService):
         async with self.internal_lock:
             resource_lock = self.locks[key]
 
+        # 授予标志：记录 acquire() 是否真正执行完成（拿到锁）。
+        # wait_for 超时与"锁恰好授予"可能同时发生：
+        # 此时内层协程已执行完 acquire()（锁事实上已归本方持有），
+        # 但 wait_for 仍抛 TimeoutError。
+        # 若按 TimeoutError 直接放弃而不 release，锁的授予就丢了：
+        # 排队中的后续等待者将永久阻塞（见类注释/审查记录）。
+        acquired = False
+
+        async def _acquire() -> None:
+            nonlocal acquired
+            await resource_lock.acquire()
+            # 授予生效：紧接同步置位，中间没有 await，不会被取消插入
+            acquired = True
+
         # 尝试获取锁，失败则抛出异常退出，不能 release，否则会将已持有此锁的协程的锁释放掉
+        timeout_ex: asyncio.TimeoutError | None = None
         try:
-            await asyncio.wait_for(resource_lock.acquire(), timeout=timeout)
+            await asyncio.wait_for(_acquire(), timeout=timeout)
         except asyncio.TimeoutError as ex:
-            raise LockException(f"获取 asyncio 锁 {key} 超时") from ex
+            # raise LockException(f"获取 asyncio 锁 {key} 超时") from ex
+            # 不在此处下结论：拿到锁的授予可能恰好先于超时完成，以 acquired 为准
+            timeout_ex = ex
+
+        if not acquired:
+            raise LockException(f"获取 asyncio 锁 {key} 超时") from timeout_ex
 
         if self.is_dev_mode:
             logger.info(f"获取 asyncio 锁 {key} 成功")

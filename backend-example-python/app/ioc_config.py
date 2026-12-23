@@ -1,7 +1,6 @@
 from app.application.application_config import application_config
 from app.ioc_container import IocContainer
 
-# ======================================================================================================================
 # 实例化容器
 ioc_container: IocContainer = IocContainer()
 
@@ -37,12 +36,12 @@ ioc_container.register(cls=SmsClient, provider_cls=SmsClientAdapter)
 
 # ======================================================================================================================
 # 注册 Driven Adapter - Persistence
-from app.adapter.driven.sqlite_adapter import DatabaseAdapter
+from app.adapter.driven.sqlite_adapter import SqliteAdapter
 from app.application.user.repository.user_repository import UserRepository
 from app.application.user.query.user_query_handler import UserQueryHandler
 from app.adapter.driven.user.user_persistence_adapter import UserPersistenceAdapter
 
-ioc_container.register(cls=DatabaseAdapter)
+ioc_container.register(cls=SqliteAdapter)
 ioc_container.register(cls=UserRepository, provider_cls=UserPersistenceAdapter)
 ioc_container.register(cls=UserQueryHandler, provider_cls=UserPersistenceAdapter)
 

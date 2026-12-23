@@ -41,7 +41,7 @@ def to_camel_case(value: Any) -> str:
     parts = v.split("_")
     return parts[0] + "".join(word.capitalize() for word in parts[1:])
 
-
+# def custom_jsonable_encoder(obj, **kwargs):
 def custom_jsonable_encoder(obj: Any, **kwargs:Any) -> Any:
     """自定义 JSON 序列化转换器"""
     # print(type(obj))

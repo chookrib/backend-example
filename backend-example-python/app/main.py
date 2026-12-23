@@ -2,10 +2,6 @@ import logging
 import sys
 from typing import Any, cast
 
-import fastapi.encoders as encoders
-from fastapi import FastAPI
-
-
 from app.application.application_config import application_config
 from app.fastapi_exception_handler import register_exception_handlers
 from app.fastapi_lifespan import lifespan
@@ -17,7 +13,7 @@ from app.utility import json_utility
 
 
 logging.basicConfig(
-    level=logging.INFO,  # 默认日志级别 WARNING
+    level=logging.INFO,  # 默认日志级别为 WARNING 改为 INFO
     format="%(asctime)s - %(levelname)s - %(filename)s:%(lineno)d - %(message)s",
     datefmt="%Y-%m-%d %H:%M:%S",
     handlers=[
@@ -36,6 +32,8 @@ for logger_name in [
 ]:
     uvicorn_logger = logging.getLogger(logger_name)
     uvicorn_logger.handlers.clear()
+    # 截断向父 logger 的传播，否则 uvicorn.error 的日志会被 "uvicorn" logger 的 handler 再打一遍
+    uvicorn_logger.propagate = False
     uvicorn_logger_handler = logging.StreamHandler(stream=sys.stdout)
     uvicorn_logger_handler.setFormatter(
         logging.Formatter(
@@ -45,14 +43,20 @@ for logger_name in [
     )
     uvicorn_logger.addHandler(uvicorn_logger_handler)
 
-
 # ======================================================================================================================
 # FastAPI
 
+from fastapi import FastAPI
+
+
 def create_app() -> FastAPI:
+    import fastapi.encoders as encoders
+    # from fastapi import routing
+
     # 替换 FastAPI 默认 jsonable_encoder
     # encoders.jsonable_encoder = json_utility.custom_jsonable_encoder  # type: ignore
     encoders.jsonable_encoder = cast(Any, json_utility.custom_jsonable_encoder)
+    # routing.jsonable_encoder = cast(Any, json_utility.custom_jsonable_encoder)
 
     # 创建 FastAPI 实例
     app = FastAPI(
@@ -60,7 +64,7 @@ def create_app() -> FastAPI:
         docs_url=None,  # Swagger UI 文档的路径 /docs
         redoc_url=None,  # ReDoc 文档的路径 /redoc
         openapi_url=None,  # OpenAPI 文档的路径 /openapi.json
-        lifespan=lifespan,
+        lifespan=lifespan
     )
     register_exception_handlers(app)
     register_catch_all_middleware(app)
@@ -79,6 +83,15 @@ def create_app() -> FastAPI:
 
 app = create_app()
 
+# class UploadStaticFiles(StaticFiles):
+#
+#     async def get_response(self, path, scope):
+#         # print(scope)
+#         raise ApplicationException("UploadStaticFiles get_response exception")
+#
+# app.mount("/upload", UploadStaticFiles(directory="app"), name="upload")
+
+
 # ======================================================================================================================
 # 注册路由，注意具体路径在前，通配符在后
 # 注册路由代码拆分到其他文件会使 pycharm 无法自动识别端点
@@ -86,7 +99,6 @@ app = create_app()
 
 from app.adapter.driving import well_known_controller
 from app.adapter.driving.debug import debug_crypto_controller
-from app.adapter.driving.debug import debug_exception_controller
 from app.adapter.driving.debug import debug_fastapi_controller
 from app.adapter.driving.debug import debug_identifier_controller
 from app.adapter.driving.debug import debug_ioc_controller
@@ -99,7 +111,6 @@ from app.adapter.driving.user import user_controller, user_manage_controller
 
 app.include_router(well_known_controller.router)
 app.include_router(debug_crypto_controller.router)
-app.include_router(debug_exception_controller.router)
 app.include_router(debug_fastapi_controller.router)
 app.include_router(debug_identifier_controller.router)
 app.include_router(debug_ioc_controller.router)

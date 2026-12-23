@@ -1,9 +1,9 @@
 
 ### HTTP 500
-GET http://{{host}}/api/debug/response/code/500
+GET http://{{host}}/api/debug/response/http-500
 
 ### dict 响应为 json
-GET http://{{host}}/api/debug/response/json/dict
+GET http://{{host}}/api/debug/response/dict
 
 ### class 响应为 json
-GET http://{{host}}/api/debug/response/json/class
+GET http://{{host}}/api/debug/response/class

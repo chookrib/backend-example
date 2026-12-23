@@ -10,9 +10,14 @@ logger = logging.getLogger(__name__)
 
 T = TypeVar("T")
 
-
 class IocContainer:
     """依赖注入容器"""
+
+    # 内置值类型：永不作为 DI 依赖。
+    # 若按类处理会被 X() 实例化并覆盖默认值（float()→0.0、str()→""、int()→0、bool()→False）
+    _VALUE_TYPES: frozenset[type] = frozenset(
+        {int, float, str, bool, bytes, bytearray, complex, type(None)}
+    )
 
     def __init__(self) -> None:
         # 使用 object 或 Any 都可以，这里用 object 更严谨，但配合 cast 使用
@@ -87,13 +92,16 @@ class IocContainer:
             if name == 'self' or param.kind in (inspect.Parameter.VAR_POSITIONAL, inspect.Parameter.VAR_KEYWORD):
                 continue
 
-            # 获取参数注解类型
-            param_cls = param.annotation
-            if param_cls is inspect.Parameter.empty:
-                raise TypeError(f"{target_cls.__name__} __init__ 方法参数 {name} 缺少类型注解")
+            # # 获取参数注解类型
+            # param_cls = param.annotation
+            # if param_cls is inspect.Parameter.empty:
+            #     raise TypeError(f"{target_cls.__name__} __init__ 方法参数 {name} 缺少类型注解")
+            #
+            # # 递归注册依赖
+            # kwargs[name] = self._register_param(name, param_cls, path)
 
-            # 递归注册依赖
-            kwargs[name] = self._register_param(name, param_cls, path)
+            # 类注解 → DI 依赖；内置值类型/其他注解 → 参数默认值
+            kwargs[name] = self._resolve_init_param(name, param, target_cls, path)
 
         instance = target_cls(**kwargs)
         # 存入容器，以接口 cls 为 key 存储
@@ -110,12 +118,42 @@ class IocContainer:
 
         return instance
 
+    def _resolve_init_param(
+        self, param_name: str, param: inspect.Parameter, owner_cls: type, path: list[type]
+    ) -> Any:
+        """解析单个 __init__ 参数的取值。
+
+        - 类注解（且非内置值类型）→ 作为 DI 依赖解析（复用已有实例或递归实例化）
+        - 其他注解（内置值类型、typing 泛型、None、字符串前向引用、无注解等）→ 取参数默认值
+        - 不可注入且无默认值 → 抛明确错误（而不是实例化 X() 悄悄得到 0.0/''）
+        """
+        annotation = param.annotation
+
+        if not isinstance(annotation, type) or annotation in self._VALUE_TYPES:
+            if param.default is not inspect.Parameter.empty:
+                if application_config.is_dev_mode():
+                    logger.info(f"参数 {param_name} 非可注入类，使用默认值 {param.default!r}")
+                return param.default
+            annotation_text = "无注解" if annotation is inspect.Parameter.empty else repr(annotation)
+            raise TypeError(
+                f"{owner_cls.__name__} __init__ 方法参数 {param_name}（{annotation_text}）"
+                f"不是可注入的类，且没有默认值"
+            )
+
+        return self._register_param(param_name, annotation, path)
+
     def _register_param(self, param_name: str, param_cls: type, path: list[type]) -> Any:
         """递归解析依赖参数。返回 Any 以避免 TypeVar 绑定问题"""
 
-        # # python 循环依赖会自已抛异常，无需进行判断
+        # python 循环依赖会自已抛异常，无需进行判断
         # if param_cls in path:
         #     raise TypeError(f"检测到循环依赖: {' -> '.join([c.__name__ for c in path + [param_cls]])}")
+
+        # 循环依赖检测：path 是当前正在实例化的链条（含最顶层目标类）
+        # 不做检查时循环依赖会一路递归到 RecursionError 崩溃，堆栈几百层，无法定位
+        if param_cls in path:
+            chain = " -> ".join([c.__name__ for c in path] + [param_cls.__name__])
+            raise TypeError(f"检测到循环依赖: {chain}")
 
         param_text_prefix = f"{' ' * 4 * len(path)}"
         param_text = f"{param_text_prefix}参数 {param_name} 类型 {param_cls.__name__}"
@@ -142,12 +180,15 @@ class IocContainer:
                 if name == 'self' or param.kind in (inspect.Parameter.VAR_POSITIONAL, inspect.Parameter.VAR_KEYWORD):
                     continue
 
-                dep_cls = param.annotation
-                if dep_cls is inspect.Parameter.empty:
-                    raise TypeError(f"{param_cls.__name__} __init__ 方法参数 {name} 缺少类型注解")
+                # dep_cls = param.annotation
+                # if dep_cls is inspect.Parameter.empty:
+                #     raise TypeError(f"{param_cls.__name__} __init__ 方法参数 {name} 缺少类型注解")
+                #
+                # # 递归调用
+                # kwargs[name] = self._register_param(name, dep_cls, path)
 
-                # 递归调用
-                kwargs[name] = self._register_param(name, dep_cls, path)
+                # 递归调用（类注解 → DI 依赖；内置值类型等 → 默认值）
+                kwargs[name] = self._resolve_init_param(name, param, param_cls, path)
         finally:
             path.pop()
 

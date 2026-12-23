@@ -9,7 +9,7 @@ from app.utility import json_utility
 logger = logging.getLogger(__name__)
 router = APIRouter()
 
-@router.get("/api/debug/json/serialize")
+@router.get("/api/debug/json/serialize", response_model=None)
 async def serialize(request: Request) -> Result:
     return Result.ok(data={
         "serializeNone": json_utility.serialize(None),
@@ -18,7 +18,7 @@ async def serialize(request: Request) -> Result:
         "serializeStringChinese": json_utility.serialize("中文"),
     })
 
-@router.get("/api/debug/json/deserialize")
+@router.get("/api/debug/json/deserialize", response_model=None)
 async def deserialize(request: Request) -> Result:
     return Result.ok(data={
         # "deserializeNone": json_utility.deserialize(None),  # 反序列化 JSON 失败
@@ -27,7 +27,7 @@ async def deserialize(request: Request) -> Result:
         "deserializeStringNull": json_utility.deserialize("null"),  # None
     })
 
-@router.get("/api/debug/json/extractor")
+@router.get("/api/debug/json/extractor", response_model=None)
 async def extractor(request: Request) -> Result:
     json_string = """
                 {

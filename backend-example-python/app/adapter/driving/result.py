@@ -1,16 +1,25 @@
 from typing import Any
 
-from pydantic import BaseModel
-
 from app.adapter.driving import result_code_constants
 
 
-class Result(BaseModel):
+# from pydantic import BaseModel
+
+
+# class Result(BaseModel):
+class Result:
     """Controller 返回结果"""
-    code: int
-    message: str = ""
-    data: Any | None = None
-    success: bool = False
+
+    # code: int
+    # message: str = ""
+    # data: Any | None = None
+    # success: bool = False
+
+    def __init__(self, code: int, message: str = "", data: Any = None):
+        self.code = code
+        self.message = message
+        self.data = data  # data if data is not None else {}
+        self.success = code == result_code_constants.SUCCESS
 
     @staticmethod
     def ok(message: str = "", data: Any = None) -> "Result":
@@ -19,7 +28,7 @@ class Result(BaseModel):
             code=result_code_constants.SUCCESS,
             message=message,
             data=data,
-            success=True
+            # success=True
         )
 
     @staticmethod
@@ -31,7 +40,7 @@ class Result(BaseModel):
             code=code,
             message=message,
             data=data,
-            success=False
+            # success=False
         )
 
     # @classmethod

@@ -11,7 +11,7 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 
 
-@router.get("/api/debug/fastapi/sync-sync")
+@router.get("/api/debug/fastapi/sync-sync", response_model=None)
 def sync_sync(request: Request) -> Result:
     """同步请求中执行同步方法，会从 Starlette 线程池中获取一个可用线程并执行当前函数"""
     print(f"Running in thread: {threading.current_thread().name}")
@@ -26,7 +26,7 @@ def sync_sync(request: Request) -> Result:
 #     await asyncio.sleep(10)
 #     return Result.ok()
 
-@router.get("/api/debug/fastapi/async-sync")
+@router.get("/api/debug/fastapi/async-sync", response_model=None)
 async def async_sync(request: Request) -> Result:
     """
     异步请求中执行同步方法
@@ -38,7 +38,7 @@ async def async_sync(request: Request) -> Result:
     return Result.ok()
 
 
-@router.get("/api/debug/fastapi/async-async")
+@router.get("/api/debug/fastapi/async-async", response_model=None)
 async def async_async(request: Request) -> Result:
     """异步请求中执行异步方法"""
     print(f"Running in thread: {threading.current_thread().name}")

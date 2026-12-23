@@ -3,8 +3,8 @@ from typing import Any
 
 import aiosqlite
 
-from app.adapter.driven.sqlite_adapter import DatabaseAdapter
 from app.adapter.driven.persistence_exception import PersistenceException
+from app.adapter.driven.sqlite_adapter import SqliteAdapter
 from app.application.user.query import user_query_sort_fields
 from app.application.user.query.user_dto import UserDto
 from app.application.user.query.user_query_criteria import UserQueryCriteria
@@ -17,12 +17,12 @@ from app.utility import crypto_utility, value_utility
 class UserPersistenceAdapter(UserRepository, UserQueryHandler):
     """用户持久化 Adapter"""
 
-    def __init__(self, database_adapter: DatabaseAdapter):
-        self.database_adapter = database_adapter
+    def __init__(self, sqlite_adapter: SqliteAdapter):
+        self.sqlite_adapter = sqlite_adapter
         self.table_name = "t_user_" + datetime.now().strftime("%Y%m%d%H%M%S")
 
     async def init(self) -> None:
-        async with self.database_adapter.get_connection() as conn:
+        async with self.sqlite_adapter.get_connection() as conn:
             await conn.execute(f"""
                 CREATE TABLE IF NOT EXISTS {self.table_name}
                 (
@@ -68,7 +68,7 @@ class UserPersistenceAdapter(UserRepository, UserQueryHandler):
             raise PersistenceException("User 数据映射失败") from ex
 
     async def insert(self, entity: User) -> None:
-        async with self.database_adapter.get_connection() as conn:
+        async with self.sqlite_adapter.get_connection() as conn:
             await conn.execute(f"""
                 INSERT INTO {self.table_name} (
                     u_id, u_username, u_password, u_nickname, u_mobile, u_is_admin, u_created_at, u_updated_at
@@ -88,7 +88,7 @@ class UserPersistenceAdapter(UserRepository, UserQueryHandler):
             await conn.commit()
 
     async def update(self, entity: User) -> None:
-        async with self.database_adapter.get_connection() as conn:
+        async with self.sqlite_adapter.get_connection() as conn:
             await conn.execute(f"""
                 UPDATE {self.table_name}
                     SET u_username   = ?,
@@ -114,14 +114,14 @@ class UserPersistenceAdapter(UserRepository, UserQueryHandler):
     async def delete_by_id(self, id: str) -> None:
         if value_utility.is_blank(id):
             return
-        async with self.database_adapter.get_connection() as conn:
+        async with self.sqlite_adapter.get_connection() as conn:
             await conn.execute(f"DELETE FROM {self.table_name} WHERE u_id = ?", (id,))
             await conn.commit()
 
     async def find_by_id(self, id: str) -> User | None:
         if value_utility.is_blank(id):
             return None
-        async with self.database_adapter.get_connection() as conn:
+        async with self.sqlite_adapter.get_connection() as conn:
             conn.row_factory = aiosqlite.Row
             async with conn.execute(
                     f"SELECT * FROM {self.table_name} WHERE u_id = ?", (id,)
@@ -135,7 +135,7 @@ class UserPersistenceAdapter(UserRepository, UserQueryHandler):
         if not ids or len(ids) == 0:
             return []
         placeholders = ",".join("?" for _ in ids)
-        async with self.database_adapter.get_connection() as conn:
+        async with self.sqlite_adapter.get_connection() as conn:
             conn.row_factory = aiosqlite.Row
             async with conn.execute(
                     f"SELECT * FROM {self.table_name} WHERE u_id IN ({placeholders})", ids
@@ -144,7 +144,7 @@ class UserPersistenceAdapter(UserRepository, UserQueryHandler):
                 return [self.to_entity(row) for row in rows]
 
     async def find_by_username(self, username: str) -> User | None:
-        async with self.database_adapter.get_connection() as conn:
+        async with self.sqlite_adapter.get_connection() as conn:
             conn.row_factory = aiosqlite.Row
             async with conn.execute(
                     f"SELECT * FROM {self.table_name} WHERE LOWER(u_username) = LOWER(?)", (username,)
@@ -157,30 +157,33 @@ class UserPersistenceAdapter(UserRepository, UserQueryHandler):
     # ==================================================================================================================
 
     async def exists_by_username(self, username: str) -> bool:
-        async with self.database_adapter.get_connection() as conn:
+        async with self.sqlite_adapter.get_connection() as conn:
             conn.row_factory = aiosqlite.Row
-            async with conn.execute(f"SELECT * FROM {self.table_name} WHERE LOWER(u_username) = LOWER(?)",
-                                    (username,)) as cursor:
+            async with conn.execute(
+                    f"SELECT 1 FROM {self.table_name} WHERE LOWER(u_username) = LOWER(?) LIMIT 1",
+                    (username,)
+            ) as cursor:
                 row = await cursor.fetchone()
-                # print(row)
                 return row is not None
 
     async def exists_by_nickname(self, nickname: str) -> bool:
-        async with self.database_adapter.get_connection() as conn:
+        async with self.sqlite_adapter.get_connection() as conn:
             conn.row_factory = aiosqlite.Row
-            async with conn.execute(f"SELECT * FROM {self.table_name} WHERE LOWER(u_nickname) = LOWER(?)",
-                                    (nickname,)) as cursor:
+            async with conn.execute(
+                    f"SELECT 1 FROM {self.table_name} WHERE LOWER(u_nickname) = LOWER(?) LIMIT 1",
+                    (nickname,)
+            ) as cursor:
                 row = await cursor.fetchone()
-                # print(row)
                 return row is not None
 
     async def exists_by_mobile(self, mobile: str) -> bool:
-        async with self.database_adapter.get_connection() as conn:
+        async with self.sqlite_adapter.get_connection() as conn:
             conn.row_factory = aiosqlite.Row
-            async with conn.execute(f"SELECT * FROM {self.table_name} WHERE LOWER(u_mobile) = LOWER(?)",
-                                    (mobile,)) as cursor:
+            async with conn.execute(
+                    f"SELECT 1 FROM {self.table_name} WHERE LOWER(u_mobile) = LOWER(?) LIMIT 1",
+                    (mobile,)
+            ) as cursor:
                 row = await cursor.fetchone()
-                # print(row)
                 return row is not None
 
     # ==================================================================================================================
@@ -210,8 +213,8 @@ class UserPersistenceAdapter(UserRepository, UserQueryHandler):
         params = []
         if not value_utility.is_blank(criteria.keyword):
             sqls.append("(u_username LIKE ? ESCAPE '\\' OR u_nickname LIKE ? ESCAPE '\\')")
-            params.append(self.database_adapter.escape_like_pattern(criteria.keyword))
-            params.append(self.database_adapter.escape_like_pattern(criteria.keyword))
+            params.append(self.sqlite_adapter.escape_like_pattern(criteria.keyword))
+            params.append(self.sqlite_adapter.escape_like_pattern(criteria.keyword))
         if not sqls:
             return "", []
         else:
@@ -239,7 +242,7 @@ class UserPersistenceAdapter(UserRepository, UserQueryHandler):
     async def query_by_id(self, id: str) -> UserDto | None:
         if value_utility.is_blank(id):
             return None
-        async with self.database_adapter.get_connection() as conn:
+        async with self.sqlite_adapter.get_connection() as conn:
             conn.row_factory = aiosqlite.Row
             async with conn.execute(f"SELECT * FROM {self.table_name} WHERE u_id = ?", (id,)) as cursor:
                 row = await cursor.fetchone()
@@ -249,7 +252,7 @@ class UserPersistenceAdapter(UserRepository, UserQueryHandler):
 
     async def query_count(self, criteria: UserQueryCriteria) -> int:
         criteria_sql, params = self.build_query_criteria_sql(criteria)
-        async with self.database_adapter.get_connection() as conn:
+        async with self.sqlite_adapter.get_connection() as conn:
             conn.row_factory = aiosqlite.Row
             async with conn.execute(f"SELECT COUNT(*) FROM {self.table_name} {criteria_sql}", params) as cursor:
                 row = await cursor.fetchone()
@@ -260,7 +263,7 @@ class UserPersistenceAdapter(UserRepository, UserQueryHandler):
     ) -> list[UserDto]:
         criteria_sql, params = self.build_query_criteria_sql(criteria)
         sort_sql = self.build_query_sort_sql(sort_options)
-        async with self.database_adapter.get_connection() as conn:
+        async with self.sqlite_adapter.get_connection() as conn:
             conn.row_factory = aiosqlite.Row
             async with conn.execute(f"SELECT * FROM {self.table_name} {criteria_sql} {sort_sql}", params) as cursor:
                 rows = await cursor.fetchall()
@@ -273,7 +276,7 @@ class UserPersistenceAdapter(UserRepository, UserQueryHandler):
         criteria_sql, params = self.build_query_criteria_sql(criteria)
         sort_sql = self.build_query_sort_sql(sort_options)
         offset = (page_num - 1) * page_size
-        async with self.database_adapter.get_connection() as conn:
+        async with self.sqlite_adapter.get_connection() as conn:
             conn.row_factory = aiosqlite.Row
             async with conn.execute(
                     f"SELECT * FROM {self.table_name} {criteria_sql} {sort_sql} LIMIT ? OFFSET ?",

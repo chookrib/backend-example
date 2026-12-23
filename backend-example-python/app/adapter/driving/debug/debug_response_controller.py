@@ -1,29 +1,94 @@
 import logging
 from typing import Any
 
-from fastapi import APIRouter
-from starlette.responses import Response
+from fastapi import APIRouter, HTTPException
+from starlette.responses import Response, JSONResponse
 
+from app.adapter.adapter_exception import AdapterException
 from app.adapter.driving.result import Result
+from app.application.application_exception import ApplicationException
+from app.application.sys.lock.lock_exception import LockException
+from app.domain.domain_exception import DomainException
+from app.utility.utility_exception import UtilityException
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
 
 
+# ======================================================================================================================
+
+@router.get("/api/debug/response/lock-exception")
+def lock_exception() -> None:
+    raise LockException("抛出 LockException")
+
+
+@router.get("/api/debug/response/adapter-exception")
+def adapter_exception() -> None:
+    raise AdapterException("抛出 AdapterException")
+
+
+@router.get("/api/debug/response/application-exception")
+def application_exception() -> None:
+    raise ApplicationException("抛出 ApplicationException")
+
+
+@router.get("/api/debug/response/domain-exception")
+def domain_exception() -> None:
+    raise DomainException("抛出 DomainException")
+
+
+@router.get("/api/debug/response/utility-exception")
+def utility_exception() -> None:
+    raise UtilityException("抛出 UtilityException")
+
+
+@router.get("/api/debug/response/exception")
+def exception() -> None:
+    raise Exception("抛出 Exception")
+
+
+@router.get("/api/debug/response/value-error")
+def value_error() -> None:
+    raise ValueError("抛出 ValueError")
+
+
+# @router.get("/api/debug/response/sys-exit")
+# def sys_exit() -> None:
+#     import sys
+#     sys.exit()
+
+# ======================================================================================================================
+
+
+@router.get("/api/debug/response/http-exception")
+def http_exception() -> None:
+    """抛出异常"""
+    raise HTTPException(status_code=500, detail="抛出 HTTPException")
+
+
+# ======================================================================================================================
+
 @router.get("/api/debug/response/http-500")
 def http_500() -> Response:
     return Response(status_code=500, content="响应 HTTP 500", media_type="text/plain; charset=utf-8")
 
+
+@router.get("/api/debug/response/http-422")
+async def http_422(value: str) -> JSONResponse:  # 必填参数，空字符串会触发 422
+    # 默认返回格式 {"detail": [{"type": "missing", "loc": ["query", "value"], "msg": "Field required", "input": null}]}
+    return JSONResponse(content="")
+
+
 # ======================================================================================================================
 
-@router.get("/api/debug/response/dict")
+@router.get("/api/debug/response/dict", response_model=None)
 def response_dict() -> Result:
     """调试响应，dict 响应为 json"""
     # 此处可验证 json_utility.py custom_jsonable_encoder() 转换效果
     return Result.ok(data=debug_data())
 
 
-@router.get("/api/debug/response/class")
+@router.get("/api/debug/response/class", response_model=None)
 def response_class() -> Result:
     """调试响应，class 响应为 json"""
     return Result.ok(data=ResponseDebugClass())
