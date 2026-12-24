@@ -9,7 +9,7 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 
 
-@router.get("/api/debug/ioc", response_model=None)
+@router.get("/debug/ioc", response_model=None)
 async def ioc(request: Request) -> Result:
     """查看 IoC 容器中注册实例"""
 

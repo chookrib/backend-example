@@ -16,6 +16,7 @@ public class JsonUtility {
 
     /**
      * 初始化静态 ObjectMapper
+     * 注意使用原生的序列化机制，不受 MappingJackson2HttpMessageConverter 影响
      */
     public static ObjectMapper initObjectMapper() {
         return JsonMapper.builder()

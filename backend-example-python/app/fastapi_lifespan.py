@@ -44,7 +44,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             # + "\033[0m"
         )
 
-    logger.info(f"应用启动完成: {application_config.APP_NAME}")
+    logger.info(f"应用启动完成: {application_config.APP_NAME} {application_config.APP_ENV}")
 
     # yield 之前的代码会在 FastAPI 启动前执行
     yield

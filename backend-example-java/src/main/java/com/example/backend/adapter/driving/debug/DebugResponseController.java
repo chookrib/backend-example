@@ -8,6 +8,7 @@ import com.example.backend.domain.DomainException;
 import com.example.backend.utility.UtilityException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.annotation.Conditional;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,38 +27,39 @@ import java.util.Map;
  * 调试响应 Controller
  */
 @RestController
+@Conditional(DebugCondition.class)
 public class DebugResponseController {
 
     private static final Logger logger = LoggerFactory.getLogger(DebugResponseController.class);
 
     // =================================================================================================================
 
-    @GetMapping("/api/debug/response/lock-exception")
+    @GetMapping("/debug/response/lock-exception")
     public void lockException() {
         throw new LockException("抛出 LockException");
     }
 
-    @GetMapping("/api/debug/response/adapter-exception")
+    @GetMapping("/debug/response/adapter-exception")
     public void adapterException() {
         throw new AdapterException("抛出 AdapterException");
     }
 
-    @GetMapping("/api/debug/response/application-exception")
+    @GetMapping("/debug/response/application-exception")
     public void applicationException() {
         throw new ApplicationException("抛出 ApplicationException");
     }
 
-    @GetMapping("/api/debug/response/domain-exception")
+    @GetMapping("/debug/response/domain-exception")
     public void domainException() {
         throw new DomainException("抛出 DomainException");
     }
 
-    @GetMapping("/api/debug/response/utility-exception")
+    @GetMapping("/debug/response/utility-exception")
     public void utilityException() {
         throw new UtilityException("抛出 UtilityException");
     }
 
-    @GetMapping("/api/debug/response/runtime-exception")
+    @GetMapping("/debug/response/runtime-exception")
     public void runtimeException() {
         throw new RuntimeException("抛出 RuntimeException");
     }
@@ -67,7 +69,7 @@ public class DebugResponseController {
     /**
      * 不操作 Response，返回 ResponseEntity，推荐
      */
-    @GetMapping(value = "/api/debug/response/status-500", produces = "text/plain;charset=UTF-8")
+    @GetMapping(value = "/debug/response/status-500", produces = "text/plain;charset=UTF-8")
     public ResponseEntity<String> status500() {
         return ResponseEntity
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
@@ -79,7 +81,7 @@ public class DebugResponseController {
     //  * 危险。Spring 可能会尝试再次写入 Body，导致 IllegalStateException: getOutputStream() has already been called 或内容重复
     //  * 避免使用
     //  */
-    // @GetMapping(value = "/api/debug/response/status-500", produces = "text/plain;charset=UTF-8")
+    // @GetMapping(value = "/debug/response/status-500", produces = "text/plain;charset=UTF-8")
     // public String status500(HttpServletResponse response) {
     //     response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
     //     return "HTTP CODE 500";
@@ -88,7 +90,7 @@ public class DebugResponseController {
     // /**
     //  * 只操作 Response，不返回值 (void)，安全但不推荐，仅用于底层控制场景
     //  */
-    // @GetMapping("/api/debug/response/status-500")
+    // @GetMapping("/debug/response/status-500")
     // public void status500(HttpServletResponse response) throws IOException {
     //     response.setStatus(HttpStatus.INTERNAL_SERVER_ERROR.value());
     //     response.setContentType("text/plain;charset=UTF-8");
@@ -99,7 +101,7 @@ public class DebugResponseController {
     // /**
     //  * 可用但需注意
     //  */
-    // @GetMapping(value = "/api/debug/response/status-500", produces = "text/plain;charset=UTF-8")
+    // @GetMapping(value = "/debug/response/status-500", produces = "text/plain;charset=UTF-8")
     // @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     // public String status500() {
     //     return "HTTP CODE 500";
@@ -111,7 +113,7 @@ public class DebugResponseController {
     /**
      * 调试响应，class 响应为 json
      */
-    @GetMapping("/api/debug/response/class")
+    @GetMapping("/debug/response/class")
     public Result responseClass() {
         ResponseDebugClass c = new ResponseDebugClass();
         return Result.okData(c);
@@ -120,7 +122,7 @@ public class DebugResponseController {
     /**
      * 调试响应，嵌套 class 响应为 json
      */
-    @GetMapping("/api/debug/response/nested-class")
+    @GetMapping("/debug/response/nested-class")
     public Result responseNestedClass() {
         ResponseDebugNestedClass c = new ResponseDebugNestedClass();
         return Result.okData(c);

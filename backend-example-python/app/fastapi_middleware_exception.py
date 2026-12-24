@@ -1,7 +1,6 @@
 import logging
-from typing import Callable, Awaitable
 
-from fastapi import FastAPI
+from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
 from starlette.requests import Request
 from starlette.responses import Response, JSONResponse
 
@@ -13,13 +12,10 @@ from app.utility import json_utility
 logger = logging.getLogger(__name__)
 
 
-def register_catch_all_middleware(app: FastAPI) -> None:
-    """兜底异常处理，最后注册的中间件在最外层，请求先经过它，响应最后经过它，会捕捉前面 middleware 抛出的异常"""
+class UnexceptedExceptionMiddleware(BaseHTTPMiddleware):
+    """兜底异常处理"""
 
-    @app.middleware("http")
-    async def catch_all_exceptions_middleware(
-            request: Request, call_next: Callable[[Request], Awaitable[Response]]
-    ) -> Response:
+    async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
         try:
             return await call_next(request)
 

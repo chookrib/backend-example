@@ -8,6 +8,7 @@ import com.fasterxml.jackson.databind.node.MissingNode;
 import com.fasterxml.jackson.databind.node.NullNode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.annotation.Conditional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -17,11 +18,12 @@ import java.util.List;
  * 调试 JSON Controller
  */
 @RestController
+@Conditional(DebugCondition.class)
 public class DebugJsonController {
 
     private static final Logger logger = LoggerFactory.getLogger(DebugJsonController.class);
 
-    @GetMapping("/api/debug/json/serialize")
+    @GetMapping("/debug/json/serialize")
     public Result serialize() {
         return Result.okData(
                 ValueUtility.LinkedHashMapBuilder.of()
@@ -33,7 +35,7 @@ public class DebugJsonController {
         );
     }
 
-    @GetMapping("/api/debug/json/deserialize")
+    @GetMapping("/debug/json/deserialize")
     public Result deserialize() {
         return Result.okData(
                 ValueUtility.LinkedHashMapBuilder.of()
@@ -44,7 +46,7 @@ public class DebugJsonController {
         );
     }
 
-    @GetMapping("/api/debug/json/as-text")
+    @GetMapping("/debug/json/as-text")
     public Result asText() {
         return Result.okData(
                 ValueUtility.LinkedHashMapBuilder.<String, Object>of()
@@ -54,7 +56,7 @@ public class DebugJsonController {
         );
     }
 
-    @GetMapping("/api/debug/json/extractor")
+    @GetMapping("/debug/json/extractor")
     public Result extractor() {
         String jsonString = """
                 {

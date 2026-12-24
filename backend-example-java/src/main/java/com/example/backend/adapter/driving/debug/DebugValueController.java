@@ -4,6 +4,7 @@ import com.example.backend.adapter.driving.Result;
 import com.example.backend.utility.ValueUtility;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.annotation.Conditional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -20,6 +21,7 @@ import java.util.Optional;
  * 调试值 Controller
  */
 @RestController
+@Conditional(DebugCondition.class)
 public class DebugValueController {
 
     private static final Logger logger = LoggerFactory.getLogger(DebugValueController.class);
@@ -27,7 +29,7 @@ public class DebugValueController {
     /**
      * Optional
      */
-    @GetMapping("/api/debug/value/optional")
+    @GetMapping("/debug/value/optional")
     public Result optional() {
         Map<String, Object> map = new LinkedHashMap<>();
         map.put("Optional.empty()", Optional.empty());
@@ -43,7 +45,7 @@ public class DebugValueController {
     /**
      * 值范围
      */
-    @GetMapping("/api/debug/value/bounds")
+    @GetMapping("/debug/value/bounds")
     public Result bounds() {
         Map<String, Object> map = new LinkedHashMap<>();
         // 字符
@@ -80,7 +82,7 @@ public class DebugValueController {
     /**
      * Decimal 转换
      */
-    @GetMapping("/api/debug/value/to-decimal")
+    @GetMapping("/debug/value/to-decimal")
     public Result toDecimal() {
         HashMap<String, BigDecimal> map = new LinkedHashMap<>();
         map.put("d0", new BigDecimal("0"));
@@ -99,7 +101,7 @@ public class DebugValueController {
     /**
      * 日期时间转换
      */
-    @GetMapping("/api/debug/value/to-datetime")
+    @GetMapping("/debug/value/to-datetime")
     public Result toDatetime() {
         HashMap<String, Object> dateTimeMap = new LinkedHashMap<>();
 

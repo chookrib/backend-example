@@ -9,7 +9,7 @@ from app.utility import crypto_utility, json_utility, value_utility
 logger = logging.getLogger(__name__)
 router = APIRouter()
 
-@router.post("/api/debug/crypto/jwt-encode", response_model=None)
+@router.post("/debug/crypto/jwt-encode", response_model=None)
 async def jwt_encode(request: Request) -> Result:
     """JWT 编码"""
     json_extractor = await request_value_resolver.build_json_extractor(request)
@@ -19,7 +19,7 @@ async def jwt_encode(request: Request) -> Result:
     token = crypto_utility.jwt_encode(payload, secret, expires_at)
     return Result.ok(data={"token": token})
 
-@router.post("/api/debug/crypto/jwt-decode", response_model=None)
+@router.post("/debug/crypto/jwt-decode", response_model=None)
 async def jwt_decode(request: Request) -> Result:
     """JWT 解码"""
     json_extractor = await request_value_resolver.build_json_extractor(request)
@@ -41,21 +41,21 @@ async def jwt_decode(request: Request) -> Result:
         "payloadDecoded": payload_decoded,
     })
 
-@router.get("/api/debug/crypto/base64-encode", response_model=None)
+@router.get("/debug/crypto/base64-encode", response_model=None)
 def base64_encode(request: Request) -> Result:
     """BASE64 编码"""
     text = value_utility.empty_if_none(request.query_params.get("text"))
     base64 = crypto_utility.base64_encode(text)
     return Result.ok(data={"base64": base64})
 
-@router.get("/api/debug/crypto/base64-decode", response_model=None)
+@router.get("/debug/crypto/base64-decode", response_model=None)
 def base64_decode(request: Request) -> Result:
     """BASE64 解码"""
     base64 = value_utility.empty_if_none(request.query_params.get("base64"))
     text = crypto_utility.base64_decode(base64)
     return Result.ok(data={"text": text})
 
-@router.get("/api/debug/crypto/md5-encode", response_model=None)
+@router.get("/debug/crypto/md5-encode", response_model=None)
 def md5_encode(request: Request) -> Result:
     """MD5 编码"""
     text = value_utility.empty_if_none(request.query_params.get("text"))

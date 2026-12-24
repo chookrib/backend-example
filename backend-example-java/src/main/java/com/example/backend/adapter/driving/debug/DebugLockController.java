@@ -6,6 +6,7 @@ import com.example.backend.utility.ValueUtility;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.annotation.Conditional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -15,6 +16,7 @@ import java.util.Map;
  * 调试锁 Controller
  */
 @RestController
+@Conditional(DebugCondition.class)
 public class DebugLockController {
 
     private static final Logger logger = LoggerFactory.getLogger(DebugLockController.class);
@@ -28,7 +30,7 @@ public class DebugLockController {
     /**
      * 设置 count
      */
-    @GetMapping("/api/debug/lock/set-count")
+    @GetMapping("/debug/lock/set-count")
     public Result setCount(HttpServletRequest request) {
         int value = ValueUtility.defaultIfNull(
                 ValueUtility.toIntOrNull(request.getParameter("value")),
@@ -40,7 +42,7 @@ public class DebugLockController {
     /**
      * 减少 count，不加锁
      */
-    @GetMapping("/api/debug/lock/decrease-count")
+    @GetMapping("/debug/lock/decrease-count")
     public Result decreaseCount() {
         lockDebugService.decreaseCount();
         return Result.ok();
@@ -49,7 +51,7 @@ public class DebugLockController {
     /**
      * 减少 count，加锁
      */
-    @GetMapping("/api/debug/lock/decrease-count-with-lock")
+    @GetMapping("/debug/lock/decrease-count-with-lock")
     public Result decreaseCountWithLock() {
         lockDebugService.decreaseCountWithLock();
         return Result.ok();
@@ -60,7 +62,7 @@ public class DebugLockController {
     /**
      * Thread.Sleep
      */
-    @GetMapping("/api/debug/lock/thread-sleep")
+    @GetMapping("/debug/lock/thread-sleep")
     public Result threadSleep() {
         lockDebugService.threadSleep();
         return Result.ok();

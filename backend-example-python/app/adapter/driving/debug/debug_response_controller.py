@@ -17,42 +17,42 @@ router = APIRouter()
 
 # ======================================================================================================================
 
-@router.get("/api/debug/response/lock-exception")
+@router.get("/debug/response/lock-exception")
 def lock_exception() -> None:
     raise LockException("抛出 LockException")
 
 
-@router.get("/api/debug/response/adapter-exception")
+@router.get("/debug/response/adapter-exception")
 def adapter_exception() -> None:
     raise AdapterException("抛出 AdapterException")
 
 
-@router.get("/api/debug/response/application-exception")
+@router.get("/debug/response/application-exception")
 def application_exception() -> None:
     raise ApplicationException("抛出 ApplicationException")
 
 
-@router.get("/api/debug/response/domain-exception")
+@router.get("/debug/response/domain-exception")
 def domain_exception() -> None:
     raise DomainException("抛出 DomainException")
 
 
-@router.get("/api/debug/response/utility-exception")
+@router.get("/debug/response/utility-exception")
 def utility_exception() -> None:
     raise UtilityException("抛出 UtilityException")
 
 
-@router.get("/api/debug/response/exception")
+@router.get("/debug/response/exception")
 def exception() -> None:
     raise Exception("抛出 Exception")
 
 
-@router.get("/api/debug/response/value-error")
+@router.get("/debug/response/value-error")
 def value_error() -> None:
     raise ValueError("抛出 ValueError")
 
 
-# @router.get("/api/debug/response/sys-exit")
+# @router.get("/debug/response/sys-exit")
 # def sys_exit() -> None:
 #     import sys
 #     sys.exit()
@@ -60,7 +60,7 @@ def value_error() -> None:
 # ======================================================================================================================
 
 
-@router.get("/api/debug/response/http-exception")
+@router.get("/debug/response/http-exception")
 def http_exception() -> None:
     """抛出异常"""
     raise HTTPException(status_code=500, detail="抛出 HTTPException")
@@ -68,12 +68,12 @@ def http_exception() -> None:
 
 # ======================================================================================================================
 
-@router.get("/api/debug/response/http-500")
+@router.get("/debug/response/http-500")
 def http_500() -> Response:
     return Response(status_code=500, content="响应 HTTP 500", media_type="text/plain; charset=utf-8")
 
 
-@router.get("/api/debug/response/http-422")
+@router.get("/debug/response/http-422")
 async def http_422(value: str) -> JSONResponse:  # 必填参数，空字符串会触发 422
     # 默认返回格式 {"detail": [{"type": "missing", "loc": ["query", "value"], "msg": "Field required", "input": null}]}
     return JSONResponse(content="")
@@ -81,15 +81,20 @@ async def http_422(value: str) -> JSONResponse:  # 必填参数，空字符串�
 
 # ======================================================================================================================
 
-@router.get("/api/debug/response/dict", response_model=None)
-def response_dict() -> Result:
+@router.get("/debug/response/dict-result", response_model=None)
+def response_dict_result() -> Result:
     """调试响应，dict 响应为 json"""
     # 此处可验证 json_utility.py custom_jsonable_encoder() 转换效果
     return Result.ok(data=debug_data())
 
+@router.get("/debug/response/dict", response_model=None)
+def response_dict() -> dict[str, Any]:
+    """调试响应，dict 响应为 json"""
+    # 此处可验证 json_utility.py custom_jsonable_encoder() 转换效果
+    return debug_data()
 
-@router.get("/api/debug/response/class", response_model=None)
-def response_class() -> Result:
+@router.get("/debug/response/class-result", response_model=None)
+def response_class_result() -> Result:
     """调试响应，class 响应为 json"""
     return Result.ok(data=ResponseDebugClass())
 

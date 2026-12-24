@@ -29,7 +29,7 @@ public class RedissonLockService implements LockService {
         this.isDevMode = isDevMode;
         try {
             Config config = new Config();
-            config.setPassword(password)
+            config.setPassword(password.equalsIgnoreCase("") ? null : password)    // 空密码需转为 null
                     .useSingleServer()
                     .setAddress(address)
                     .setDatabase(database);

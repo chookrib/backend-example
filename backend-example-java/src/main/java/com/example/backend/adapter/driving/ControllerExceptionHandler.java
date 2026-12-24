@@ -93,7 +93,7 @@ public class ControllerExceptionHandler {
     // }
 
     /**
-     * 兜底异常处理器
+     * 兜底异常处理器，统一返回 200
      */
     @ExceptionHandler(Exception.class)
     // @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)

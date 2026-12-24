@@ -12,14 +12,14 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 
 
-@router.get("/api/debug/value/string", response_model=None)
+@router.get("/debug/value/string", response_model=None)
 def string() -> Result:
     return Result.ok(data={
         "str(None)": str(None),  # "None"
     })
 
 
-@router.get("/api/debug/value/bounds", response_model=None)
+@router.get("/debug/value/bounds", response_model=None)
 def bounds() -> Result:
     return Result.ok(data={
         "sys.float_info.min": sys.float_info.min,
@@ -33,7 +33,7 @@ def bounds() -> Result:
     })
 
 
-@router.get("/api/debug/value/to-decimal", response_model=None)
+@router.get("/debug/value/to-decimal", response_model=None)
 def to_decimal() -> Result:
     """Decimal 转换"""
     decimal_dict = {
@@ -63,7 +63,7 @@ def format_time(value: time | None) -> str | None:
     return value.strftime("%H:%M:%S.%f")
 
 
-@router.get("/api/debug/value/to-datetime", response_model=None)
+@router.get("/debug/value/to-datetime", response_model=None)
 def to_datetime() -> Result:
     """日期时间转换"""
     datetime_dict = {

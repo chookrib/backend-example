@@ -1,6 +1,7 @@
 package com.example.backend.adapter.driving;
 
 import com.example.backend.Application;
+import com.example.backend.ApplicationMetadata;
 import com.example.backend.utility.ValueUtility;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,14 +24,20 @@ public class WellKnownController {
 
     private static final LocalDateTime startTime = LocalDateTime.now();
 
+    private final ApplicationMetadata applicationMetadata;
+
+    public WellKnownController(ApplicationMetadata applicationMetadata){
+        this.applicationMetadata = applicationMetadata;
+    }
+
     /**
      * 应用信息，显示非涉密信息
      */
     @GetMapping(value = "/.well-known/metadata", produces = "text/plain;charset=UTF-8")
     @ResponseBody
     public String metadata() {
-        Properties props = Application.getManifestProperties();
-        return "File-Name: " + Application.getFileName() +
+        Properties props = applicationMetadata.getManifestProperties();
+        return "File-Name: " + applicationMetadata.getFileName() +
                 System.lineSeparator() +
                 "Build-Time: " + props.getProperty("Build-Time", "") +
                 System.lineSeparator() +
@@ -46,9 +53,9 @@ public class WellKnownController {
     @GetMapping("/.well-known/metadata.json")
     @ResponseBody
     public Map<String, ?> metadataJson() {
-        Properties props = Application.getManifestProperties();
+        Properties props = applicationMetadata.getManifestProperties();
         Map<String, Object> response = new HashMap<>();
-        response.put("fileName", Application.getFileName());
+        response.put("fileName", applicationMetadata.getFileName());
         response.put("buildTime", props.getProperty("Build-Time", ""));
         response.put("gitCommitIdAbbrev", props.getProperty("Git-Commit-Id-Abbrev", ""));
         response.put("startTime", ValueUtility.formatDateTime(startTime));

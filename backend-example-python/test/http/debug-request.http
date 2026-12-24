@@ -1,20 +1,20 @@
 ### 获取请求体字符串，无请求体
-POST http://{{host}}/api/debug/request/body-string
+POST http://{{host}}/debug/request/body-string
 
 ### 获取请求体字符串，请求头 text，请求体 text
-POST http://{{host}}/api/debug/request/body-string
+POST http://{{host}}/debug/request/body-string
 Content-Type: text/plain
 
 English 中文
 
 ### 获取请求体字符串，请求头 json，请求体 text
-POST http://{{host}}/api/debug/request/body-string
+POST http://{{host}}/debug/request/body-string
 Content-Type: application/json
 
 English 中文
 
 ### 获取请求体字符串，请求头 json，请求体 json
-POST http://{{host}}/api/debug/request/body-string
+POST http://{{host}}/debug/request/body-string
 Content-Type: application/json
 
 {
@@ -32,22 +32,22 @@ Content-Type: application/json
 }
 
 ### 获取请求体 json，无请求体
-POST http://{{host}}/api/debug/request/body-json
+POST http://{{host}}/debug/request/body-json
 
 ### 获取请求体 json，请求头 text，请求体 text
-POST http://{{host}}/api/debug/request/body-json
+POST http://{{host}}/debug/request/body-json
 Content-Type: text/plain
 
 English 中文
 
 ### 获取请求体 json，请求头 json，请求体 text
-POST http://{{host}}/api/debug/request/body-json
+POST http://{{host}}/debug/request/body-json
 Content-Type: application/json
 
 English 中文
 
 ### 获取请求体 json，请求头 json，请求体 json
-POST http://{{host}}/api/debug/request/body-json
+POST http://{{host}}/debug/request/body-json
 Content-Type: application/json
 
 {
@@ -65,29 +65,29 @@ Content-Type: application/json
 }
 
 ### 422 Unprocessable Content
-GET http://{{host}}/api/debug/request/param
+GET http://{{host}}/debug/request/param
 
 ###
-GET http://{{host}}/api/debug/request/param?value=
+GET http://{{host}}/debug/request/param?value=
 
 ###
-GET http://{{host}}/api/debug/request/param?value=1
+GET http://{{host}}/debug/request/param?value=1
 
 ###
-GET http://{{host}}/api/debug/request/param-default-value
+GET http://{{host}}/debug/request/param-default-value
 
 ###
-GET http://{{host}}/api/debug/request/param-default-value?value=
+GET http://{{host}}/debug/request/param-default-value?value=
 
 ###
-GET http://{{host}}/api/debug/request/param-default-value?value=1
+GET http://{{host}}/debug/request/param-default-value?value=1
 
 ###
-GET http://{{host}}/api/debug/request/param-default-none
+GET http://{{host}}/debug/request/param-default-none
 
 ###
-GET http://{{host}}/api/debug/request/param-default-none?value=
+GET http://{{host}}/debug/request/param-default-none?value=
 
 ###
-GET http://{{host}}/api/debug/request/param-default-none?value=1
+GET http://{{host}}/debug/request/param-default-none?value=1
 

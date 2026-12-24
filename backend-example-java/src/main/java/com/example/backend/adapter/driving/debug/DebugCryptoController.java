@@ -11,6 +11,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.annotation.Conditional;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -24,6 +25,7 @@ import java.util.Map;
  * 调试加解密 Controller
  */
 @RestController
+@Conditional(DebugCondition.class)
 public class DebugCryptoController {
 
     private static final Logger logger = LoggerFactory.getLogger(DebugCryptoController.class);
@@ -31,7 +33,7 @@ public class DebugCryptoController {
     /**
      * JWT 编码
      */
-    @PostMapping("/api/debug/crypto/jwt-encode")
+    @PostMapping("/debug/crypto/jwt-encode")
     public Result jwtEncode(@RequestBody String requestBody) {
         JsonExtractor jsonExtractor = RequestValueResolver.buildJsonExtractor(requestBody);
         String secret = jsonExtractor.getNotBlankStringOrThrow("secret", "密钥不能为空");
@@ -52,7 +54,7 @@ public class DebugCryptoController {
     /**
      * JWT 解码
      */
-    @PostMapping("/api/debug/crypto/jwt-decode")
+    @PostMapping("/debug/crypto/jwt-decode")
     public Result jwtDecode(@RequestBody String requestBody) {
         JsonExtractor jsonExtractor = RequestValueResolver.buildJsonExtractor(requestBody);
         String secret = jsonExtractor.getNotBlankStringOrThrow("secret", "密钥不能为空");
@@ -79,7 +81,7 @@ public class DebugCryptoController {
     /**
      * BASE64 编码
      */
-    @GetMapping("/api/debug/crypto/base64-encode")
+    @GetMapping("/debug/crypto/base64-encode")
     public Result base64Encode(HttpServletRequest request) {
         String text = ValueUtility.emptyIfNull(request.getParameter("text"));
         String base64 = CryptoUtility.base64Encode(text);
@@ -89,7 +91,7 @@ public class DebugCryptoController {
     /**
      * BASE64 解码
      */
-    @GetMapping("/api/debug/crypto/base64-decode")
+    @GetMapping("/debug/crypto/base64-decode")
     public Result base64Decode(HttpServletRequest request) {
         String base64 = ValueUtility.emptyIfNull(request.getParameter("base64"));
         String text = CryptoUtility.base64Decode(base64);
@@ -99,7 +101,7 @@ public class DebugCryptoController {
     /**
      * MD5 编码
      */
-    @GetMapping("/api/debug/crypto/md5-encode")
+    @GetMapping("/debug/crypto/md5-encode")
     public Result md5Encode(HttpServletRequest request) {
         String text = ValueUtility.emptyIfNull(request.getParameter("text"));
         String md5 = CryptoUtility.md5Encode(text);
